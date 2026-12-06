@@ -20,6 +20,8 @@ function arrange() {
   }
   el('#matchCount').textContent = query ? visible.size + (visible.size === 1 ? ' match' : ' matches') : '';
   const list = el('#olderList');
+  const drafts = el('#draftList');
+  drafts.replaceChildren();
   list.replaceChildren();
   for (const paper of newest) {
     paper.card.hidden = !visible.has(paper);
@@ -27,9 +29,12 @@ function arrange() {
     const button = document.createElement('button');
     button.textContent = paper.title.value.trim() || paper.input.value.trim().split('\n')[0] || 'Untitled note';
     button.onclick = () => { openedId = paper.id; arrange(); paper.input.focus(); };
-    list.append(button);
+    const saved = paper.saved !== undefined && paper.input.value === paper.saved && paper.title.value === paper.savedTitle;
+    (saved ? list : drafts).append(button);
   }
-  el('#older').hidden = !list.childElementCount;
+  el('#savedBox').hidden = !list.childElementCount;
+  el('#draftBox').hidden = !drafts.childElementCount;
+  el('#older').hidden = !list.childElementCount && !drafts.childElementCount;
 }
 function addPaper(item, legacyOrder = 0) {
   const id = item?.id || crypto.randomUUID();

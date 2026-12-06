@@ -11,3 +11,11 @@ main{padding:clamp(18px,2.3vw,38px);min-width:0}.board-heading{display:flex;alig
 @media(max-width:1150px){#board:has(.paper:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:840px){body{display:block}nav{display:flex;align-items:center;gap:14px;padding:8px 12px}nav .brand{margin:0;padding:6px}nav div{display:flex;gap:0}nav a{padding:7px 10px}#layout:has(#older:not([hidden])){display:block}#older{margin-top:24px} }
 @media(max-width:550px){#board,#board:has(.paper:nth-child(3)){grid-template-columns:1fr}.board-heading{align-items:stretch;flex-direction:column;margin-bottom:18px}.find-notes input{width:100%}nav{gap:4px}nav .brand{font-size:15px}nav a{font-size:14px;padding:7px}.paper header button{width:36px;height:40px}.paper header{grid-template-columns:36px minmax(0,1fr) 36px 36px}}
+
+#older{border:0;padding:0;align-self:start}
+#older section{border:1px solid #d7cbed;border-radius:16px;padding:16px;background:#f1eafb;color:#352645}
+#older section+section:not([hidden]){margin-top:12px}
+#older #draftBox{background:#f7f6f1;border-color:#dfded2;color:#494738}
+#older h2{font-size:18px;margin:0 0 8px}
+#older button{color:inherit;background:transparent;border-color:#49375e26}
+#older button:last-child{border:0}#older button:hover{background:#ffffff90}
