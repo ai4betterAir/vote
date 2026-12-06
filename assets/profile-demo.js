@@ -31,6 +31,13 @@
   profile.after(box);
   const heading = document.createElement('h2');
   heading.textContent = title;
+  const componentIcon = document.createElement('img');
+  const marks = {'team-projects':'team-management',eventmate:'event-management',polls:'voting',election:'election'};
+  componentIcon.src = '../../assets/brand/' + marks[page] + '.svg';
+  componentIcon.alt = '';
+  componentIcon.width = componentIcon.height = 44;
+  componentIcon.style.verticalAlign = 'middle';
+  heading.prepend(componentIcon, ' ');
   box.append(heading);
   const form = document.createElement('form');
   box.append(form);
