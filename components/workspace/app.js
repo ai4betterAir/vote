@@ -5,7 +5,7 @@ const makeId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toS
 
 const starterPage = () => ({
   id: makeId(),
-  title: "Welcome to SEEDLIN",
+  title: "Welcome to SURMA",
   content: "This is your private patch of digital soil. Use it for meeting notes, early ideas, research, or the plans you are not ready to share yet.\n\nCreate another page with the + button. Everything saves automatically in this browser.",
   pinned: true,
   createdAt: now(),
@@ -156,7 +156,7 @@ function exportWorkspace() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const anchor = document.createElement("a");
   anchor.href = URL.createObjectURL(blob);
-  anchor.download = `seedlin-${new Date().toISOString().slice(0, 10)}.json`;
+  anchor.download = `surma-${new Date().toISOString().slice(0, 10)}.json`;
   anchor.click();
   URL.revokeObjectURL(anchor.href);
   showToast("Workspace exported");
@@ -178,7 +178,7 @@ async function importWorkspace(file) {
     persist();
     showToast("Workspace imported");
   } catch (_) {
-    showToast("That file is not a valid SEEDLIN export");
+    showToast("That file is not a valid SURMA export");
   } finally {
     elements.importInput.value = "";
   }
