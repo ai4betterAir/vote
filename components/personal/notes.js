@@ -47,6 +47,7 @@ function addPaper(item, legacyOrder = 0) {
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = 'pushpin';
+  pin.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path class="pin-head" d="M8 3h8l-1 7 3 3v2H6v-2l3-3z"/><path d="M12 15v6"/></svg>';
   card.querySelector('header').insertBefore(pin, remove);
   pin.onclick = () => {
     const next = !paper.pinned;
@@ -66,7 +67,6 @@ function addPaper(item, legacyOrder = 0) {
     pin.setAttribute('aria-pressed', String(paper.pinned));
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
-    pin.textContent = paper.pinned ? 'Pinned' : 'Pin';
     status.textContent = clean ? '✓ Saved' : 'Unsaved';
     commit.disabled = clean || !input.value.trim();
     convert.disabled = !clean;
