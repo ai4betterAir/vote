@@ -24,13 +24,12 @@ function action(row, label, handler) {
 }
 function render() {
   const taskView = tasks();
-  el('h1').textContent = taskView ? 'My To-Do' : boardName();
+  el('h1').textContent = taskView ? 'My To-Do' : 'Pinboard';
   document.title = el('h1').textContent + ' · SEEDLIN';
   for (const link of document.querySelectorAll('nav a[href^="#"]')) {
     if (link.hash === (taskView ? '#tasks' : '#notes')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  el('#rename').hidden = taskView;
   el('#layout').hidden = taskView;
   el('#board').hidden = taskView;
   el('form').hidden = !taskView;
@@ -74,6 +73,6 @@ el('form').onsubmit = event => {
 };
 window.addEventListener('hashchange', render);
 window.addEventListener('storage', event => {
-  if (event.key === boardNameKey || event.key === key || event.key === null) render();
+  if (event.key === key || event.key === null) render();
 });
 render();

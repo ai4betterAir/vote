@@ -28,8 +28,8 @@ form,li{background:white;border:1px solid #dce2d7;border-radius:14px;padding:16p
 label{display:block;margin-bottom:12px}input{display:block;font:inherit;padding:8px;width:100%;border:1px solid #b7c4b8;border-radius:6px}ul{list-style:none;padding:0}li p{overflow-wrap:anywhere}
 @media(max-width:540px){nav{justify-content:space-between;gap:4px}nav a{padding:6px 9px;font-size:15px}nav .brand{font-size:18px}#board{gap:20px}.paper footer span{margin-left:0}}
 
-body{background:#fff}.board-heading{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}.board-heading h1{overflow-wrap:anywhere}.board-heading:has(#rename:not([hidden])) h1:before{content:'◩';color:#dbac30;font-size:.78em;margin-right:.35em}
-#rename,#older button{background:white;color:#24553e;border:1px solid #cfdbd2;font-size:.9rem}
+body{background:#fff}.board-heading{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}.board-heading h1{overflow-wrap:anywhere}main:has(#board:not([hidden])) .board-heading h1:before{content:'◩';color:#dbac30;font-size:.78em;margin-right:.35em}
+#older button{background:white;color:#24553e;border:1px solid #cfdbd2;font-size:.9rem}
 #layout:has(#older:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px);gap:16px}
 #board{grid-template-columns:repeat(2,minmax(0,1fr));background-color:#f5f3ee;padding:clamp(22px,3vw,46px);align-content:start}
 .paper:only-child{grid-column:1/-1}.paper{--sheet:#ffeb95;padding:22px;border-radius:6px 6px 30px 4px;box-shadow:0 7px 13px #423e292a}.paper:nth-child(2n){--sheet:#d8efd3}.paper:nth-child(2n+1){--sheet:#ffeb95}.paper:before{display:none}
@@ -42,3 +42,5 @@ body{background:#fff}.board-heading{display:flex;align-items:center;gap:1.2rem;f
 .paper textarea{font-family:'Segoe Print','Bradley Hand',Georgia,serif;font-style:italic;font-size:clamp(22px,2vw,32px);min-height:215px}
 #older{padding:16px;border-radius:15px;background:#f4f6f2;align-self:start}#older h2{font-size:19px;margin:0 0 12px}#olderList{display:grid;gap:.5rem}#older button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:850px){#layout:has(#older:not([hidden])){display:block}#older{margin-top:12px}}@media(max-width:660px){#board{grid-template-columns:1fr}}
+
+.paper .note-title{background:transparent;border:0;border-bottom:1px solid #35463238;border-radius:0;width:100%;margin-top:10px;padding:6px 4px;color:#23382b;font:650 1.2rem/1.4 system-ui}.note-title::placeholder{color:#596653}

@@ -1,16 +1,5 @@
 const papers = new Map();
-const boardNameKey = 'seedlin.personal.board-name';
 let openedId = null;
-function boardName() {
-  try { return localStorage.getItem(boardNameKey) || 'Pinboard'; }
-  catch { return 'Pinboard'; }
-}
-document.getElementById('rename').onclick = () => {
-  const name = prompt('Name your pinboard', boardName());
-  if (!name?.trim()) return;
-  try { localStorage.setItem(boardNameKey, name.trim()); render(); }
-  catch { el('#status').textContent = 'Could not save the board name.'; }
-};
 function arrange() {
   const newest = [...papers.values()].sort((a,b) => b.order - a.order);
   const visible = new Set(newest.filter(paper => paper.pinned));
@@ -26,7 +15,7 @@ function arrange() {
     paper.card.hidden = !visible.has(paper);
     if (!paper.card.hidden) continue;
     const button = document.createElement('button');
-    button.textContent = paper.input.value.trim().split('\n')[0] || 'Untitled note';
+    button.textContent = paper.title.value.trim() || paper.input.value.trim().split('\n')[0] || 'Untitled note';
     button.onclick = () => { openedId = paper.id; arrange(); paper.input.focus(); };
     list.append(button);
   }
@@ -36,11 +25,13 @@ function addPaper(item, legacyOrder = 0) {
   const id = item?.id || crypto.randomUUID();
   const card = document.createElement('article');
   card.className = 'paper';
-  card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><button type="button" aria-label="Delete this note">×</button></header><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><span role="status"></span></footer>';
+  card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><button type="button" aria-label="Delete this note">×</button></header><input class="note-title" aria-label="Note title" placeholder="Note title" maxlength="120"><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><span role="status"></span></footer>';
   const [add, remove, commit, convert] = card.querySelectorAll('button');
   const input = card.querySelector('textarea');
   const status = card.querySelector('span');
-  const paper = {card, input, saved:item?.text};
+  const title = card.querySelector('.note-title');
+  title.value = item?.title || '';
+  const paper = {card, input, title, saved:item?.text, savedTitle:title.value};
   paper.id = id;
   paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
   paper.pinned = !!item?.pinned;
@@ -63,33 +54,34 @@ function addPaper(item, legacyOrder = 0) {
   papers.set(id, paper);
   input.value = item?.text || '';
   function refresh() {
-    const clean = input.value === paper.saved;
+    const clean = input.value === paper.saved && title.value === paper.savedTitle;
     pin.setAttribute('aria-pressed', String(paper.pinned));
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
     status.textContent = clean ? '✓ Saved' : 'Unsaved';
-    commit.disabled = clean || !input.value.trim();
+    commit.disabled = clean || !(input.value.trim() || title.value.trim());
     convert.disabled = !clean;
   }
   paper.refresh = refresh;
   refresh();
-  input.oninput = refresh;
+  input.oninput = title.oninput = refresh;
   add.onclick = () => { const fresh = addPaper(); arrange(); fresh.focus(); };
   commit.onclick = () => {
-    if (!input.value.trim()) return;
+    if (!(input.value.trim() || title.value.trim())) return;
     let conflict = false;
     if (!save(items => {
       const current = items.find(note => note.id === id);
-      if (current?.task || current?.text !== paper.saved) { conflict = true; return; }
-      if (current) current.text = input.value;
-      else items.push({id,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,createdAt:paper.order});
+      if (current?.task || current?.text !== paper.saved || (current?.title || '') !== paper.savedTitle) { conflict = true; return; }
+      if (current) Object.assign(current, {text:input.value, title:title.value});
+      else items.push({id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,createdAt:paper.order});
     })) return;
     if (conflict) { status.textContent = 'Changed elsewhere. Copy your draft into a new note.'; return; }
+    paper.savedTitle = title.value;
     paper.saved = input.value;
     refresh();
   };
   remove.onclick = () => {
-    if ((paper.saved !== undefined || input.value.trim()) && !confirm('Delete this note?')) return;
+    if ((paper.saved !== undefined || input.value.trim() || title.value.trim()) && !confirm('Delete this note?')) return;
     if (paper.saved !== undefined && !save(items => {
       const index = items.findIndex(note => note.id === id && !note.task);
       if (index >= 0) items.splice(index,1);
@@ -103,7 +95,10 @@ function addPaper(item, legacyOrder = 0) {
     if (convert.disabled) return;
     if (save(items => {
       const current = items.find(note => note.id === id && !note.task);
-      if (current) current.task = true;
+      if (current) {
+        current.task = true;
+        if (!current.text.trim()) current.text = current.title;
+      }
     })) { card.remove(); papers.delete(id); location.hash = 'tasks'; }
   };
   el('#board').append(card);
@@ -114,10 +109,12 @@ function showNotes() {
   try {
     const saved = new Map(read().filter(item => !item.task).map(item => [item.id,item]));
     for (const [id,paper] of papers) {
-      if (paper.saved === undefined || paper.input.value !== paper.saved) continue;
+      if (paper.saved === undefined || paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle) continue;
       if (!saved.has(id)) { paper.card.remove(); papers.delete(id); continue; }
       paper.saved = saved.get(id).text;
       paper.input.value = paper.saved;
+      paper.savedTitle = saved.get(id).title || '';
+      paper.title.value = paper.savedTitle;
       paper.refresh();
     }
     let legacyOrder = 0;
