@@ -9,7 +9,7 @@ function save(change) {
     const items = read();
     change(items);
     localStorage.setItem(key, JSON.stringify(items));
-    render();
+    if (tasks()) render();
     return true;
   } catch {
     el('#status').textContent = 'Could not save in this browser.';
@@ -25,6 +25,14 @@ function action(row, label, handler) {
 function render() {
   const taskView = tasks();
   el('h1').textContent = taskView ? 'My To-Do' : 'Sticky Notes';
+  el('#board').hidden = taskView;
+  el('form').hidden = !taskView;
+  el('ul').hidden = !taskView;
+  el('#intro').textContent = taskView ? 'Saved in this browser on this device.' : 'Use + to add a note. Select Save to keep it in this browser.';
+  if (!taskView) {
+    showNotes();
+    return;
+  }
   el('#label').textContent = taskView ? 'New task' : 'New note';
   el('#add').textContent = taskView ? 'Add task' : 'Pin note';
   el('#dateLabel').hidden = !taskView;
@@ -58,5 +66,7 @@ el('form').onsubmit = event => {
   if (text && save(all => all.push({id:crypto.randomUUID(),text,task:tasks(),done:false,date:tasks() ? el('#due').value : ''}))) event.target.reset();
 };
 window.addEventListener('hashchange', render);
-window.addEventListener('storage', render);
+window.addEventListener('storage', event => {
+  if (event.key === key || event.key === null) render();
+});
 render();
