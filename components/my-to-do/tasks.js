@@ -22,8 +22,9 @@ function renderTasks() {
       }
       if (task.date) {
         const date = document.createElement('time');
-        date.dateTime = task.date;
-        date.textContent = 'Due ' + task.date;
+        date.dateTime = task.time ? task.date + 'T' + task.time : task.date;
+        date.textContent = 'Due ' + task.date + (task.time ? ' at ' + task.time : '');
+        if (task.alarmAt) date.textContent += task.lead ? ' · Alarm ' + task.lead + ' min before' : ' · Alarm at due time';
         copy.append(date);
       }
       if (task.done) title.style.textDecoration = 'line-through';
@@ -45,7 +46,17 @@ function renderTasks() {
 el('form').onsubmit = event => {
   event.preventDefault();
   const text = el('#entry').value.trim();
-  if (text && save(items => items.push({id:crypto.randomUUID(), text, details:el('#details').value.trim(), task:true, done:false, date:el('#due').value}))) {
+  const date = el('#due').value;
+  const time = el('#dueTime').value;
+  const alarm = el('#alarm').value;
+  if ((time || alarm) && !date) return invalid('#due', 'Choose a due date.');
+  if (alarm && !time) return invalid('#dueTime', 'Choose a time for the alarm.');
+  const dueAt = date && time ? new Date(date + 'T' + time).getTime() : null;
+  const lead = Number(alarm);
+  const alarmAt = alarm === '' ? null : dueAt - lead * 60000;
+  if (alarmAt !== null && !(alarmAt > Date.now())) return invalid('#dueTime', 'Choose a future reminder time.');
+  if (alarmAt) enableSound();
+  if (text && save(items => items.push({id:crypto.randomUUID(), text, details:el('#details').value.trim(), task:true, done:false, date, time, lead, alarmAt}))) {
     event.target.reset();
     renderTasks();
   }
@@ -54,3 +65,68 @@ window.addEventListener('storage', event => {
   if (event.key === key || event.key === null) renderTasks();
 });
 renderTasks();
+
+function invalid(selector, message) {
+  const field = el(selector);
+  field.setCustomValidity(message);
+  field.reportValidity();
+  field.setCustomValidity('');
+}
+let audio;
+function enableSound() {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) {
+      audio ||= new Audio();
+      audio.resume().catch(() => {});
+    }
+  } catch { /* Visual reminders also work without audio. */ }
+}
+function chime() {
+  if (audio?.state !== 'running') return;
+  const tone = audio.createOscillator();
+  const gain = audio.createGain();
+  const now = audio.currentTime;
+  tone.connect(gain);
+  gain.connect(audio.destination);
+  tone.frequency.setValueAtTime(660, now);
+  tone.frequency.setValueAtTime(880, now + .18);
+  gain.gain.setValueAtTime(.14, now);
+  gain.gain.exponentialRampToValueAtTime(.001, now + .65);
+  tone.start(now);
+  tone.stop(now + .65);
+  tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+}
+function refreshReminders() {
+  let due;
+  try {
+    due = read().filter(task => task.task && !task.done && task.alarmAt && task.alarmAt <= Date.now() && !task.dismissed);
+  } catch { return; }
+  const panel = el('#alerts');
+  for (const row of Array.from(panel.children)) {
+    if (!due.some(task => task.id === row.dataset.id)) row.remove();
+  }
+  for (const task of due) {
+    if (Array.from(panel.children).some(row => row.dataset.id === task.id)) continue;
+    const row = document.createElement('div');
+    row.className = 'reminder';
+    row.dataset.id = task.id;
+    const label = document.createElement('strong');
+    label.textContent = 'Reminder · ' + (task.title || task.text) + ' · Due ' + task.date + ' at ' + task.time;
+    const dismiss = document.createElement('button');
+    dismiss.textContent = 'Dismiss';
+    dismiss.onclick = () => {
+      if (save(items => {
+        const current = items.find(item => item.id === task.id);
+        if (current) current.dismissed = true;
+      })) refreshReminders();
+    };
+    row.append(label, dismiss);
+    panel.append(row);
+    chime();
+  }
+}
+setInterval(refreshReminders, 1000);
+document.addEventListener('visibilitychange', refreshReminders);
+window.addEventListener('focus', refreshReminders);
+refreshReminders();
