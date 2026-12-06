@@ -1,5 +1,38 @@
 const papers = new Map();
-function addPaper(item) {
+const boardNameKey = 'seedlin.personal.board-name';
+let openedId = null;
+function boardName() {
+  try { return localStorage.getItem(boardNameKey) || 'Pinboard'; }
+  catch { return 'Pinboard'; }
+}
+document.getElementById('rename').onclick = () => {
+  const name = prompt('Name your pinboard', boardName());
+  if (!name?.trim()) return;
+  try { localStorage.setItem(boardNameKey, name.trim()); render(); }
+  catch { el('#status').textContent = 'Could not save the board name.'; }
+};
+function arrange() {
+  const newest = [...papers.values()].sort((a,b) => b.order - a.order);
+  const visible = new Set(newest.filter(paper => paper.pinned));
+  const opened = papers.get(openedId);
+  if (opened) visible.add(opened);
+  for (const paper of newest) {
+    if (visible.size >= 6) break;
+    visible.add(paper);
+  }
+  const list = el('#olderList');
+  list.replaceChildren();
+  for (const paper of newest) {
+    paper.card.hidden = !visible.has(paper);
+    if (!paper.card.hidden) continue;
+    const button = document.createElement('button');
+    button.textContent = paper.input.value.trim().split('\n')[0] || 'Untitled note';
+    button.onclick = () => { openedId = paper.id; arrange(); paper.input.focus(); };
+    list.append(button);
+  }
+  el('#older').hidden = !list.childElementCount;
+}
+function addPaper(item, legacyOrder = 0) {
   const id = item?.id || crypto.randomUUID();
   const card = document.createElement('article');
   card.className = 'paper';
@@ -8,18 +41,40 @@ function addPaper(item) {
   const input = card.querySelector('textarea');
   const status = card.querySelector('span');
   const paper = {card, input, saved:item?.text};
+  paper.id = id;
+  paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
+  paper.pinned = !!item?.pinned;
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = 'pushpin';
+  card.querySelector('header').insertBefore(pin, remove);
+  pin.onclick = () => {
+    const next = !paper.pinned;
+    if (paper.saved !== undefined && !save(items => {
+      const current = items.find(note => note.id === id && !note.task);
+      if (!current) throw Error('Note unavailable');
+      current.pinned = next;
+    })) return;
+    paper.pinned = next;
+    refresh();
+    arrange();
+  };
   papers.set(id, paper);
   input.value = item?.text || '';
   function refresh() {
     const clean = input.value === paper.saved;
-    status.textContent = clean ? 'Saved' : 'Unsaved';
+    pin.setAttribute('aria-pressed', String(paper.pinned));
+    pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
+    pin.setAttribute('aria-label', pin.title);
+    pin.textContent = paper.pinned ? 'Pinned' : 'Pin';
+    status.textContent = clean ? '✓ Saved' : 'Unsaved';
     commit.disabled = clean || !input.value.trim();
     convert.disabled = !clean;
   }
   paper.refresh = refresh;
   refresh();
   input.oninput = refresh;
-  add.onclick = () => addPaper().focus();
+  add.onclick = () => { const fresh = addPaper(); arrange(); fresh.focus(); };
   commit.onclick = () => {
     if (!input.value.trim()) return;
     let conflict = false;
@@ -27,7 +82,7 @@ function addPaper(item) {
       const current = items.find(note => note.id === id);
       if (current?.task || current?.text !== paper.saved) { conflict = true; return; }
       if (current) current.text = input.value;
-      else items.push({id,text:input.value,task:false,done:false,date:''});
+      else items.push({id,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,createdAt:paper.order});
     })) return;
     if (conflict) { status.textContent = 'Changed elsewhere. Copy your draft into a new note.'; return; }
     paper.saved = input.value;
@@ -42,6 +97,7 @@ function addPaper(item) {
     card.remove();
     papers.delete(id);
     if (!papers.size) addPaper().focus();
+    arrange();
   };
   convert.onclick = () => {
     if (convert.disabled) return;
@@ -51,6 +107,7 @@ function addPaper(item) {
     })) { card.remove(); papers.delete(id); location.hash = 'tasks'; }
   };
   el('#board').append(card);
+  if (!item) openedId = id;
   return input;
 }
 function showNotes() {
@@ -63,8 +120,16 @@ function showNotes() {
       paper.input.value = paper.saved;
       paper.refresh();
     }
-    for (const [id,item] of saved) if (!papers.has(id)) addPaper(item);
+    let legacyOrder = 0;
+    for (const [id,item] of saved) {
+      if (!papers.has(id)) addPaper(item, legacyOrder);
+      const paper = papers.get(id);
+      paper.pinned = !!item.pinned;
+      paper.refresh();
+      legacyOrder++;
+    }
     if (!papers.size) addPaper();
+    arrange();
     el('#status').textContent = '';
   } catch {
     el('#status').textContent = 'Browser storage is unavailable.';
