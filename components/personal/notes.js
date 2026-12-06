@@ -1,6 +1,8 @@
 const papers = new Map();
 let openedId = null;
+document.getElementById('findNotes').addEventListener('input', arrange);
 function arrange() {
+  const query = el('#findNotes').value.trim().toLocaleLowerCase();
   const newest = [...papers.values()].sort((a,b) => b.order - a.order);
   const visible = new Set(newest.filter(paper => paper.pinned));
   const opened = papers.get(openedId);
@@ -9,11 +11,19 @@ function arrange() {
     if (visible.size >= 6) break;
     visible.add(paper);
   }
+  if (query) {
+    visible.clear();
+    for (const paper of newest) {
+      const contents = paper.title.value + ' ' + paper.input.value;
+      if (contents.toLocaleLowerCase().includes(query)) visible.add(paper);
+    }
+  }
+  el('#matchCount').textContent = query ? visible.size + (visible.size === 1 ? ' match' : ' matches') : '';
   const list = el('#olderList');
   list.replaceChildren();
   for (const paper of newest) {
     paper.card.hidden = !visible.has(paper);
-    if (!paper.card.hidden) continue;
+    if (query || !paper.card.hidden) continue;
     const button = document.createElement('button');
     button.textContent = paper.title.value.trim() || paper.input.value.trim().split('\n')[0] || 'Untitled note';
     button.onclick = () => { openedId = paper.id; arrange(); paper.input.focus(); };
@@ -61,11 +71,14 @@ function addPaper(item, legacyOrder = 0) {
     status.textContent = clean ? '✓ Saved' : 'Unsaved';
     commit.disabled = clean || !(input.value.trim() || title.value.trim());
     convert.disabled = !clean;
+    convert.hidden = !clean;
+    commit.hidden = clean;
+    card.dataset.pinned = String(paper.pinned);
   }
   paper.refresh = refresh;
   refresh();
   input.oninput = title.oninput = refresh;
-  add.onclick = () => { const fresh = addPaper(); arrange(); fresh.focus(); };
+  add.onclick = () => { el('#findNotes').value = ''; const fresh = addPaper(); arrange(); fresh.focus(); };
   commit.onclick = () => {
     if (!(input.value.trim() || title.value.trim())) return;
     let conflict = false;
