@@ -1,13 +1,9 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personal tools · SEEDLIN</title>
-<style>*{box-sizing:border-box}body{max-width:750px;margin:4vh auto;padding:1rem;color:#183626;font:18px/1.5 system-ui}nav{display:flex;gap:1rem;flex-wrap:wrap}a{color:#205439}form,li{padding:1rem;border:1px solid #dae4d9;border-radius:15px;margin:1rem 0}ul{padding:0;list-style:none}button,input{font:inherit;padding:.4rem;max-width:100%}button{cursor:pointer}li p{overflow-wrap:anywhere}label{display:block;margin:.5rem 0}
-[hidden]{display:none!important}
-body:has(#board:not([hidden])){max-width:1150px;background:#fafaf7}
-#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:start;gap:1.5rem}
-.paper{background:linear-gradient(155deg,#fff6b6,#ffec91);padding:1rem 1.25rem 1.25rem;border-radius:3px 3px 20px 3px;box-shadow:0 5px 12px #75692424;border-top:5px solid #ead16c;max-width:660px;width:100%}
-.paper:nth-child(3n+2){background:#ddf0dc;border-color:#a8d0ac}.paper:nth-child(3n){background:#f0e6fb;border-color:#cdafe3}
-.paper header,.paper footer{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.paper header{justify-content:space-between}
-.paper button{color:#263923;border:1px solid #46574250;background:#ffffff60;border-radius:8px;padding:.35rem .7rem}.paper header button{font-size:24px;min-width:44px;line-height:1.45}
-.paper textarea{display:block;width:100%;min-height:210px;resize:vertical;padding:.8rem 0;background:transparent;border:0;color:#302f23;font:1.2rem/1.65 system-ui}
-.paper footer{margin-top:.6rem}.paper footer span{font-size:.85rem}.paper button:disabled{opacity:.55;cursor:default}
-</style>
-<nav><a href="../../">← SEEDLIN</a><a href="#notes">Sticky Notes</a><a href="#tasks">My To-Do</a></nav><main><h1></h1><p id="intro">Saved in this browser on this device.</p><form><label><span id="label"></span> <input id="entry" maxlength="2000" required></label><label id="dateLabel">Due date <input type="date" id="due"></label><button id="add"></button></form><p role="status" id="status"></p><section id="board" aria-label="Sticky note board" hidden></section><ul></ul></main><script src="notes.js"></script><script src="personal.js"></script></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sticky Notes · SEEDLIN</title><link rel="stylesheet" href="personal.css">
+</head><body><nav aria-label="Personal workspace"><a class="brand" href="../../">🌱 SEEDLIN</a><div><a href="#notes">Sticky Notes</a><a href="#tasks">My To-Do</a></div></nav>
+<main><h1>Sticky Notes</h1><p id="intro">Use + to add a note. Select Save to keep it in this browser.</p>
+<form hidden><label><span id="label">New task</span><input id="entry" maxlength="2000" required></label><label id="dateLabel">Due date<input type="date" id="due"></label><button id="add">Add task</button></form>
+<p role="status" id="status"></p><section id="board" aria-label="Sticky note board"></section><ul hidden></ul></main>
+<script src="notes.js"></script><script src="personal.js?v=board2"></script></body></html>

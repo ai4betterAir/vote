@@ -25,6 +25,11 @@ function action(row, label, handler) {
 function render() {
   const taskView = tasks();
   el('h1').textContent = taskView ? 'My To-Do' : 'Sticky Notes';
+  document.title = el('h1').textContent + ' · SEEDLIN';
+  for (const link of document.querySelectorAll('nav a[href^="#"]')) {
+    if (link.hash === (taskView ? '#tasks' : '#notes')) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
   el('#board').hidden = taskView;
   el('form').hidden = !taskView;
   el('ul').hidden = !taskView;
