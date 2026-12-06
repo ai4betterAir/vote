@@ -30,6 +30,8 @@ function render() {
     if (link.hash === (taskView ? '#tasks' : '#notes')) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
+  el('.find-notes').hidden = taskView;
+  el('#intro').hidden = !taskView;
   el('#layout').hidden = taskView;
   el('#board').hidden = taskView;
   el('form').hidden = !taskView;
