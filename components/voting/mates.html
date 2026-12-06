@@ -1,0 +1,717 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MATES Executive Committee Election | Vote &amp; Choice</title><link rel="icon" href="./assets/voteandchoice-light.svg" type="image/svg+xml"><meta name="theme-color" content="#163b62"><style>
+:root{font:16px system-ui,-apple-system,Segoe UI,sans-serif;background:#f5f7fb;color:#21344e}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}header{background:white;border-bottom:1px solid #e0e7f1}.wrap{max-width:970px;margin:auto;padding:0 22px}.nav{min-height:78px;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{color:#174775;text-decoration:none;font-size:23px;font-weight:850}.brand b{background:#185b99;color:white;padding:9px 12px;border-radius:12px;margin-right:9px}.head{background:linear-gradient(112deg,#12375f,#285d93);color:#fff;padding:42px 0}.head h1{font-size:clamp(29px,4vw,42px);letter-spacing:-1.1px;margin:10px 0}.head p{color:#dce9f6;line-height:1.7;max-width:680px}.eyebrow{letter-spacing:1.8px;text-transform:uppercase;color:#b8daf9;font-size:12px;font-weight:800}main{padding:35px 0 75px}.panel,.card{background:white;border:1px solid #e1e7f0;padding:26px;border-radius:18px;margin:18px 0;box-shadow:0 8px 22px #1c406108}.card h3,.panel h2{margin-top:0}.muted{color:#738296;line-height:1.6}.small{font-size:12px}.field{margin:16px 0}.field label{display:block;font-size:13px;font-weight:750;margin-bottom:8px}.field input,.field select{width:100%;border:1px solid #cbd9e9;background:#fff;padding:13px;border-radius:11px;color:#203958}.btn{border:none;background:#195f9c;color:#fff;padding:13px 19px;border-radius:11px;font-weight:750;cursor:pointer}.btn.secondary{background:#fff;color:#195f9c;border:1px solid #bfcfe0}.btn:disabled{opacity:.55;cursor:not-allowed}.notice{background:#fff9e9;border:1px solid #eee1b8;padding:14px 16px;color:#765f23;border-radius:11px;line-height:1.6;margin:17px 0}.notice.ok{background:#eaf9ee;color:#206e42;border-color:#c8ebd1}.notice.error{background:#fff0ee;color:#9a352e;border-color:#f1cfcb}.tag{font-size:12px;font-weight:800;padding:7px 11px;background:#e7eff9;color:#315e92;border-radius:30px}.tag.open{background:#e5f7eb;color:#236f4e}.tag.closed{background:#edf0f2;color:#616f81}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}.option{border:1px solid #dbe5ee;display:flex;gap:9px;align-items:center;padding:14px;border-radius:10px;cursor:pointer}.option input{accent-color:#2264a0}.option:has(input:checked){border-color:#427cbb;background:#f0f6fe}.question{border:1px solid #e2e9f0;background:#fbfdff;padding:20px;margin:18px 0;border-radius:14px}.question h3{margin-top:0}.chart{margin:15px 0}.chartline{display:flex;justify-content:space-between;font-size:13px;gap:10px;margin-bottom:8px}.track{height:15px;border-radius:18px;overflow:hidden;background:#eaf0f7}.fill{height:100%;border-radius:18px;background:linear-gradient(90deg,#1d669f,#93bce7)}.hidden{display:none!important}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}footer{padding:27px;text-align:center;font-size:12px;color:#8190a0}@media(max-width:650px){.two{grid-template-columns:1fr}.panel,.card{padding:18px}.nav{min-height:72px}}
+
+/* Results dashboard: large overall ranking and compact office breakdowns */
+.results-overall{background:linear-gradient(150deg,#fff,#f4f8ff);border:1px solid #c9dbee;border-radius:18px;padding:clamp(22px,4vw,35px);margin:25px 0 30px}
+.results-overall h2{font-size:clamp(25px,3.3vw,34px);letter-spacing:-.7px;margin:8px 0 10px}
+.results-kicker{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:#396c9f;font-weight:800}
+.results-overall .chart{margin:23px 0}
+.results-overall .chartline{font-size:16px;margin-bottom:10px;align-items:center}
+.results-overall .track{height:24px;background:#e3edf7}
+.results-overall .fill{background:linear-gradient(90deg,#154b85,#468dd1)}
+.results-overall .overall-first .fill{background:linear-gradient(90deg,#126e67,#36ac9b)}
+.results-overall .overall-first strong{color:#106c63}
+.results-topline{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.results-weight-note{font-size:12px;color:#677f9b;line-height:1.7}
+.results-breakdown{margin-top:28px}
+.results-breakdown h2{font-size:23px;margin-bottom:7px}
+.result-small-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.result-small-grid .question{margin:0;padding:17px;background:#fff}
+.result-small-grid .question h3{font-size:17px;margin:0}
+.result-small-grid .chart{margin:11px 0}
+.result-small-grid .chartline{font-size:12px;margin-bottom:5px}
+.result-small-grid .track{height:9px}
+.result-small-grid .fill{background:linear-gradient(90deg,#638cb8,#9fbee0)}
+.result-small-grid .muted{font-size:12px}
+@media(max-width:720px){.result-small-grid{grid-template-columns:1fr}.results-overall .chartline{font-size:14px}}
+
+/* MATES Foundation official identity and live participation dashboard */
+.wrap{max-width:1150px}
+.mates-hero{background:linear-gradient(115deg,#0a2848 0%,#104368 66%,#147d77 100%);padding:35px 0 38px}
+.mates-hero-inner{display:flex;gap:23px;align-items:center}
+.mates-hero-logo{width:135px;height:102px;object-fit:contain;background:#fff;border-radius:17px;padding:9px;box-shadow:0 12px 30px #08192b35}
+.mates-hero h1{font-size:clamp(24px,3.4vw,37px);margin:6px 0}
+.mates-hero p{margin:6px 0;max-width:760px}
+.mates-logo-inline{height:52px;width:94px;object-fit:contain;vertical-align:middle;margin-right:9px}
+.vote-success{display:flex;align-items:center;gap:17px;background:#e9faf4;border:1px solid #a8e5ca;border-radius:16px;padding:20px 23px;margin:23px 0;color:#135d47}
+.vote-success-icon{width:51px;height:51px;border-radius:50%;display:grid;place-items:center;background:#0c936b;color:white;font-size:26px;font-weight:900;flex-shrink:0}
+.vote-success strong{display:block;font-size:20px}
+.turnout-panel{background:#fff;border:1px solid #d8e5ec;border-radius:18px;padding:clamp(20px,3vw,27px);margin:24px 0;box-shadow:0 8px 27px #082d4910}
+.turnout-heading{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.turnout-heading h3{font-size:22px;margin:0;color:#0f304f}
+.turnout-status{background:#e3f7f0;color:#09664d;border:1px solid #bce4d4;padding:8px 13px;border-radius:99px;font-weight:800;font-size:13px}
+.turnout-stats{display:flex;align-items:center;gap:17px;flex-wrap:wrap;margin:22px 0 11px}
+.turnout-stats strong{font-size:28px;color:#092e4a}
+.turnout-stats span{font-size:14px;color:#657f90}
+.turnout-track{height:15px;border-radius:20px;background:#e7eff5;overflow:hidden}
+.turnout-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#078f89,#16ba8b);transition:width .35s ease}
+.turnout-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin:19px 0 11px}
+.turnout-person{display:flex;align-items:center;gap:11px;border:1px solid #d6e6ed;border-radius:12px;background:#fbfdff;padding:14px}
+.turnout-avatar{border-radius:50%;width:37px;height:37px;display:grid;place-items:center;background:#dff6ee;color:#0a725a;font-size:19px;flex-shrink:0}
+.turnout-person strong{font-size:15px;margin-right:auto}
+.turnout-person .tag{background:#e1f8ed;color:#0d7355}
+.turnout-privacy{font-size:13px;line-height:1.65;color:#62798d;margin:13px 0 0}
+@media(max-width:670px){.mates-hero-inner{align-items:flex-start;gap:14px}.mates-hero-logo{width:88px;height:75px}.vote-success strong{font-size:16px}.turnout-heading h3{font-size:19px}}
+
+/* Vote &amp; Choice · MATES redesigned election page */
+:root{color:#142f4b;background:#f5f8fb}
+header{background:#082a49;border-bottom:1px solid #1c4d6a}
+.brand{color:#fff;font-size:24px;letter-spacing:-.8px}
+.brand b{background:#078f87;color:#fff;border-radius:10px}
+.nav .btn.secondary{background:transparent;color:#e6f9fc;border-color:#5d899c}
+.nav{min-height:77px}
+.mates-hero{background:radial-gradient(circle at 92% 25%,#6ee6d53b,transparent 32%),linear-gradient(112deg,#092d4f,#105477);padding:44px 0 47px}
+.mates-hero-inner{gap:30px}
+.mates-hero-logo{width:164px;height:126px;padding:14px;border:1px solid #e6eeeb;border-radius:20px;background:#fff}
+.mates-hero h1{font-size:clamp(27px,3.7vw,41px);line-height:1.17;letter-spacing:-1.2px}
+.mates-hero .eyebrow{color:#91e7d4}
+main.wrap{padding-top:26px}
+.panel,.card{box-shadow:0 12px 32px #0629420c;border-radius:18px;border-color:#d8e5ec}
+#elections{margin:16px 0 28px}
+#elections>.controls h2{font-size:27px}
+#electionList{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+#electionList .card{margin:0;background:linear-gradient(130deg,#fff,#f2fbf8)}
+#electionList .btn{margin:7px 8px 4px 0}
+#registeredMembers{margin-top:30px}
+#rosterDisplay{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#rosterDisplay .option{background:#fff;border-color:#dfebf0;font-size:14px}
+#ballot{margin-top:14px}
+#ballot>.panel{padding:clamp(22px,3.1vw,36px)}
+#chosenElection{font-size:clamp(24px,3vw,34px);letter-spacing:-.6px}
+#ballotContent #verifyForm{max-width:720px;padding:23px 26px;background:linear-gradient(145deg,#f4fcfa,#fff);border:1px solid #cee8e2;border-radius:15px;margin:22px 0}
+#ballotContent #verifyForm>h3{font-size:23px;margin:0 0 18px}
+#ballotContent .field input,#ballotContent .field select{max-width:100%;background:#fff}
+#ballotContent #verifyBtn,#ballotContent #castBtn{background:linear-gradient(90deg,#0b8d80,#03a394);padding:14px 20px}
+#ballotContent #castForm .question{background:#fcfeff;border-color:#dfebf0}
+#ballotContent #castForm .option{transition:background .14s,border-color .14s}
+#ballotContent #castForm .option:has(input:checked){background:#e8faf5;border-color:#0a9a89}
+.election-subnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.election-fact{display:inline-flex;align-items:center;gap:7px;background:#e9f7f4;border:1px solid #d0e7e1;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:750;color:#176f66}
+#homeTurnoutPanel{margin:20px 0 28px}
+.mates-app-version{font-size:11px;color:#b8cfe0;letter-spacing:.4px}
+.turnout-person{background:#fff}
+.turnout-panel{border:1px solid #cddfe8;background:#fff}
+@media(max-width:700px){.mates-hero{padding:29px 0}.mates-hero-inner{gap:13px}.mates-hero-logo{width:94px;height:82px;padding:6px}.mates-hero h1{font-size:26px}.nav{flex-wrap:wrap;gap:5px;padding:11px 0}.brand{font-size:20px}#ballot>.panel{padding:17px}#ballotContent #verifyForm{padding:17px}}
+
+/* Implemented reference design: light MATES election, stepper, interactive two-column ballot */
+:root{background:#f7fafc;color:#102f4b}
+header{background:#0b2e51;border-bottom:0;box-shadow:0 4px 10px #153f5513}
+.brand{color:#fff}.brand b{border:3px solid #13b9ac;color:#ecfffd;background:transparent;padding:3px 7px}
+.nav-links{margin-left:auto;display:flex;gap:9px;align-items:center}
+.nav-links a{text-decoration:none;color:#e6f7f9;font-size:13px;font-weight:750;padding:10px 11px;border-radius:9px}
+.nav-links a:hover{background:#ffffff18}
+.nav .btn.secondary{margin-left:12px;background:#fff;color:#153451;border-color:#fff;font-size:13px}
+.mates-hero{background:radial-gradient(ellipse at 90% 35%,#8cddd840,transparent 35%),linear-gradient(110deg,#fff 20%,#f4fbfd 78%,#ddf7f5 100%);color:#0c3153;padding:30px 0 32px;border-bottom:1px solid #d6edea}
+.mates-hero-inner{gap:24px}
+.mates-hero-logo{background:transparent;border:0;border-right:2px solid #b4cdd7;border-radius:0;padding:6px 24px 6px 0;box-shadow:none;width:170px;height:105px}
+.mates-hero h1{font-size:clamp(25px,3vw,37px);letter-spacing:-.85px;margin:4px 0 8px}
+.mates-hero h1 span{color:#087c71!important}
+.mates-hero p{color:#425e73;font-size:15px;margin:5px 0}
+.mates-hero .eyebrow{color:#078f83;font-size:11px;letter-spacing:1.35px}
+.hero-status{display:none;align-items:center;gap:8px;background:#dcf8ee;border:1px solid #bcebd9;border-radius:14px;padding:10px 17px;font-size:14px;color:#10644a;font-weight:800;margin-left:auto;white-space:nowrap}
+.hero-status.visible{display:inline-flex}
+main.wrap{padding-top:25px}
+#elections>.controls{margin:10px 0 18px}
+#electionList .card{background:linear-gradient(130deg,#fff,#f5fffd);border:1px solid #c9e6df;border-radius:15px}
+#electionList .card h3{font-size:23px}
+#electionList .card .btn{background:#007f78}
+#ballot{margin-top:8px}
+#ballot>.panel{padding:0;border:0;background:transparent;box-shadow:none}
+#chosenElection{font-size:25px;margin:12px 0 8px}
+#ballot>.panel>.controls{gap:11px}
+#schedule{margin-top:4px}
+#ballotContent{margin-top:19px}
+#ballotContent .notice{margin:11px 0}
+.election-subnav{display:none}
+.workflow-steps{display:grid;grid-template-columns:repeat(3,1fr);max-width:770px;gap:6px;margin:23px auto 20px;padding:6px;background:#edf3f7;border-radius:100px}
+.workflow-step{text-align:center;font-weight:760;padding:10px 5px;border-radius:100px;color:#81919d;font-size:12px}
+.workflow-step b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#d3dfe7;color:#586e7c;margin-right:8px}
+.workflow-step.current{background:linear-gradient(90deg,#007a75,#05ab98);color:#fff;box-shadow:0 5px 12px #097a7440}
+.workflow-step.current b{background:#fff;color:#0b8d80}
+.workflow-step.complete{background:#e4faf1;color:#087a67}.workflow-step.complete b{background:#14a085;color:#fff}
+.vote-columns{display:grid;grid-template-columns: minmax(275px,.92fr) minmax(335px,1.08fr);gap:20px;align-items:start}
+.vote-section{background:#fff;border:1px solid #d7e5ec;border-radius:15px;box-shadow:0 9px 22px #0a31410d;overflow:hidden}
+.vote-section-head{display:flex;align-items:center;gap:11px;background:#e9f8f4;color:#113654;padding:14px 18px;font-size:18px;font-weight:850}
+.vote-section-head .vote-icon{font-size:23px;color:#008c83}
+.vote-section-body{padding:18px 22px 23px}
+.vote-section-body p{color:#536f81;font-size:14px;line-height:1.6;margin:2px 0 17px}
+.vote-section-body .field label{font-size:13px;color:#173c59}
+.vote-section-body .field input,.vote-section-body .field select,.vote-choice select{width:100%;height:46px;border:1px solid #c7dae5;background:#fff;border-radius:10px;padding:9px 12px;color:#12324f}
+.vote-section-body .btn{background:#008e82;color:#fff;width:100%;padding:12px 16px;font-size:14px;border-radius:9px}
+.vote-section-body .btn.secondary{background:#fff;color:#087b75;border:1px solid #afd6ce}
+.vote-section-body .btn:disabled{background:#c7d4da;color:#536c77}
+.vote-choice{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;margin:12px 0}
+.vote-choice label{font-size:13px;font-weight:750;color:#14324e}
+.vote-choice select:disabled{background:#f0f4f7;color:#8d9ba7}
+.vote-privacy{display:flex;gap:11px;align-items:center;padding:15px 20px;background:#f1f7f9;border-radius:12px;margin:18px 0;color:#496477;font-size:13px;line-height:1.55}
+.vote-privacy b{color:#123856}
+.vote-privacy .lock-emoji{font-size:23px}
+.confirmation-layout{display:grid;grid-template-columns:1.5fr .85fr;gap:20px}
+.confirm-banner{padding:22px 26px;border-radius:14px;border:1px solid #9fdec9;background:linear-gradient(103deg,#e8faf2,#f5fdfd);display:flex;align-items:center;gap:17px;margin:15px 0 21px}
+.confirm-circle{border-radius:50%;flex-shrink:0;width:52px;height:52px;display:grid;place-items:center;background:#079777;color:white;font-size:29px;font-weight:900}
+.confirm-banner h3{font-size:21px;color:#0c4a43;margin:0 0 5px}.confirm-banner p{margin:0;color:#456a70;font-size:14px}
+.confirm-info-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e3ecf1;padding:14px 0;font-size:14px}
+.confirm-info-row strong{color:#13344e}
+.submitted-line{display:grid;grid-template-columns:145px 1fr auto;align-items:center;gap:12px;padding:11px 13px;border-radius:8px;border:1px solid #dde9ef;margin:8px 0;font-size:13px}
+.submitted-line span{font-weight:800;color:#133c56}.submitted-line b{padding:9px 11px;background:#f2f6f9;border-radius:8px}.submitted-line em{font-style:normal;color:#07815f;background:#e5faef;border-radius:20px;padding:6px 9px;font-weight:750}
+.results-header{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:13px 0 20px}
+.results-title{font-size:23px;color:#0e3659;font-weight:850}
+.results-weight-pills{display:flex;flex-wrap:wrap;gap:7px}
+.results-weight-pills span{background:#dff5f1;color:#116b62;padding:6px 10px;border-radius:30px;font-size:11px;font-weight:800}
+.results-grid{display:grid;grid-template-columns:1.13fr 1fr;gap:19px;align-items:start}
+.results-grid .results-overall{background:#fff;margin:0;border:1px solid #cbdce7;box-shadow:0 8px 22px #0e3e5610;padding:0;overflow:hidden;border-radius:13px}
+.results-grid .results-overall h2{font-size:20px;letter-spacing:0;margin:0;background:#123b5e;color:white;padding:15px 19px}
+.results-grid .results-overall .chart{display:grid;grid-template-columns:34px 110px minmax(0,1fr) 55px;gap:9px;align-items:center;margin:13px 17px}
+.results-grid .results-overall .chartline{display:contents}
+.results-grid .results-overall .chartline strong{grid-column:2;font-size:13px;color:#173752}
+.results-grid .results-overall .chartline span{grid-column:4;grid-row:auto;font-size:13px;font-weight:800;text-align:right}
+.results-grid .results-overall .track{grid-column:3;grid-row:auto;height:16px;border-radius:3px;background:#e8f0f4}
+.results-grid .results-overall .fill{background:linear-gradient(90deg,#00796f,#5dd6c8);border-radius:3px}
+.results-grid .results-overall .result-rank{grid-column:1;background:#edf4f7;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;font-weight:850;font-size:12px;color:#234862}
+.results-grid .results-overall .result-rank.first{background:#ffd977;color:#755300}
+.results-grid .results-breakdown{margin:0}
+.results-grid .results-breakdown h2{font-size:19px;background:#123b5e;color:#fff;padding:16px 18px;margin:0;border-radius:12px}
+.results-grid .result-small-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.results-grid .result-small-grid .question{border-radius:12px;padding:13px}
+.results-grid .result-small-grid .question h3{font-size:15px}
+.results-grid .result-small-grid .chart{margin:10px 0}
+.results-grid .result-small-grid .chartline{font-size:11px}
+.results-grid .result-small-grid .track{height:9px}
+.results-grid .result-small-grid .fill{background:linear-gradient(90deg,#02867e,#8ce5d6)}
+.results-grid .results-note{padding:4px 17px 15px;color:#62798b;font-size:12px;line-height:1.5}
+#turnoutPanel{margin-top:19px}
+.turnout-panel{background:#fff;border:1px solid #d2e0e9;padding:21px 26px;border-radius:16px}
+.turnout-status{color:#0a7862;background:#e4faf2;border:0}
+.turnout-person{box-shadow:none}
+.turnout-person .tag{padding:7px 9px}
+@media(max-width:950px){.results-grid,.confirmation-layout{grid-template-columns:1fr}.vote-columns{grid-template-columns:1fr}.hero-status{margin-left:0}.nav-links{display:none}}
+@media(max-width:610px){.mates-hero-inner{align-items:center}.mates-hero-logo{width:90px;height:85px;padding:5px 9px 5px 0}.mates-hero h1{font-size:23px}.mates-hero p{font-size:13px}.hero-status{display:none!important}.workflow-steps{gap:2px}.workflow-step{font-size:10px}.workflow-step b{width:19px;height:19px;margin-right:3px}.vote-section-body{padding:15px}.vote-choice{grid-template-columns:1fr;gap:4px}.submitted-line{grid-template-columns:1fr auto}.submitted-line span{grid-column:1}.submitted-line b{grid-column:1}.submitted-line em{grid-column:2;grid-row:1 / span 2}.results-grid .results-overall .chart{grid-template-columns:23px 77px minmax(0,1fr) 43px;gap:5px;margin:12px 8px}.results-grid .results-overall .chartline strong{font-size:11px}.results-grid .results-overall .chartline span{font-size:11px}.turnout-panel{padding:17px}.nav .btn.secondary{margin-left:0}}
+
+/* Results bars share one grid row; preserve readable name and numeric score */
+.results-grid .results-overall .chart{grid-template-rows:1fr}
+.results-grid .results-overall .result-rank,
+.results-grid .results-overall .chartline strong,
+.results-grid .results-overall .chartline span,
+.results-grid .results-overall .track{grid-row:1}
+.results-grid .results-overall .result-rank{grid-column:1}
+.results-grid .results-overall .chartline strong{grid-column:2}
+.results-grid .results-overall .track{grid-column:3}
+.results-grid .results-overall .chartline span{grid-column:4}
+.brand{display:flex;align-items:center;gap:8px}.brand-icon{width:42px;height:42px;flex-shrink:0;border-radius:11px;object-fit:contain}.brand-poll{color:#32d6c6}
+/* Place the fifth office chart in the unused space beneath the main ranking. */
+.results-grid .results-left-stack{display:flex;flex-direction:column;gap:17px;min-width:0}
+.results-grid .results-left-stack .results-overall{width:100%}
+.results-grid .results-featured{border-radius:13px;overflow:hidden;border:1px solid #cbdce7;background:#fff;box-shadow:0 8px 22px #0e3e5610}
+.results-grid .results-featured h2{font-size:19px;background:#123b5e;color:#fff;padding:16px 18px;margin:0}
+.results-grid .results-featured .result-small-grid{grid-template-columns:minmax(0,1fr);margin:0;padding:14px;gap:0}
+.results-grid .results-featured .question{margin:0;padding:15px 17px;border-radius:11px;background:#fff}
+.results-grid .results-featured .chart{margin:11px 0}
+.results-grid .results-featured .chartline{font-size:12px}
+.results-grid .results-featured .track{height:10px}
+.results-grid .results-featured .fill{background:linear-gradient(90deg,#007f76,#85dcca)}
+@media(max-width:950px){.results-grid .results-left-stack{gap:17px}}
+
+/* Treasurer is intentionally the last office-results section.
+   Wide screens show it beneath the overall chart, filling the left-column gap.
+   Narrow screens show it AFTER all four other office charts. */
+@media(min-width:951px){
+ .results-grid .results-left-stack{grid-column:1;grid-row:1}
+ .results-grid .results-breakdown{grid-column:2;grid-row:1 / span 2}
+ .results-grid .results-featured{grid-column:1;grid-row:2;align-self:start}
+}
+@media(max-width:950px){
+ .results-grid .results-featured{grid-column:auto;grid-row:auto}
+}
+
+/* Final-results hierarchy: ONE large overall ranking, FIVE equal smaller office plots below. */
+.results-grid.results-stacked{display:flex;flex-direction:column;gap:25px;width:100%;align-items:stretch}
+.results-stacked>.results-overall{width:100%;margin:0;padding:0}
+.results-stacked>.results-overall h2{font-size:22px;padding:18px 22px}
+.results-stacked>.results-overall .chart{grid-template-columns:35px minmax(100px,155px) minmax(140px,1fr) 65px;margin:16px 24px;column-gap:14px}
+.results-stacked>.results-overall .track{height:19px}
+.results-stacked>.results-breakdown{width:100%;margin:0}
+.results-stacked>.results-breakdown h2{font-size:19px}
+.results-stacked>.results-breakdown .result-small-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px;margin-top:15px}
+.results-stacked .result-small-grid>.question,
+.results-stacked .result-small-grid>.question.treasurer-last{grid-column:auto;min-width:0;padding:16px;border:1px solid #d8e5ec;background:#fff;border-radius:12px}
+.results-stacked .result-small-grid>.question h3,
+.results-stacked .result-small-grid>.question.treasurer-last h3{font-size:15px;line-height:1.5}
+.results-stacked .result-small-grid>.question .results-topline{align-items:flex-start}
+.results-stacked .result-small-grid>.question .chart{margin:11px 0}
+.results-stacked .result-small-grid>.question .chartline{font-size:11px;flex-wrap:wrap;gap:5px}
+.results-stacked .result-small-grid>.question .track{height:9px}
+@media(max-width:930px){
+ .results-stacked>.results-breakdown .result-small-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:610px){
+ .results-stacked>.results-overall .chart{grid-template-columns:24px 76px minmax(70px,1fr) 45px;margin:12px 8px;gap:6px}
+ .results-stacked>.results-overall .chartline strong,.results-stacked>.results-overall .chartline span{font-size:11px}
+ .results-stacked>.results-breakdown .result-small-grid{grid-template-columns:1fr}
+}
+
+/* Keep earlier test elections accessible without crowding the new official election. */
+.previous-elections{grid-column:1/-1;margin-top:6px;border:1px solid #d9e8ed;border-radius:13px;background:#fff;overflow:hidden}
+.previous-elections>summary{cursor:pointer;padding:15px 18px;font-weight:750;color:#1b5772;background:#f2f8fa}
+.previous-elections>summary:hover{background:#eaf5f5}
+.previous-election-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;padding:16px}
+.previous-election-grid .card{box-shadow:none}
+
+/* Official Vote &amp; Choice brand: dark-square primary mark in the navbar,
+   white-background variation in supporting sections and footer. */
+.brand-icon{width:42px;height:42px;flex-shrink:0;object-fit:contain;border-radius:10px}
+.brand-footer{margin-top:40px;padding:22px 20px;background:#ffffff!important;border-top:1px solid #e1e9f0;color:#15304b!important;text-align:left!important}
+.brand-footer-inner{max-width:1100px;margin:auto;display:flex;gap:14px;align-items:center}
+.brand-footer-icon{width:62px;height:62px;object-fit:contain;flex-shrink:0}
+.brand-footer-inner strong{font-size:23px;font-weight:850;letter-spacing:-.7px;color:#14213e}
+.brand-footer-inner p{margin:3px 0 0;font-size:13px;color:#6b778b;line-height:1.5}
+@media(max-width:600px){.brand-footer-icon{width:50px;height:50px}.brand-footer-inner strong{font-size:20px}}
+
+/* Vote & Choice: light logo and responsive wordmark */
+.brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.brand-icon{width:43px;height:43px;object-fit:contain;border-radius:8px;background:#fff}
+.brand-poll{color:#60d9d0}
+.brand-footer-icon{background:#fff;border-radius:10px;object-fit:contain}
+@media(max-width:680px){.brand{font-size:19px}.brand-icon{width:36px;height:36px}}
+</style></head><body>
+<header><div class="wrap nav"><a class="brand" href="./"><img class="brand-icon" src="./assets/voteandchoice-light.svg" alt=""><span>Vote <span class="brand-poll" style="color:#66d9cf">&amp; Choice</span></span></a><nav class="nav-links" aria-label="Main navigation"><a href="./">Home</a><a href="./#homeWorkflow">How it works</a><a href="./?create=1">Create poll</a></nav><a class="btn secondary" href="./?page=home" style="text-decoration:none">All polls</a></div></header>
+<section class="head mates-hero"><div class="wrap mates-hero-inner"><img class="mates-hero-logo" src="https://raw.githubusercontent.com/ai4betterAir/MATESFoundation/main/assets/mates-foundation-logo.png" alt="Official MATES Foundation logo"><div><div class="eyebrow">Members-only committee election</div><h1>MATES Foundation<br><span style="color:#7ae4d2">Executive Committee Election</span></h1><p>Nine approved members · Five executive positions · One private ballot per person. Select your name, verify your details and cast your vote.</p><span class="mates-app-version">MATES Foundation member election</span></div><span id="heroElectionStatus" class="hero-status" aria-live="polite"></span></div></section>
+<main class="wrap"><div id="globalMsg" role="status"></div>
+<div id="noSetup" class="notice">Live voting is not enabled. Configure Supabase and load the private member verification data before sharing this page with voters. The ballot layout can be previewed below.</div>
+
+<section id="elections"><div class="controls"><h2 style="margin-right:auto">Election</h2><button class="btn secondary" id="adminToggle">Admin: New election</button></div><div id="electionList"></div><div id="homeTurnoutPanel" class="hidden"></div></section>
+<section id="admin" class="panel hidden">
+<h2>Administrator — Masrur</h2><p class="muted">Verify with the final four digits of your registered phone number to unlock election settings.</p>
+<form id="adminVerifyForm"><div class="field"><label>Administrator</label><input value="Masrur" disabled></div><div class="field"><label for="adminPin">Last four registered phone digits</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required></div><button class="btn" id="adminVerifyBtn">Verify as Admin</button></form>
+<div id="adminControls" class="hidden"><div class="notice ok">Verified as Masrur. Admin access lasts 20 minutes.</div><button class="btn secondary" type="button" id="adminSignOut">Lock admin panel</button>
+<h2 style="margin-top:28px">1. Approved members</h2><p class="muted">These nine voters and candidates are pre-registered. Nobody needs to register or add a name.</p><div id="adminRoster"></div><p id="memberCountNote" class="notice"></p><h2 style="margin-top:31px">2. Create a fresh election</h2><p class="muted">Start a new election with zero votes. The previous test election and its votes remain separate in Past elections; the existing nine members and verification digits stay unchanged.</p><div id="adminDraftStatus" class="notice ok"><strong>Fresh official poll:</strong> Your private draft is ready. Select new opening and closing dates to publish with zero votes.</div>
+<form id="adminForm"><div class="field"><label>Poll / election title</label><input id="eTitle" value="MATES Foundation Executive Committee Election" maxlength="120" required></div>
+<div class="two"><div class="field"><label>Voting opens (Sydney time)</label><input id="eStart" type="datetime-local" required></div><div class="field"><label>Voting closes (Sydney time)</label><input id="eEnd" type="datetime-local" required></div></div>
+<div class="field"><label for="ePositions">Positions / পদবি — one per line</label><textarea id="ePositions" rows="6" style="width:100%;border:1px solid #cbd9e9;border-radius:11px;padding:13px;font:inherit">President / সভাপতি
+Secretary / সাধারণ সম্পাদক
+Vice President / সহ-সভাপতি
+Joint Secretary / যুগ্ম সাধারণ সম্পাদক
+Treasurer / কোষাধ্যক্ষ</textarea><p class="muted small">English / বাংলা labels are shown to members. Existing English position identifiers are preserved in the database.</p></div><button class="btn" type="submit" id="publishElectionBtn">Publish new election</button><div id="publishMessage" role="status" aria-live="polite"></div></form>
+</div><p class="muted small">Five unsuccessful verification attempts temporarily lock the account. The site does not send an SMS code.</p></section>
+<section id="ballot" class="hidden"><div class="panel"><div class="controls"><button class="btn secondary" id="backBtn">← Elections</button><span id="electionState" class="tag"></span></div><h2 id="chosenElection" style="margin-top:21px"></h2><p id="schedule" class="muted small"></p><div id="stepper" class="workflow-steps" aria-label="Voting steps"></div><div id="ballotContent"></div></div><div id="turnoutPanel" class="turnout-panel" aria-live="polite"></div></section>
+<section class="panel" id="registeredMembers"><div class="controls"><h2 style="margin:0">Eligible members & candidates</h2><span class="tag">9 members</span></div><p class="muted small">All nine members are eligible to vote and stand for each position. Only first names are shown publicly; registered phone details stay private.</p><div id="rosterDisplay" class="options"></div></section>
+<section id="preview" class="panel"><span class="tag">Ballot layout preview</span><h2 style="margin-top:16px">Select your name</h2><p class="muted">These nine first names will be used for identification and candidate choices.</p><div class="field"><label for="previewName">Your name</label><select id="previewName"></select></div><div class="field"><label for="previewLast">Last 4 digits of your registered mobile</label><input id="previewLast" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off" disabled></div><div class="notice">Preview only. Phone verification and ballot submission are disabled until the database is configured.</div><div id="previewQuestions"></div></section>
+</main><footer class="brand-footer mates-brand-footer"><div class="brand-footer-inner"><img class="brand-footer-icon" src="./assets/voteandchoice-light.svg" alt="Vote &amp; Choice white-background logo"><div><strong>Vote <span class="brand-poll" style="color:#285be0">&amp; Choice</span></strong><p>MATES election powered by Vote &amp; Choice · Vote choices remain private</p></div></div></footer>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const config={url:'https://icdbowlocgwbksstritz.supabase.co',anonKey:'sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX'};
+const db=config.url.startsWith('https://')&&!config.url.includes('HERE')&&!config.anonKey.includes('HERE')?createClient(config.url,config.anonKey):null;
+const fallback=['Masrur','AbdulAhad','Akter','Rubel','Anwar','Numan','Sakil','Shamim','Turab'];
+const positions=['President','Secretary','Vice President','Joint Secretary','Treasurer'];
+
+const positionBn={
+ 'President':'সভাপতি',
+ 'Secretary':'সাধারণ সম্পাদক',
+ 'Vice President':'সহ-সভাপতি',
+ 'Joint Secretary':'যুগ্ম সাধারণ সম্পাদক',
+ 'Treasurer':'কোষাধ্যক্ষ'
+};
+// Translation is presentation-only: RPC calls and saved votes use the same English keys.
+const displayPosition=p=>positionBn[p]?p+' / '+positionBn[p]:p;
+const storagePosition=p=>positions.find(key=>p===displayPosition(key))||p;
+const displayMember=name=>name==='AbdulAhad'?'Abdul Ahad':name;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>new Intl.DateTimeFormat('en-AU',{dateStyle:'medium',timeStyle:'short',timeZone:'Australia/Sydney'}).format(new Date(s));
+const completedElections=new Set();
+const status=e=>Date.now()<new Date(e.starts_at)?'Upcoming':completedElections.has(e.id)||Date.now()>=new Date(e.ends_at)?'Closed':'Open';
+let roster=[],elections=[],active=null,token=null,verifiedMember=null,adminToken=null,editingMember=null,currentPositions=[...positions],lastSubmittedChoices=null,adminDraft=null;
+function msg(t,type=''){$('globalMsg').innerHTML='<div class="notice '+type+'">'+esc(t)+'</div>';}
+function candidatesFor(member){return roster.filter(m=>m.id!==member)}
+function preview(){const selected=$('previewName').value;$('previewQuestions').innerHTML=positions.map((p,i)=>'<div class="question"><h3>'+(i+1)+'. '+esc(displayPosition(p))+'</h3><div class="options">'+fallback.filter(x=>x!==selected).map(x=>'<label class="option"><input type="radio" disabled name="prev_'+i+'">'+esc(displayMember(x))+'</label>').join('')+'</div></div>').join('')}
+function renderRoster(){const names=roster.length?roster.map(m=>m.first_name):fallback;$('rosterDisplay').innerHTML=names.map((name,i)=>'<div class="option" style="cursor:default"><span class="tag">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(displayMember(name))+'</strong></div>').join('')}
+function selectPreview(){$('previewName').innerHTML='<option value="">Choose your name</option>'+fallback.map(x=>'<option value="'+esc(x)+'">'+esc(displayMember(x))+'</option>').join('');$('previewName').onchange=preview;preview()}
+async function chooseElection(e){
+ if(!e)return;
+ history.replaceState(null,'',location.pathname+'?election='+encodeURIComponent(e.id));
+ active=e;token=null;verifiedMember=null;lastSubmittedChoices=null;
+ $('ballot').classList.remove('hidden');$('elections').classList.add('hidden');$('preview').classList.add('hidden');$('registeredMembers').classList.add('hidden');
+ $('chosenElection').textContent=e.title;
+ $('schedule').textContent='Voting opens '+fmt(e.starts_at)+' · Closes '+fmt(e.ends_at)+' (Sydney time). Results are released at closing or when all nine members finish voting.';
+ $('electionState').textContent=status(e);$('electionState').className='tag '+status(e).toLowerCase();
+ updateHeroStatus(e);
+ window.scrollTo(0,0);
+ if(db){
+   const positionsResponse=await db.from('mates_positions').select('title,sort_order').eq('election_id',e.id).order('sort_order');
+   currentPositions=positionsResponse.error||!positionsResponse.data?.length?[...positions]:positionsResponse.data.map(x=>x.title);
+ }
+ renderElection();
+ refreshTurnout();
+}
+function showElections(){
+ $('ballot').classList.add('hidden');$('elections').classList.remove('hidden');
+ $('preview').classList.toggle('hidden',!!db);
+ $('registeredMembers').classList.remove('hidden');$('admin').classList.add('hidden');
+ active=null;token=null;verifiedMember=null;lastSubmittedChoices=null;
+ const highlighted=elections.find(e=>status(e)==='Open')||elections[0];
+ updateHeroStatus(highlighted);
+ history.replaceState(null,'',location.pathname);
+ window.scrollTo(0,0);
+}
+
+async function refreshTurnout(election=active,container=$('turnoutPanel')){
+ if(!db||!election||status(election)==='Upcoming')return;
+ const seq=(Number(container.dataset.turnoutSeq)||0)+1;
+ container.dataset.turnoutSeq=String(seq);
+ const response=await db.rpc('mates_voter_turnout',{p_election:election.id});
+ if(Number(container.dataset.turnoutSeq)!==seq)return;
+ if(response.error){
+   container.innerHTML='<div class="turnout-heading"><h3>Election participation</h3></div><p class="muted">The participation list needs one database update. The organiser should run <strong>ENABLE_MATES_TURNOUT.sql</strong> in Supabase. Individual votes remain unaffected.</p>';
+   return;
+ }
+ const voters=response.data||[];
+ const total=roster.length||9;
+ // Before marking an early completion, ask the protected results RPC to
+ // validate that all nine members submitted every position (not merely that
+ // nine names appear in the participation list).
+ let newlyCompleted=false;
+ if(total===9 && voters.length===9 && !completedElections.has(election.id)
+    && Date.now()>=new Date(election.starts_at)
+    && Date.now()<new Date(election.ends_at)){
+   const ready=await db.rpc('mates_results',{p_election:election.id});
+   if(!ready.error){
+     completedElections.add(election.id);
+     newlyCompleted=true;
+   }
+ }
+ const pct=total?100*voters.length/total:0;
+ const confirmValue=$('confirmTurnoutValue');if(confirmValue&&active?.id===election.id){confirmValue.textContent=voters.length+' of '+total+' members voted · '+pct.toFixed(0)+'%';const bar=$('confirmTurnoutFill');if(bar)bar.style.width=Math.min(100,pct).toFixed(2)+'%';}
+ const isOpen=status(election)==='Open';
+ const list=voters.length
+  ?voters.map(v=>'<div class="turnout-person"><span class="turnout-avatar" aria-hidden="true">✓</span><strong>'+esc(displayMember(v.first_name))+'</strong><span class="tag">Voted</span></div>').join('')
+  :'<p class="muted">No members have submitted their votes yet.</p>';
+ container.innerHTML='<div class="turnout-heading"><h3>Members who have already voted</h3><span class="turnout-status">'+(isOpen?'● Voting is ongoing':'Voting has closed')+'</span></div>'
+ +'<div class="turnout-stats"><strong>'+voters.length+' of '+total+'</strong><span>approved members have voted · '+pct.toFixed(0)+'% participation</span></div>'
+ +'<div class="turnout-track" role="progressbar" aria-label="Election participation" aria-valuenow="'+voters.length+'" aria-valuemin="0" aria-valuemax="'+total+'"><div class="turnout-fill" style="width:'+Math.min(100,pct).toFixed(1)+'%"></div></div>'
+ +'<div class="turnout-names">'+list+'</div><p class="turnout-privacy">Only participation status and first names are displayed. Nobody can see which candidates a member selected. Final results appear at scheduled closing or once all nine members submit complete ballots.</p>';
+ if(newlyCompleted){
+   displayElections();
+   updateHeroStatus(election);
+   if(active?.id===election.id && !$('ballot').classList.contains('hidden')){
+     $('electionState').textContent='Closed';
+     $('electionState').className='tag closed';
+     renderElection();
+   }
+ }
+}
+function showLandingParticipation(){
+ const section=$('homeTurnoutPanel');
+ // Use the current election, never stale turnout from an earlier completed test.
+ const election=elections.find(x=>status(x)==='Open')
+   ||elections.find(x=>status(x)==='Upcoming')||elections[0];
+ if(!election||status(election)==='Upcoming'){
+   section.classList.add('hidden');
+   return;
+ }
+ section.classList.remove('hidden');
+ section.className='turnout-panel';
+ section.innerHTML='<div class="turnout-heading"><h3>Election participation</h3><span class="turnout-status">Checking turnout…</span></div>';
+ refreshTurnout(election,section);
+}
+function updateStepper(stage){
+ const steps=['Verify identity','Cast your votes','Confirmation'];
+ const root=$('stepper');
+ if(!root)return;
+ root.classList.remove('hidden');
+ root.innerHTML=steps.map((title,i)=>'<div class="workflow-step '+(i+1<stage?'complete':i+1===stage?'current':'')+'"><b>'+(i+1<stage?'✓':i+1)+'</b>'+title+'</div>').join('');
+}
+function updateHeroStatus(e){
+ const hero=$('heroElectionStatus');
+ if(!e){hero.classList.remove('visible');hero.textContent='';return;}
+ const st=status(e);
+ hero.textContent=st==='Open'?'● Voting is currently open':st==='Closed'?'✓ Voting has closed':'◷ Voting opens soon';
+ hero.classList.add('visible');
+}
+function renderElection(){
+ const st=status(active);
+ if(st==='Upcoming'){
+   updateStepper(1);
+   $('ballotContent').innerHTML='<div class="vote-section"><div class="vote-section-head">◷ Election has not opened yet</div><div class="vote-section-body"><p>The ballot will be available from '+esc(fmt(active.starts_at))+' Sydney time. Your name is already on the approved voter list; no registration is required.</p></div></div>';
+   $('turnoutPanel').classList.add('hidden');
+   return;
+ }
+ $('turnoutPanel').classList.remove('hidden');
+ if(st==='Closed'){
+   $('stepper').classList.add('hidden');
+   showResults();
+   return;
+ }
+ if(!roster.length){
+   updateStepper(1);
+   $('ballotContent').innerHTML='<div class="notice error">The approved voter list is not loaded. Please contact the election administrator.</div>';
+   return;
+ }
+ updateStepper(1);
+ const options=roster.map(member=>'<option value="'+esc(member.id)+'">'+esc(displayMember(member.first_name))+'</option>').join('');
+ const pending=currentPositions.map((position,i)=>'<div class="vote-choice"><label for="previewOption'+i+'">'+esc(displayPosition(position))+'</label><select id="previewOption'+i+'" disabled><option>Verify first to select</option></select></div>').join('');
+ $('ballotContent').innerHTML='<div class="vote-columns">'
+   +'<section class="vote-section"><div class="vote-section-head"><span class="vote-icon" aria-hidden="true">◈</span> Verify your identity</div><div class="vote-section-body"><p>Select your name from the nine approved members and enter the final four digits of your registered phone.</p>'
+   +'<form id="verifyForm"><div class="field"><label for="voterName">Your name (approved members)</label><select id="voterName" required><option value="">Select your name</option>'+options+'</select></div>'
+   +'<div class="field"><label for="voterPin">Last four digits of your registered phone</label><input id="voterPin" type="password" required inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••"></div>'
+   +'<button class="btn" id="verifyBtn" type="submit">Verify & continue →</button><p id="verifyMsg" role="alert" style="color:#a13e36;margin-top:10px"></p></form></div></section>'
+   +'<section class="vote-section"><div class="vote-section-head"><span class="vote-icon" aria-hidden="true">▣</span> Cast your votes</div><div class="vote-section-body"><p>Select one candidate for each executive position. Voting becomes available after verification.</p>'+pending+'<button class="btn" type="button" disabled>✓ Submit my votes</button></div></section></div>'
+   +'<div class="vote-privacy"><span class="lock-emoji" aria-hidden="true">🔒</span><span><b>Your ballot is private.</b> Only approved members can vote. You cannot vote for yourself or submit more than one ballot. Individual choices are not shown on the participation list.</span></div>';
+ $('verifyForm').onsubmit=async ev=>{
+   ev.preventDefault();
+   const memberId=$('voterName').value;
+   const digits=$('voterPin').value;
+   if(!memberId||!/^[0-9]{4}$/.test(digits))return;
+   const btn=$('verifyBtn');btn.disabled=true;
+   const response=await db.rpc('mates_verify_member',{p_election:active.id,p_member:memberId,p_last4:digits});
+   btn.disabled=false;$('voterPin').value='';
+   if(response.error||!response.data){
+     $('verifyMsg').textContent='Verification failed or temporarily locked. Confirm your name and phone digits with the election organiser.';
+     return;
+   }
+   token=response.data;
+   verifiedMember=memberId;
+   const check=await db.rpc('mates_ballot_status',{p_election:active.id,p_token:token});
+   if(check.error){
+     $('verifyMsg').textContent=check.error.message;
+     return;
+   }
+   if(check.data){
+     token=null;verifiedMember=null;lastSubmittedChoices=null;
+     showVoteConfirmation(true);
+     refreshTurnout();
+     return;
+   }
+   renderVotingForm();
+ };
+}
+function renderVotingForm(){
+ updateStepper(2);
+ const member=roster.find(m=>m.id===verifiedMember);
+ const name=displayMember(member?.first_name||'Member');
+ const choices=currentPositions.map((position,i)=>{
+   const options=candidatesFor(verifiedMember).map(m=>'<option value="'+esc(m.id)+'">'+esc(displayMember(m.first_name))+'</option>').join('');
+   return '<div class="vote-choice"><label for="voteSelect'+i+'">'+esc(displayPosition(position))+' <span aria-label="required" style="color:#b03d48">*</span></label><select id="voteSelect'+i+'" required><option value="">Select a candidate</option>'+options+'</select></div>';
+ }).join('');
+ $('ballotContent').innerHTML='<div class="vote-columns">'
+   +'<section class="vote-section"><div class="vote-section-head"><span class="vote-icon">✓</span> Identity verified</div><div class="vote-section-body"><p>You are voting as an approved MATES Foundation member.</p><div class="notice ok"><b>✓ Verified as '+esc(name)+'</b><div class="small">Your name is excluded from all candidate options.</div></div><p>Choose a candidate for each position on the right. Review carefully; the ballot cannot be changed once submitted.</p><button class="btn secondary" id="switchVoter" type="button">Start verification again</button></div></section>'
+   +'<section class="vote-section"><div class="vote-section-head"><span class="vote-icon">▣</span> Cast your votes</div><div class="vote-section-body"><p>Select one candidate for each position.</p><form id="castForm">'+choices+'<p class="small muted">Each position requires one selection. Self-voting is disabled.</p>'
+   +'<p id="castError" role="alert" style="color:#a13e36"></p><button class="btn" id="castBtn" type="submit">✓ Submit my votes</button></form></div></section></div>'
+   +'<div class="vote-privacy"><span class="lock-emoji" aria-hidden="true">🔒</span><span><b>Your selections remain confidential.</b> You may view your own choices immediately after submission. Others only see that you have voted.</span></div>';
+ $('switchVoter').onclick=()=>{token=null;verifiedMember=null;renderElection()};
+ $('castForm').onsubmit=async event=>{
+   event.preventDefault();
+   const votes=currentPositions.map((position,i)=>({position,candidate_id:$('voteSelect'+i)?.value}));
+   if(votes.some(v=>!v.candidate_id)){
+     $('castError').textContent='Please select a candidate for every position.';
+     return;
+   }
+   if(!confirm('Submit your final ballot? Your selections cannot be changed afterwards.'))return;
+   const btn=$('castBtn');btn.disabled=true;
+   const response=await db.rpc('mates_submit_ballot',{p_election:active.id,p_token:token,p_votes:votes});
+   if(response.error){
+     btn.disabled=false;
+     $('castError').textContent=response.error.message;
+     return;
+   }
+   // Keep the user's own choices only in this page's memory. Never store in browser storage.
+   lastSubmittedChoices=votes.map(v=>({position:v.position,first_name:roster.find(m=>m.id===v.candidate_id)?.first_name||''}));
+   token=null;verifiedMember=null;
+   showVoteConfirmation(false);
+   await refreshTurnout();
+   msg('Your ballot was recorded successfully.','ok');
+ };
+}
+function showVoteConfirmation(previouslySubmitted){
+ updateStepper(3);
+ const recorded=!previouslySubmitted && lastSubmittedChoices?.length;
+ let choicesMarkup='';
+ if(recorded){
+   choicesMarkup='<p class="muted" style="font-size:13px">These are the selections you just submitted. They are only shown in this browser session.</p>'
+     +lastSubmittedChoices.map(choice=>'<div class="submitted-line"><span>'+esc(displayPosition(choice.position))+'</span><b>'+esc(displayMember(choice.first_name))+'</b><em>✓ Submitted</em></div>').join('');
+ }else{
+   choicesMarkup='<p class="muted">Your ballot was securely recorded. Previous selections cannot be retrieved here; this protects the confidentiality of your vote.</p>';
+ }
+ const ended=status(active)==='Closed';
+ $('ballotContent').innerHTML=
+   '<section class="confirm-banner"><span class="confirm-circle">✓</span><div><h3>'+(previouslySubmitted?'Your vote has already been recorded.':'Your vote has been submitted successfully.')+'</h3><p>You cannot change your choices or submit another ballot for this election.</p></div></section>'
+   +'<div class="confirmation-layout">'
+   +'<section class="vote-section"><div class="vote-section-head"><span class="vote-icon">▤</span> Your submitted ballot</div><div class="vote-section-body">'+choicesMarkup+'</div></section>'
+   +'<section class="vote-section"><div class="vote-section-head"><span class="vote-icon">ⓘ</span> Election information</div><div class="vote-section-body">'
+   +'<div class="confirm-info-row"><span>Eligible members</span><strong>'+roster.length+'</strong></div>'
+   +'<div class="confirm-info-row"><span>Voting closes</span><strong>'+esc(fmt(active.ends_at))+'</strong></div>'
+   +'<div class="confirm-info-row"><span>Election status</span><strong>'+(ended?'Closed':'Voting is ongoing')+'</strong></div>'
+   +'<div class="confirm-info-row"><span>Privacy</span><strong>Candidate choices confidential</strong></div>'
+   +'<h3 style="margin:23px 0 9px">Voting progress</h3><p id="confirmTurnoutValue" class="muted">Loading current participation…</p>'
+   +'<div class="turnout-track"><div id="confirmTurnoutFill" class="turnout-fill" style="width:0"></div></div>'
+   +'</div></section></div>';
+}
+const positionWeights={
+ 'President':100,
+ 'Secretary':80,
+ 'Vice President':75,
+ 'Joint Secretary':60,
+ 'Treasurer':40
+};
+function showResults(){
+ return renderFinalResults();
+}
+async function renderFinalResults(){
+ const response=await db.rpc('mates_results',{p_election:active.id});
+ if(response.error){
+   $('ballotContent').innerHTML='<div class="notice error">'+esc(response.error.message)+'</div>';
+   return;
+ }
+ const data=response.data||[];
+ const totals=Object.fromEntries(currentPositions.map(position=>[
+   position,data.filter(x=>x.position===position).reduce((sum,x)=>sum+Number(x.votes||0),0)
+ ]));
+ const weightSum=currentPositions.reduce((sum,p)=>sum+(positionWeights[p]||0),0);
+ const ranked=roster.map(member=>{
+   let total=0;
+   for(const position of currentPositions){
+     const votes=Number(data.find(x=>x.position===position&&x.candidate_id===member.id)?.votes||0);
+     const share=totals[position]>0?votes/totals[position]*100:0;
+     total+=share*(positionWeights[position]||0);
+   }
+   return {name:displayMember(member.first_name),score:weightSum?total/weightSum:0};
+ }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+ const weightPills=currentPositions.map(position=>'<span>'+esc(displayPosition(position))+' '+ (positionWeights[position]||'—')+'</span>').join('');
+ let overall='<section class="results-overall" aria-label="Overall weighted scores"><h2>▥ Overall weighted results (out of 100)</h2>';
+ if(!weightSum)overall+='<div class="notice">No position weights configured.</div>';
+ if(!data.some(r=>Number(r.votes)>0))overall+='<p class="muted" style="padding:0 17px">No ballots were recorded during this election.</p>';
+ for(const [index,row] of ranked.entries()){
+   const pc=Math.max(0,Math.min(100,row.score));
+   overall+='<div class="chart"><span class="result-rank '+(index===0?'first':'')+'">'+(index+1)+'</span>'
+     +'<div class="chartline"><strong>'+esc(row.name)+'</strong><span>'+row.score.toFixed(1)+'</span></div>'
+     +'<div class="track" role="img" aria-label="'+esc(row.name)+': '+row.score.toFixed(1)+' out of 100"><div class="fill" style="width:'+pc.toFixed(2)+'%"></div></div></div>';
+ }
+ overall+='<div class="results-note">Score = weighted average of each candidate’s percentage vote share across the executive positions. These are combined support scores, not votes for a single office.</div></section>';
+
+
+ // Preserve the election's position order but always show Treasurer last.
+ const orderedPositions=[
+   ...currentPositions.filter(position=>position!=='Treasurer'),
+   ...currentPositions.filter(position=>position==='Treasurer')
+ ];
+ const renderPositionCard=position=>{
+   const total=totals[position]||0;
+   const counts=roster.map(member=>({
+     name:displayMember(member.first_name),
+     votes:Number(data.find(row=>row.position===position&&row.candidate_id===member.id)?.votes||0)
+   })).sort((a,b)=>b.votes-a.votes||a.name.localeCompare(b.name));
+   let card='<div class="question '+(position==='Treasurer'?'treasurer-last':'')+'"><div class="results-topline"><h3>'+esc(displayPosition(position))+'</h3><span class="tag">'+total+' votes</span></div>';
+   for(const result of counts){
+     const percent=total?100*result.votes/total:0;
+     card+='<div class="chart"><div class="chartline"><strong>'+esc(result.name)+'</strong><span>'+result.votes+' ('+percent.toFixed(1)+'%)</span></div><div class="track"><div class="fill" style="width:'+percent.toFixed(2)+'%"></div></div></div>';
+   }
+   return card+'</div>';
+ };
+ const officeCards=orderedPositions.map(renderPositionCard).join('');
+ const positionsMarkup='<section class="results-breakdown"><h2>▥ Individual position results</h2><div class="result-small-grid">'+officeCards+'</div></section>';
+ $('ballotContent').innerHTML='<div class="notice ok">'+(completedElections.has(active.id)&&Date.now()<new Date(active.ends_at)?'All nine members have submitted their ballots. Final results are available.':'Voting has closed. Final results are available.')+'</div>'
+   +'<div class="results-header"><span class="results-title">MATES Foundation · Final results</span><div class="results-weight-pills" aria-label="Position weights">'+weightPills+'</div></div>'
+   +'<div class="results-grid results-stacked">'+overall+positionsMarkup+'</div>';
+}
+function displayElections(){
+ if(!elections.length){
+   $('electionList').innerHTML='<div class="card"><span class="tag">Awaiting election</span><h3>MATES Foundation Executive Committee Election</h3><p class="muted">Masrur can verify as administrator and publish a new election. The nine members are already registered.</p></div>';
+   return;
+ }
+ const primary=elections.find(e=>status(e)==='Open')
+   ||elections.find(e=>status(e)==='Upcoming')
+   ||elections[0];
+ const previous=elections.filter(e=>e.id!==primary.id);
+ const card=e=>{
+   const state=status(e);
+   return '<article class="card"><div class="controls"><span class="tag '+state.toLowerCase()+'">'
+      +(state==='Open'?'● Voting open':state==='Closed'?'✓ Election closed':'◷ Upcoming')
+      +'</span><span class="small muted">Closes '+esc(fmt(e.ends_at))+'</span></div>'
+      +'<h3>'+esc(e.title)+'</h3><p class="muted">Nine approved members · One ballot per member · Private choices</p>'
+      +'<button class="btn" data-elec="'+esc(e.id)+'">'
+      +(state==='Closed'?'View final results':state==='Upcoming'?'Election information':'Go to voting →')
+      +'</button> <button class="btn secondary" data-copy="'+esc(e.id)+'">Copy election link</button></article>';
+ };
+ $('electionList').innerHTML=card(primary)
+   +(previous.length?'<details class="previous-elections"><summary>Past and other elections ('+previous.length+')</summary><div class="previous-election-grid">'+previous.map(card).join('')+'</div></details>':'');
+ document.querySelectorAll('[data-elec]').forEach(button=>button.onclick=()=>chooseElection(elections.find(e=>e.id===button.dataset.elec)));
+ document.querySelectorAll('[data-copy]').forEach(button=>button.onclick=async()=>{
+   const url=new URL('mates.html',location.href);url.searchParams.set('election',button.dataset.copy);
+   try{await navigator.clipboard.writeText(url.href);msg('Election link copied.','ok')}
+   catch{window.prompt('Copy this link:',url.href)}
+ });
+}
+async function load(){renderRoster();if(!db){selectPreview();$('adminToggle').disabled=true;$('electionList').innerHTML='<div class="card"><h3>MATES EC Committee Election</h3><p class="muted">Nine eligible members competing for President / সভাপতি, Secretary / সাধারণ সম্পাদক, Vice President / সহ-সভাপতি, Joint Secretary / যুগ্ম সাধারণ সম্পাদক, Treasurer / কোষাধ্যক্ষ.</p><span class="tag">Preview only — database setup required</span></div>';return}
+$('noSetup').classList.add('hidden');$('preview').classList.add('hidden');
+const [a,b]=await Promise.all([db.rpc('mates_member_names'),db.from('mates_elections').select('id,title,starts_at,ends_at').order('starts_at',{ascending:false})]);if(a.error||b.error){msg('MATES voting database is not configured: '+(a.error?.message||b.error?.message),'error');return}roster=a.data||[];elections=b.data||[];renderRoster();displayElections();showLandingParticipation();updateHeroStatus(elections.find(e=>status(e)==='Open')||elections.find(e=>status(e)==='Upcoming')||elections[0]);
+const id=new URLSearchParams(location.search).get('election');const found=elections.find(x=>x.id===id);if(found)chooseElection(found)}
+function updateAdminRoster(){
+ const expected=['Masrur','AbdulAhad','Akter','Rubel','Anwar','Numan','Sakil','Shamim','Turab'];
+ const saved=new Set(roster.map(x=>x.first_name));
+ const missing=expected.filter(n=>!saved.has(n));
+ $('memberCountNote').textContent=missing.length?'Setup incomplete: '+roster.length+' of 9 members saved. Run the private voter setup SQL. Missing: '+missing.map(displayMember).join(', '):'All nine approved members are registered.';
+ $('memberCountNote').className='notice '+(missing.length?'':'ok');
+ $('adminRoster').innerHTML='<div class="options">'+expected.map(n=>'<div class="option" style="cursor:default;justify-content:space-between"><strong>'+esc(displayMember(n))+'</strong><span class="tag '+(saved.has(n)?'open':'')+'">'+(saved.has(n)?'Registered':'Not loaded')+'</span></div>').join('')+'</div>';
+}
+async function reloadRoster(){const r=await db.rpc('mates_member_names');if(r.error){msg(r.error.message,'error');return}roster=r.data||[];renderRoster();updateAdminRoster()}
+
+async function loadAdminDraft(){
+ if(!db||!adminToken)return;
+ const r=await db.rpc('mates_admin_get_draft',{p_token:adminToken});
+ const notice=$('adminDraftStatus'),btn=$('publishElectionBtn');
+ if(r.error){
+   adminDraft=null;btn.disabled=true;notice.className='notice error';
+   notice.textContent='Could not load the private election draft: '+r.error.message;
+   return;
+ }
+ adminDraft=r.data;
+ if(!adminDraft){
+   btn.disabled=true;notice.className='notice ok';
+   const published=elections.find(e=>e.title==='MATES Foundation Executive Committee Election'&&new Date(e.ends_at)>new Date());
+   notice.textContent=published
+     ? 'The new MATES election is already published with a separate ballot. Voting opens '+fmt(published.starts_at)+' and closes '+fmt(published.ends_at)+' (Sydney time). No additional poll is needed.'
+     : 'No unpublished election draft is available.';
+   return;
+ }
+ $('eTitle').value=adminDraft.title;
+ $('ePositions').value=(adminDraft.positions||[]).map(displayPosition).join(String.fromCharCode(10));
+ notice.className='notice ok';
+ notice.innerHTML='<strong>Unpublished draft loaded:</strong> '+esc(adminDraft.title)+'. Zero votes are attached to this draft. Select the dates below to publish.';
+ btn.disabled=false;
+}
+
+$('adminToggle').onclick=()=>{if(!db){msg('Configure Supabase to enable administrator access.','error');return}$('admin').classList.toggle('hidden');if(!$('admin').classList.contains('hidden'))$('admin').scrollIntoView({behavior:'smooth',block:'start'})};
+$('backBtn').onclick=()=>{history.replaceState(null,'',location.pathname);showElections()};
+$('adminVerifyForm').onsubmit=async ev=>{ev.preventDefault();if(!db)return;const pin=$('adminPin').value;const b=$('adminVerifyBtn');b.disabled=true;const r=await db.rpc('mates_admin_verify',{p_last4:pin});$('adminPin').value='';b.disabled=false;if(r.error||!r.data){msg('Verification failed or temporarily locked. Confirm Masrur’s registered final four digits.','error');return}adminToken=r.data;$('adminVerifyForm').classList.add('hidden');$('adminControls').classList.remove('hidden');await reloadRoster();await loadAdminDraft();msg('Masrur verified as administrator.','ok')};
+$('adminSignOut').onclick=async()=>{if(db&&adminToken)await db.rpc('mates_admin_sign_out',{p_token:adminToken});adminToken=null;adminDraft=null;$('adminVerifyForm').classList.remove('hidden');$('adminControls').classList.add('hidden');msg('Administrator panel locked.','ok')};
+function publishFeedback(message,type='error'){$('publishMessage').innerHTML='<div class="notice '+(type==='ok'?'ok':'error')+'">'+esc(message)+'</div>';$('publishMessage').scrollIntoView({behavior:'smooth',block:'center'})}
+$('adminForm').onsubmit=async ev=>{
+ ev.preventDefault();
+ $('publishMessage').innerHTML='';
+ if(!db||!adminToken){publishFeedback('Verify as Masrur first.');return}
+ if(!adminDraft){publishFeedback('No unpublished draft is available. Verify as administrator again to refresh.');return}
+ const required=['Masrur','AbdulAhad','Akter','Rubel','Anwar','Numan','Sakil','Shamim','Turab'];if(roster.length!==9||required.some(n=>!roster.some(x=>x.first_name===n))){publishFeedback('The nine approved members must be loaded privately into Supabase first. No member registration is needed.');return}
+ const starts=new Date($('eStart').value),ends=new Date($('eEnd').value);
+ const titles=$('ePositions').value.split(String.fromCharCode(10)).map(x=>storagePosition(x.trim())).filter(Boolean);
+ if(!Number.isFinite(+starts)||!Number.isFinite(+ends)||ends<=starts||ends<=new Date()){
+   publishFeedback('Choose valid voting dates. The closing time must be in the future and later than the opening time.');return
+ }
+ if(!titles.length||new Set(titles.map(x=>x.toLowerCase())).size!==titles.length){
+   publishFeedback('Enter at least one position, without duplicate titles.');return
+ }
+ const button=$('publishElectionBtn');button.disabled=true;
+ try{
+   const r=await db.rpc('mates_admin_publish_draft',{p_token:adminToken,p_draft:adminDraft.id,p_title:$('eTitle').value,p_starts:starts.toISOString(),p_ends:ends.toISOString(),p_positions:titles});
+   if(r.error){publishFeedback('Supabase could not publish this election: '+r.error.message);return}
+   adminDraft=null;$('publishElectionBtn').disabled=true;$('admin').classList.add('hidden');await load();msg('The new election is published with zero votes. The previous test election is preserved.','ok');
+ }catch(error){publishFeedback('Could not publish: '+error.message)}
+ finally{button.disabled=false}
+};
+await load();
+setInterval(()=>{
+ if(active&&!$('ballot').classList.contains('hidden')){
+   const current=status(active);
+   if($('electionState').textContent!==current){$('electionState').textContent=current;$('electionState').className='tag '+current.toLowerCase();updateHeroStatus(active);if(current==='Closed'||current==='Open')renderElection()}
+   refreshTurnout();
+ }else if(elections.length){showLandingParticipation()}
+},15000);
+</script></body></html>
