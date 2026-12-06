@@ -1,13 +1,31 @@
 function renderTasks() {
-  const list = el('ul');
-  list.replaceChildren();
+  el('#open').replaceChildren();
+  el('#completed').replaceChildren();
   try {
     const tasks = read().filter(item => item.task);
-    el('#status').textContent = tasks.length ? '' : 'No tasks yet.';
+    el('#status').textContent = '';
+    el('#empty').hidden = tasks.some(task => !task.done);
+    el('#emptyDone').hidden = tasks.some(task => task.done);
     for (const task of tasks) {
       const row = document.createElement('li');
       const title = document.createElement('p');
-      title.textContent = task.text + (task.date ? ' · Due ' + task.date : '');
+      const name = task.title?.trim() || task.text;
+      title.textContent = name;
+      const copy = document.createElement('div');
+      copy.append(title);
+      const details = task.details ?? (task.title && task.text !== name ? task.text : '');
+      if (details) {
+        const description = document.createElement('div');
+        description.className = 'description';
+        description.textContent = details;
+        copy.append(description);
+      }
+      if (task.date) {
+        const date = document.createElement('time');
+        date.dateTime = task.date;
+        date.textContent = 'Due ' + task.date;
+        copy.append(date);
+      }
       if (task.done) title.style.textDecoration = 'line-through';
       const toggle = document.createElement('button');
       toggle.textContent = task.done ? 'Reopen' : 'Complete';
@@ -17,8 +35,8 @@ function renderTasks() {
           if (current) current.done = !current.done;
         })) renderTasks();
       };
-      row.append(title, toggle);
-      list.append(row);
+      row.append(copy, toggle);
+      el(task.done ? '#completed' : '#open').append(row);
     }
   } catch {
     el('#status').textContent = 'Browser storage is unavailable.';
@@ -27,7 +45,7 @@ function renderTasks() {
 el('form').onsubmit = event => {
   event.preventDefault();
   const text = el('#entry').value.trim();
-  if (text && save(items => items.push({id:crypto.randomUUID(), text, task:true, done:false, date:el('#due').value}))) {
+  if (text && save(items => items.push({id:crypto.randomUUID(), text, details:el('#details').value.trim(), task:true, done:false, date:el('#due').value}))) {
     event.target.reset();
     renderTasks();
   }
