@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if(location.hash==='#tasks') location.replace('../my-to-do/');</script><title>Pinboard · SEEDLIN</title><link rel="stylesheet" href="personal.css?v=saved-box">
-</head><body><nav aria-label="Personal workspace"><a class="brand" href="../../">🌱 SEEDLIN</a><div><a href="../../">Home</a><a href="#notes" aria-current="page">Pinboard</a></div></nav>
+<style>.board-heading{border-bottom:3px solid #efcf72}#board{padding-top:6px}</style><style>img.seedlin-logo{display:inline-block;width:40px;height:40px;max-width:none;object-fit:contain;vertical-align:middle;animation:none;mix-blend-mode:normal}</style></head><body><nav aria-label="Personal workspace"><a class="brand" href="../../"><img class="seedlin-logo" src="../../components/voting/assets/voteandchoice-light.svg" width="40" height="40" alt=""> SEEDLIN</a><div><a href="../../">Home</a><a href="#notes" aria-current="page">Pinboard</a></div></nav>
 <main><div class="board-heading"><h1>Pinboard</h1><div class="find-notes"><input id="findNotes" type="search" aria-label="Search all notes" placeholder="Search notes"><output id="matchCount" aria-live="polite"></output></div></div>
 <p role="status" id="status"></p><div id="layout"><section id="board" aria-label="Notes"></section><aside id="older" hidden><section id="savedBox"><h2>Saved notes</h2><div id="olderList"></div></section><section id="draftBox" hidden><h2>Unsaved drafts</h2><div id="draftList"></div></section></aside></div></main>
 <script src="store.js"></script><script src="notes.js?v=saved-box"></script><script src="personal.js?v=standalone"></script></body></html>

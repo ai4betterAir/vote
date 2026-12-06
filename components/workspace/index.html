@@ -4,28 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="SEEDLIN — a private, local-first place for growing ideas." />
-    <title>SEEDLIN</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Documents · SEEDLIN</title>
+    <link rel="stylesheet" href="styles.css?v=documents" /><style>img.seedlin-logo{display:inline-block;width:40px;height:40px;max-width:none;object-fit:contain;vertical-align:middle;animation:none;mix-blend-mode:normal}</style>
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <header class="brand-row">
-          <div class="brand-mark" aria-hidden="true">S</div>
+          <a href="../../" aria-label="SEEDLIN home"><img class="seedlin-logo" src="../../components/voting/assets/voteandchoice-light.svg" width="40" height="40" alt=""></a>
           <div>
             <strong>SEEDLIN</strong>
-            <span>Grow ideas quietly</span>
+            <span>Documents</span>
           </div>
           <button class="icon-button mobile-only" id="closeSidebar" aria-label="Close navigation">×</button>
         </header>
 
         <label class="search-box">
           <span aria-hidden="true">⌕</span>
-          <input id="searchInput" type="search" placeholder="Search your garden" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="Search documents" autocomplete="off" />
         </label>
 
         <div class="section-heading">
-          <span>Pages</span>
+          <span>My documents</span>
           <button class="icon-button" id="newPageButton" aria-label="Create page">+</button>
         </div>
         <nav class="page-list" id="pageList" aria-label="Pages"></nav>
@@ -40,7 +40,7 @@
       <main class="workspace">
         <header class="topbar">
           <button class="icon-button mobile-only" id="openSidebar" aria-label="Open navigation">☰</button>
-          <span id="saveStatus">Saved locally</span>
+          <strong class="editor-label">Document editor</strong><span id="saveStatus">Saved locally</span>
           <div class="topbar-actions">
             <button id="pinButton">Pin</button>
             <button class="danger-button" id="deleteButton">Delete</button>
@@ -49,7 +49,7 @@
 
         <article class="editor-wrap">
           <input id="titleInput" class="title-input" aria-label="Page title" placeholder="Untitled idea" maxlength="120" />
-          <textarea id="contentInput" class="content-input" aria-label="Page content" placeholder="Plant a thought here…"></textarea>
+          <textarea id="contentInput" class="content-input" aria-label="Page content" placeholder="Start writing…"></textarea>
           <div class="editor-meta">
             <span id="wordCount">0 words</span>
             <span id="updatedAt"></span>

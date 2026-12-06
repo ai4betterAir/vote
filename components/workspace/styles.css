@@ -111,3 +111,7 @@ button { color: inherit; }
   .editor-wrap { width: calc(100% - 24px); min-height: calc(100vh - 88px); margin-bottom: 12px; padding: 34px 24px; border-radius: 18px; }
   .topbar-actions button { padding: 7px 9px; }
 }
+
+:root:not([data-theme="dark"]){--bg:#f1f5fa;--paper:#fff;--panel:#e6eef8;--line:#cbd7e4;--text:#182d35;--muted:#506572;--accent:#315c99;--accent-soft:#cddef6}
+.sidebar{padding-top:30px}.brand-row{padding-bottom:20px;border-bottom:1px solid var(--line)}.section-heading{font-weight:750}.editor-label{font-size:20px;color:var(--text);margin-right:auto}.topbar{gap:12px}.editor-wrap{width:min(1080px,calc(100% - 48px));border-radius:14px;border-top:5px solid #789ad0;padding:clamp(25px,4vw,56px)}.title-input{font:700 clamp(29px,4vw,47px)/1.15 system-ui;letter-spacing:-.045em}.content-input{font-size:19px;line-height:1.8}.topbar #saveStatus{border-radius:20px;padding:4px 10px;background:var(--accent-soft);color:var(--text)}
+@media(max-width:600px){.editor-label{font-size:15px}.topbar{gap:4px;padding:0 8px}.editor-wrap{width:calc(100% - 16px);padding:24px 17px}}
