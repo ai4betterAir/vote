@@ -1,4 +1,8 @@
-# SEEDLIN components
+# SEEDLIN
+
+## [Open the live SEEDLIN website →](https://ai4betterair.github.io/vote/index.html)
+
+### Components
 
 | Component | Entry point | Scope |
 | --- | --- | --- |
