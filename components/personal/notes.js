@@ -25,7 +25,7 @@ function addPaper(item, legacyOrder = 0) {
   const id = item?.id || crypto.randomUUID();
   const card = document.createElement('article');
   card.className = 'paper';
-  card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><button type="button" aria-label="Delete this note">×</button></header><input class="note-title" aria-label="Note title" placeholder="Note title" maxlength="120"><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><span role="status"></span></footer>';
+  card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><input class="note-title" aria-label="Note title" placeholder="Rename…" title="Rename this note" maxlength="120"><button type="button" aria-label="Delete this note">×</button></header><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><span role="status"></span></footer>';
   const [add, remove, commit, convert] = card.querySelectorAll('button');
   const input = card.querySelector('textarea');
   const status = card.querySelector('span');
