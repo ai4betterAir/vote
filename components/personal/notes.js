@@ -117,7 +117,7 @@ function addPaper(item, legacyOrder = 0) {
         current.task = true;
         if (!current.text.trim()) current.text = current.title;
       }
-    })) { card.remove(); papers.delete(id); location.assign('../my-to-do/'); }
+    })) { card.remove(); papers.delete(id); location.assign('../my-to-do/' + location.search); }
   };
   el('#board').append(card);
   if (!item) openedId = id;

@@ -1,4 +1,4 @@
-const STORAGE_KEY = "seedlin.workspace.v1";
+const STORAGE_KEY = (new URLSearchParams(location.search).has("demo") ? "seedlin.masrur.documents.v1" : "seedlin.workspace.v1");
 
 const now = () => new Date().toISOString();
 const makeId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -14,6 +14,10 @@ const starterPage = () => ({
 
 const defaultState = () => {
   const page = starterPage();
+  if (new URLSearchParams(location.search).has("demo")) {
+    page.title = "2025 Community Engagement Report";
+    page.content = "Prepared by Dr Masrur Ahmed · Demo document\n\nExecutive summary\nIn this example, community programmes reached 12,640 participants across 38 programmes, with 92% satisfaction. Participation grew 24% year on year.\n\nKey takeaways\nExpand volunteer training, review feedback with coordinators and agree next quarter’s programme schedule.";
+  }
   return { pages: [page], activeId: page.id, theme: "light" };
 };
 

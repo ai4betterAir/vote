@@ -1,3 +1,4 @@
+let editingTaskId = null;
 function renderTasks() {
   el('#open').replaceChildren();
   el('#completed').replaceChildren();
@@ -36,7 +37,19 @@ function renderTasks() {
           if (current) current.done = !current.done;
         })) renderTasks();
       };
-      row.append(copy, toggle);
+      const edit = document.createElement('button');
+      edit.textContent = 'Edit';
+      edit.onclick = () => {
+        editingTaskId = task.id;
+        el('#entry').value = name;
+        el('#details').value = details || '';
+        el('#due').value = task.date || '';
+        el('#dueTime').value = task.time || '';
+        el('#alarm').value = task.alarmAt ? String(task.lead || 0) : '';
+        el('form button').textContent = 'Save changes';
+        el('#entry').focus();
+      };
+      row.append(copy, edit, toggle);
       el(task.done ? '#completed' : '#open').append(row);
     }
   } catch {
@@ -56,7 +69,16 @@ el('form').onsubmit = event => {
   const alarmAt = alarm === '' ? null : dueAt - lead * 60000;
   if (alarmAt !== null && !(alarmAt > Date.now())) return invalid('#dueTime', 'Choose a future reminder time.');
   if (alarmAt) enableSound();
-  if (text && save(items => items.push({id:crypto.randomUUID(), text, details:el('#details').value.trim(), task:true, done:false, date, time, lead, alarmAt}))) {
+  if (text && save(items => {
+    const task = editingTaskId ? items.find(item => item.task && item.id === editingTaskId) : null;
+    if (editingTaskId && !task) throw new Error('Task no longer exists');
+    const record = task || {id:crypto.randomUUID(),task:true,done:false};
+    Object.assign(record,{title:text,text,details:el('#details').value.trim(),date,time,lead,alarmAt});
+    if (task) delete record.dismissed;
+    else items.push(record);
+  })) {
+    editingTaskId = null;
+    el('form button').textContent = '＋ Add task';
     event.target.reset();
     renderTasks();
   }
