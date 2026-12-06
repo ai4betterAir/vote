@@ -112,7 +112,7 @@ function addPaper(item, legacyOrder = 0) {
         current.task = true;
         if (!current.text.trim()) current.text = current.title;
       }
-    })) { card.remove(); papers.delete(id); location.hash = 'tasks'; }
+    })) { card.remove(); papers.delete(id); location.assign('../my-to-do/'); }
   };
   el('#board').append(card);
   if (!item) openedId = id;
