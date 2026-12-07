@@ -1,33 +1,23 @@
-const list = document.querySelector('#files');
-const form = document.querySelector('form');
-const status = document.querySelector('[role=status]');
-const dbRequest = indexedDB.open('seedlin.masrur.archive',1);
-form.querySelector('button').disabled = true;
-function error(){ status.textContent = 'This browser could not access the archive.'; }
-dbRequest.onerror = error;
-dbRequest.onupgradeneeded = () => {
-  const store = dbRequest.result.createObjectStore('files',{autoIncrement:true});
-  for (const [category,title] of [['CV','Example CV'],['Certificate','Example certificate']]) {
-    store.add({category,file:new File(['Sample document for Dr Masrur Ahmed. Replace with your own file.'],title+'.txt',{type:'text/plain'})});
-  }
-};
-dbRequest.onsuccess = () => {
-  const db = dbRequest.result;
-  form.querySelector('button').disabled = false;
-  function render(){
-    list.replaceChildren();
-    const request = db.transaction('files').objectStore('files').openCursor();
-    request.onsuccess = () => {
-      const cursor = request.result;
-      if (!cursor) return;
-      const {category,file} = cursor.value, id=cursor.key;
-      const row=document.createElement('li'), download=document.createElement('button'), remove=document.createElement('button');
-      download.textContent='Download';remove.textContent='Remove';
-      download.onclick=()=>{const url=URL.createObjectURL(file), link=document.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-      remove.onclick=()=>{if(confirm('Remove '+file.name+' from this archive?')){const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=render;tx.onerror=error;}};
-      row.append(category+' · '+file.name+' ',download,' ',remove);list.append(row);cursor.continue();
-    };
-  }
-  form.onsubmit=e=>{e.preventDefault();const tx=db.transaction('files','readwrite');tx.objectStore('files').add({category:form.elements.category.value,file:form.elements.file.files[0]});tx.oncomplete=()=>{form.reset();render();status.textContent='File saved on this device.'};tx.onerror=error;};
-  render();
-};
+const list=document.getElementById('files'),form=document.querySelector('form'),status=document.getElementById('fileStatus');
+const dbRequest=indexedDB.open('seedlin.masrur.archive',1);
+let records=[],filter='All files',selected=null,db=null;
+const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const kind=f=>f.type.startsWith('image/')?'Images':f.type.startsWith('video/')?'Videos':/\.(pdf|docx?|txt|xlsx?|pptx?|csv|md)$/i.test(f.name)?'Documents':'Other';
+form.querySelector('button').disabled=true;
+function error(){status.textContent='This browser could not access the archive.';}
+dbRequest.onerror=error;
+dbRequest.onupgradeneeded=()=>dbRequest.result.createObjectStore('files',{autoIncrement:true});
+function button(label,handler){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=handler;return b;}
+function text(tag,value,cls=''){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;}
+function download(f){const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+let previewUrl=null;
+function details(record){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}selected=record?.id??null;const box=document.getElementById('fileInfo');box.replaceChildren();if(!record){box.textContent='Select a file to view its details.';return;}const f=record.file;box.append(text('h3',f.name),text('p','Category: '+record.category),text('p','Size: '+size(f.size)),text('p','Type: '+(f.type||'Unknown')),text('p','Modified: '+new Date(f.lastModified).toLocaleDateString()));if(f.type.startsWith('image/')){previewUrl=URL.createObjectURL(f);const img=document.createElement('img');img.src=previewUrl;img.alt=f.name;img.style.maxWidth='100%';img.style.borderRadius='8px';box.append(img);}box.append(button('Download',()=>download(f)));}
+function render(){const q=document.getElementById('fileSearch').value.trim().toLowerCase();const shown=records.filter(r=>(filter==='All files'||filter===r.category||filter===kind(r.file))&&(r.file.name+' '+r.category).toLowerCase().includes(q));list.replaceChildren();document.getElementById('fileCount').textContent=records.length;document.getElementById('fileBytes').textContent=size(records.reduce((s,r)=>s+r.file.size,0));document.getElementById('imageCount').textContent=records.filter(r=>kind(r.file)==='Images').length;document.getElementById('docCount').textContent=records.filter(r=>kind(r.file)==='Documents').length;document.getElementById('fileEmpty').hidden=!!shown.length;
+for(const r of shown){const f=r.file,li=document.createElement('li');const art=text('div',kind(f)==='Images'?'▧':kind(f)==='Videos'?'▶':'▤','file-art');art.setAttribute('aria-hidden','true');const title=button(f.name,()=>details(r));title.className='surma-button file-name';const actions=text('div','','file-actions');actions.append(button('Details',()=>details(r)),button('Download',()=>download(f)),button('Remove',()=>{if(!confirm('Remove '+f.name+' from this archive?'))return;const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(r.id);tx.oncomplete=()=>{if(selected===r.id)details(null);load();};tx.onerror=error;}));li.append(art,title,text('div',r.category+' · '+size(f.size),'file-details'),actions);list.append(li);}}
+function load(){const rows=[],request=db.transaction('files').objectStore('files').openCursor();request.onsuccess=()=>{const cur=request.result;if(cur){rows.push({...cur.value,id:cur.key});cur.continue();}else{records=rows;render();}};request.onerror=error;}
+dbRequest.onsuccess=()=>{db=dbRequest.result;form.querySelector('button').disabled=false;load();};
+form.onsubmit=e=>{e.preventDefault();if(!db)return;const files=[...form.elements.file.files];if(!files.length)return;const tx=db.transaction('files','readwrite');files.forEach(file=>tx.objectStore('files').add({category:form.elements.category.value,file}));tx.oncomplete=()=>{form.reset();load();status.textContent=files.length+' file(s) saved on this device.';};tx.onerror=error;};
+document.getElementById('pickFile').onclick=()=>form.elements.file.click();
+document.getElementById('fileSearch').oninput=render;
+document.querySelectorAll('[data-file-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.fileFilter;document.querySelectorAll('[data-file-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});
+document.querySelectorAll('[data-file-view]').forEach(b=>b.onclick=()=>{list.classList.toggle('list-mode',b.dataset.fileView==='list');document.querySelectorAll('[data-file-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
