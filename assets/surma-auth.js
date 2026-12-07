@@ -6,6 +6,8 @@ const destination=new URL(params.get('next')==='polls'?'components/voting/':'./'
 const returnPage=new URL('signin.html',location.href);if(params.get('next')==='polls')returnPage.searchParams.set('next','polls');
 const form=$('authForm'),status=$('authStatus');
 let busy=false,recoveryReady=false;
+form.querySelector('button[type=submit]').disabled=false;
+if(params.get('next')==='polls')document.querySelectorAll('.auth-switch a').forEach(a=>{const u=new URL(a.href);u.searchParams.set('next','polls');a.href=u.href;});
 function message(t,kind='info'){status.textContent=t;status.dataset.kind=kind;status.hidden=false;}
 async function action(fn){if(busy)return;busy=true;form.querySelectorAll('button').forEach(b=>{b.disabled=true;});try{await fn();}catch(e){message(e.message||'Unable to connect. Please try again.','error');}finally{busy=false;form.querySelectorAll('button').forEach(b=>{b.disabled=false;});}}
 function check(result){if(result.error)throw result.error;return result.data;}
