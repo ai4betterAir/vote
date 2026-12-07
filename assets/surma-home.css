@@ -1,1 +1,32 @@
-*{box-sizing:border-box}body{margin:0;background:#fcfaf8;color:#0b1431;font-family:Inter,"Segoe UI",Arial,sans-serif}header,.brand,.profile{display:flex;align-items:center}header{justify-content:space-between;padding:.65rem 2.7vw;background:white}.brand{gap:.22em;font-size:clamp(28px,3vw,54px);font-weight:800;letter-spacing:-.04em}.brand img{width:1.7em;height:1.45em;object-fit:contain}.profile{gap:.6em;font-weight:650;font-size:clamp(14px,1.4vw,26px)}.profile b{display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;background:#18328b;color:white}.hero{position:relative;isolation:isolate;overflow:hidden;background:#14243f;color:white;min-height:clamp(240px,19vw,410px);display:flex;align-items:center;padding:2.4vw 5.4vw}.hero::before{content:"";position:absolute;inset:0 0 0 39%;z-index:-1;background:url("home-art/hero.webp") right center/cover no-repeat;mask-image:linear-gradient(90deg,transparent 0%,transparent 12%,#000 24%)}h1,h2,p{margin:0}h1{font-size:clamp(44px,4.55vw,94px);line-height:.98;letter-spacing:-.05em}.hero p{margin-top:.42em;font-size:clamp(18px,1.9vw,36px)}.group{margin:clamp(15px,1.4vw,29px) 2vw}.group h2{font-size:clamp(25px,2.2vw,44px);letter-spacing:-.045em;margin:0 0 .42em}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7vw}.team{grid-template-columns:repeat(4,minmax(0,1fr))}.cards a{display:flex;align-items:center;gap:4%;position:relative;aspect-ratio:1.9;border-radius:12px;padding:3%;color:inherit;text-decoration:none;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 25%,white),color-mix(in srgb,var(--accent) 9%,white));border:1px solid color-mix(in srgb,var(--accent) 76%,white)}.team a{aspect-ratio:2.25}.cards img{width:48%;height:90%;object-fit:contain;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 93%,transparent);filter:saturate(1.12)}.cards strong{font-size:clamp(14px,1.55vw,31px);line-height:1.13;letter-spacing:-.04em}.cards span{position:absolute;right:7%;bottom:13%;font-size:clamp(18px,1.8vw,32px)}a:focus-visible{outline:3px solid #264fba;outline-offset:3px}@media(prefers-reduced-motion:no-preference){.cards a{animation:pulse 6s ease-in-out var(--delay) infinite;transition:transform .2s}.cards a:hover,.cards a:focus-visible{transform:translateY(-3px)}@keyframes pulse{50%{box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 38%,transparent)}}}@media(max-width:850px){.cards,.team{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards a{aspect-ratio:2.45}.hero::before{left:48%;opacity:.68}.hero p{max-width:52%}}@media(max-width:480px){header{padding:10px}.profile{font-size:12px}.hero{min-height:203px}.hero h1{font-size:36px}.hero p{font-size:15px}.group{margin:16px 10px}.cards a{aspect-ratio:1.85}.cards strong{font-size:14px}}
+*{box-sizing:border-box}
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#102849;background:#fffaf3}
+body,h1,h2,p{margin:0}
+header,.brand,.profile{display:flex;align-items:center}
+header{justify-content:space-between;padding:10px clamp(16px,3vw,56px);background:white}
+.brand{gap:7px;font-weight:850;letter-spacing:-.05em;font-size:clamp(26px,2.25vw,40px)}
+.brand img{width:1.3em;height:1.3em;object-fit:contain}
+.profile{gap:9px;font-weight:650;font-size:clamp(13px,1vw,18px)}
+.profile b{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:#c7ebe3;color:#104a49}
+.hero{display:flex;align-items:center;min-height:clamp(238px,20vw,400px);padding:28px 4vw;background:#ffdfa8 url('home-art/sunlit-workspace.webp') right center/auto 100% no-repeat;background-image:linear-gradient(90deg,#fff0d6 2%,#fff0d6 31%,transparent 63%),url('home-art/sunlit-workspace.webp');background-size:100% 100%,auto 100%}
+.hero h1{font-size:clamp(40px,4.5vw,84px);line-height:.98;letter-spacing:-.055em}
+.hero p{font-size:clamp(15px,1.22vw,23px);margin-top:14px;max-width:45vw}
+.group{padding:clamp(18px,1.5vw,28px) 3vw;background:#fff9f0}
+.personal{background:#cce9da}
+.group h2{letter-spacing:-.045em;font-size:clamp(23px,2vw,36px);margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1vw,18px)}
+.cards a{display:grid;position:relative;min-width:0;border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;background:#fffbee;box-shadow:0 2px 5px #123d3020;border:1px solid #163d3015}
+.personal .cards a{grid-template-rows:1fr auto;padding:7px}
+.cards img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:saturate(1.16)}
+.personal .cards img{height:clamp(115px,10vw,198px);padding:4px;background:color-mix(in srgb,var(--accent) 14%,#fff5dc);border-radius:7px}
+.cards strong{line-height:1.12;letter-spacing:-.03em;font-size:clamp(16px,1.28vw,24px)}
+.personal .cards strong{text-align:center;padding:10px 20px 6px}
+.cards span{position:absolute;bottom:11px;right:13px;color:#214959}
+.team{grid-template-columns:repeat(4,minmax(0,1fr))}
+.team a{grid-template-columns:1fr 43%;align-items:center;gap:7px;padding:14px;min-height:clamp(112px,8.5vw,160px);background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 27%,white),color-mix(in srgb,var(--accent) 41%,white))}
+.team img{grid-column:2;grid-row:1;height:clamp(78px,6.3vw,124px)}
+.team strong{grid-column:1;grid-row:1}
+.team span{left:14px;right:auto;bottom:9px}
+.cards a:focus-visible{outline:3px solid #144ba5;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.cards a{transition:transform .2s;animation:glow 6s var(--delay) ease-in-out infinite}.cards a:hover,.cards a:focus-visible{transform:translateY(-3px)}@keyframes glow{50%{box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}}}
+@media(max-width:850px){.personal .cards{grid-template-columns:repeat(3,minmax(0,1fr))}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{background-position:right center,right -75px center}}
+@media(max-width:540px){.hero{min-height:215px;background-size:100% 100%,auto 76%;background-position:center,right -155px bottom;background-image:linear-gradient(90deg,#fff0d6 23%,#fff0d6df 43%,transparent 82%),url('home-art/sunlit-workspace.webp')}.hero h1{font-size:36px}.hero p{max-width:57%;font-size:14px}.personal .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.personal .cards strong{padding-inline:8px}.personal .cards span{display:none}.team a{padding:10px}.team strong{font-size:14px}.team span{left:10px}.brand{font-size:24px}}
