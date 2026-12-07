@@ -4,7 +4,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(n/100);
 const cents=n=>Math.round(Number(n||0)*100);
 const uid=()=>crypto.randomUUID();
-const today=()=>new Date().toLocaleDateString('en-CA');
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 const icons={Badminton:'🏸',Football:'⚽',BBQ:'🍖',Other:'📅'};
 const fields={Badminton:[['courts','Courts',2],['venue','Court fee (AUD)',0],['tube','Shuttle tube price (AUD)',0],['quantity','Shuttles per tube',12],['used','Individual shuttles used',0]],Football:[['venue','Pitch hire (AUD)',0],['equipment','Equipment cost (AUD)',0],['team','Players per team',11]],BBQ:[['venue','Venue fee (AUD)',0],['food','Food and drinks (AUD)',0],['equipment','Other expenses (AUD)',0]],Other:[['venue','Venue fee (AUD)',0],['equipment','Other expenses (AUD)',0]]};
 const key='eventmate-dashboard-v1';
@@ -15,7 +15,7 @@ try{
  else {events=JSON.parse(localStorage.getItem('eventmate-groups')||'[]').map(g=>({id:g.id,name:g.name,type:g.sport==='Badminton'?'Badminton':/football|soccer/i.test(g.sport||'')?'Football':/bbq/i.test(g.name)?'BBQ':'Other',repeat:g.frequency||'One-off',venue:g.venue||'',date:'',time:'',capacity:Number(g.capacity)||12,fee:0,open:true,settings:{courts:Number(g.sportSetup?.usualCourts)||2,venue:Number(g.sportSetup?.courtBookingCost||g.sportSetup?.venueCost)||0,tube:Number(g.sportSetup?.shuttleTubeCost)||0,quantity:Number(g.sportSetup?.shuttlesPerTube)||12},members:[],payments:[],sessions:[],rsvp:{}}));selected=events[0]?.id||null;}
 }catch{}
 const current=()=>events.find(e=>e.id===selected);
-const message=t=>{$('message').textContent=t;};
+const message=t=>{$('message').textContent=t;const d=$('dialog');if(d?.open){let p=$('dialogMessage');if(!p){p=document.createElement('p');p.id='dialogMessage';p.setAttribute('role','status');p.style.color='#a11831';$('dialogBody').prepend(p);}p.textContent=t;}};
 function save(){try{localStorage.setItem(key,JSON.stringify({events,selected}));return true;}catch{message('Browser storage unavailable. Changes could not be saved.');return false;}}
 function next(e){if(!e.date||e.repeat.startsWith('One-off'))return e.date;const d=new Date(e.date+'T12:00:00'),now=new Date();now.setHours(0,0,0,0);let i=0;while(d<now&&i++<1000){if(e.repeat==='Monthly'){let day=Number(e.date.slice(8));d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));}else d.setDate(d.getDate()+(e.repeat==='Fortnightly'?14:7));}return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function fmt(date){return date?new Date(date+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Not scheduled';}
