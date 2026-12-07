@@ -52,3 +52,7 @@ html[data-topic] {accent-color:var(--topic)}
 [data-topic=voting] .card,[data-topic=election] .panel{border-top:3px solid var(--topic)}
 [data-topic=voting] .example-results progress{accent-color:var(--topic)}
 @media(max-width:740px){[data-topic] .seed-nav{flex-wrap:wrap}[data-topic] .seed-nav>div{width:100%}[data-topic=home] .home-hero{display:block}[data-topic=home] .desk-art{margin-top:16px}}
+
+[data-topic=home] .desk-art{background:transparent url('brand/workspace-art.svg') center/contain no-repeat;aspect-ratio:520/236}
+[data-topic=home] .launch-grid a[data-tool]{grid-template-columns:62px 1fr auto;gap:12px}
+[data-topic=home] .launch-grid .component-mark{width:62px;height:62px;max-width:100%}
