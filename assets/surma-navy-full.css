@@ -107,3 +107,35 @@ html[data-navy=voting] #hero.hidden{display:none!important}
 @media(max-width:1150px){html[data-navy] .navy-nav .surma-links{order:3;flex-basis:100%!important;border-top:1px solid #ffffff25;padding-top:5px!important}.navy-hero{flex-wrap:wrap}.navy-actions{border:0;padding-left:0}.navy-art{width:125px}}
 @media(max-width:700px){html[data-navy] .navy-nav{padding:10px 12px!important;gap:6px;min-height:0!important}html[data-navy] .navy-nav>a:first-child{font-size:23px!important}html[data-navy] .navy-nav>a:first-child img{width:36px;height:36px}html[data-navy] .navy-nav .surma-auth{gap:5px}html[data-navy] .navy-nav .surma-auth :is(a,button){font-size:12px!important;padding:8px 10px!important}html[data-navy] .navy-nav .surma-links>a,html[data-navy] .navy-nav .surma-links>details>summary{padding:7px!important;font-size:11px!important;gap:4px}html[data-navy] .navy-nav svg{width:15px;height:15px}html[data-navy] .navy-nav .surma-menu{left:auto;right:0}html[data-navy] .navy-hero{padding:18px 14px!important;gap:14px;justify-content:center}.navy-hero-copy{flex-basis:100%}.navy-art{width:78px}.navy-actions{padding:0;gap:7px}.navy-actions button{padding:9px 13px!important}.navy-footer{margin-top:14px}.navy-footer nav{gap:10px}}
 @media(prefers-reduced-motion:reduce){html[data-navy] *{scroll-behavior:auto!important}}
+
+/* Full-page card hierarchy and artwork details. */
+html[data-navy] .navy-nav .surma-auth :is(a,button):hover{filter:brightness(.96)}
+html[data-navy] .navy-nav .surma-menu button{cursor:pointer}
+html[data-navy] .navy-hero .navy-art{background-color:transparent}
+html[data-navy] .surma-metrics>div,html[data-navy] .stats>div{padding:15px 15px 15px 58px!important;min-height:84px;align-content:center}
+html[data-navy] :is(.surma-metrics,.stats)>div:before{content:"";position:absolute;top:50%;left:13px;transform:translateY(-50%);width:32px;height:32px;background:currentColor;mask:center/contain no-repeat var(--metric-icon);opacity:.9}
+html[data-navy] :is(.surma-metrics,.stats)>div:nth-child(1){--metric-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='4' y='5' width='16' height='17' rx='2'/%3E%3Crect x='8' y='2' width='8' height='6' rx='1' fill='white'/%3E%3Cpath d='M8 12h8M8 16h8'/%3E%3C/svg%3E")}
+html[data-navy] :is(.surma-metrics,.stats)>div:nth-child(2){--metric-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m7 12 3 3 7-7'/%3E%3C/svg%3E")}
+html[data-navy] :is(.surma-metrics,.stats)>div:nth-child(3){--metric-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M7 2v6M17 2v6M7 14h3m4 0h3M7 18h3'/%3E%3C/svg%3E")}
+html[data-navy] :is(.surma-metrics,.stats)>div:nth-child(4){--metric-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 21h18M6 17V9m6 8V3m6 14V6'/%3E%3C/svg%3E")}
+html[data-navy=voting] .mates-feature{position:relative;display:grid;grid-template-columns:145px minmax(0,1fr) minmax(150px,25%);grid-template-rows:auto auto;gap:10px 22px;padding:24px!important;overflow:hidden}
+html[data-navy=voting] .mates-feature>img{grid-row:1/3;justify-self:center;background:white;border-radius:12px;border:1px solid #d5e5f2;padding:10px;width:135px;height:135px;box-shadow:0 4px 12px #062b5b14}
+html[data-navy=voting] .mates-feature>div{grid-column:2;grid-row:1;z-index:1}
+html[data-navy=voting] .mates-feature>.btn{grid-column:2;grid-row:2;justify-self:start;background:linear-gradient(120deg,#075c9f,#062b5b)!important;border-radius:24px}
+html[data-navy=voting] .mates-feature h3{font-size:clamp(20px,2vw,31px);color:#062b5b}
+html[data-navy=voting] .mates-feature h3 span{color:#17672b}
+html[data-navy=voting] .mates-feature:after{content:"";grid-column:3;grid-row:1/3;width:100%;aspect-ratio:330/196;align-self:end;background:url('../../assets/home-art/SURMA_Polls_Full_Page.webp') no-repeat;background-size:340% 715.306%;background-position:99.5% 28.36%;mask-image:linear-gradient(90deg,transparent,#000 17%);border-radius:10px}
+html[data-navy=voting] #pollList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start;gap:13px}
+html[data-navy=voting] #pollList>.empty{grid-column:1/-1}
+html[data-navy=voting] .poll-group{min-width:0;border:1px solid #d5e5f2;border-radius:13px;background:white;padding:12px;box-shadow:0 3px 10px #062b5b0b}
+html[data-navy=voting] .poll-group>h3{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:17px;margin:0 0 11px;color:#062b5b}
+html[data-navy=voting] .poll-group>h3 span{background:#e1f4fc;color:#075c9f;border-radius:20px;padding:4px 9px;font-size:13px}
+html[data-navy=voting] .poll-group[data-status=Open]>h3 span{background:#def7bc;color:#315d16}
+html[data-navy=voting] .poll-group article.card{padding:12px!important;border-radius:10px;box-shadow:none;margin-bottom:9px;min-width:0}
+html[data-navy=voting] .poll-group article.card h3{font-size:17px;overflow-wrap:anywhere}
+html[data-navy=voting] .poll-group .card-foot{flex-wrap:wrap;gap:7px}
+html[data-navy=voting] .participation-note{margin-top:14px}
+html[data-navy=voting] .participation-note h3{color:#062b5b}
+html[data-navy=voting] .navy-hero .navy-art{width:clamp(110px,13vw,220px)}
+@media(max-width:1150px){html[data-navy] :is(.surma-metrics,.stats)>div{padding:12px!important;min-height:0}html[data-navy] :is(.surma-metrics,.stats)>div:before{display:none}html[data-navy=voting] #pollList{grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-navy=voting] .mates-feature{grid-template-columns:115px minmax(0,1fr)}html[data-navy=voting] .mates-feature:after{display:none}html[data-navy=voting] .mates-feature>img{width:110px;height:110px}}
+@media(max-width:700px){html[data-navy=voting] #pollList{grid-template-columns:1fr!important}html[data-navy=voting] .mates-feature{grid-template-columns:78px minmax(0,1fr);padding:12px!important;gap:10px}html[data-navy=voting] .mates-feature>img{width:75px;height:75px;padding:4px}html[data-navy=voting] .mates-feature>.btn{grid-column:1/-1;justify-self:stretch;text-align:center}html[data-navy=voting] .navy-hero .navy-art{width:82px}}
