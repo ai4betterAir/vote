@@ -1,50 +1,73 @@
 const papers = new Map();
 const noteColors = [
-  ['green','Forest green','#16804b'],['lime','Lime','#d8ef54'],['crimson','Crimson red','#bc123f'],
-  ['blue','Royal blue','#245bd1'],['orange','Amber orange','#ffb64e'],['purple','Violet','#7650c0'],
-  ['teal','Teal','#087878'],['yellow','Golden yellow','#ffe16c']
+  ['green','Green','#63d44b'],['lime','Lime','#d8ef54'],['crimson','Crimson red','#bc123f'],
+  ['blue','Sky blue','#84dcf4'],['orange','Amber orange','#ffb64e'],['purple','Violet','#ce8af4'],
+  ['teal','Turquoise','#62e3d6'],['yellow','Golden yellow','#ffe16c']
 ];
 const validColor = value => noteColors.some(([key]) => key === value);
 let nextColorIndex = 0;
+let preferredColor = null;
+let activeFilter = 'all';
+const tags = ['Work','Project','Meeting','Idea','Personal'];
+const normalizeTag = value => tags.includes(value) ? value : '';
+const localDay = value => { const d = new Date(value); return Number.isFinite(d.getTime()) ? d.toDateString() : ''; };
+const isToday = paper => localDay(paper.order) === new Date().toDateString();
+function matchesFilter(paper, filter) {
+  if (filter === 'archived') return paper.archived;
+  if (paper.archived) return false;
+  if (filter === 'today') return isToday(paper);
+  if (filter === 'important') return paper.pinned;
+  if (filter.startsWith('tag:')) return paper.tag === filter.slice(4);
+  return true;
+}
+function selectFilter(filter) {
+  activeFilter = filter;
+  document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.filter===filter)));
+  arrange();
+}
+function newNote() {
+  el('#findNotes').value = '';
+  activeFilter = 'all';
+  const fresh = addPaper();
+  selectFilter('all');
+  fresh.focus();
+  fresh.scrollIntoView({block:'nearest'});
+}
+const toolbarPalette = el('#toolbarPalette');
+if (toolbarPalette) {
+  for (const [key,label,hex] of noteColors) {
+    const button=document.createElement('button'); button.type='button'; button.className='toolbar-swatch';
+    button.style.setProperty('--swatch',hex);button.title='New note colour: '+label;button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed','false');
+    button.onclick=()=>{ preferredColor=preferredColor===key?null:key; toolbarPalette.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button&&preferredColor===key))); };
+    toolbarPalette.append(button);
+  }
+}
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>selectFilter(button.dataset.filter)));
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
+  const view=button.dataset.view;
+  el('#board').classList.toggle('list-view',view==='list');
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  try{localStorage.setItem(key+'.pinboard-view',view)}catch{}
+}));
+try{if(localStorage.getItem(key+'.pinboard-view')==='list'){el('#board').classList.add('list-view');document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='list')));}}catch{}
 document.getElementById('newNote')?.addEventListener('click', () => {
-  el('#findNotes').value = ''; const fresh = addPaper(); arrange(); fresh.focus();
+  newNote();
 });
 let openedId = null;
 document.getElementById('findNotes').addEventListener('input', arrange);
 function arrange() {
   const query = el('#findNotes').value.trim().toLocaleLowerCase();
   const newest = [...papers.values()].sort((a,b) => b.order - a.order);
-  const visible = new Set(newest.filter(paper => paper.pinned));
-  const opened = papers.get(openedId);
-  if (opened) visible.add(opened);
-  for (const paper of newest) {
-    if (visible.size >= 6) break;
-    visible.add(paper);
-  }
-  if (query) {
-    visible.clear();
-    for (const paper of newest) {
-      const contents = paper.title.value + ' ' + paper.input.value;
-      if (contents.toLocaleLowerCase().includes(query)) visible.add(paper);
-    }
-  }
-  el('#matchCount').textContent = query ? visible.size + (visible.size === 1 ? ' match' : ' matches') : '';
-  const list = el('#olderList');
-  const drafts = el('#draftList');
-  drafts.replaceChildren();
-  list.replaceChildren();
-  for (const paper of newest) {
-    paper.card.hidden = !visible.has(paper);
-    if (query || !paper.card.hidden) continue;
-    const button = document.createElement('button');
-    button.textContent = paper.title.value.trim() || paper.input.value.trim().split('\n')[0] || 'Untitled note';
-    button.onclick = () => { openedId = paper.id; arrange(); paper.input.focus(); };
-    const saved = paper.saved !== undefined && paper.input.value === paper.saved && paper.title.value === paper.savedTitle;
-    (saved ? list : drafts).append(button);
-  }
-  el('#savedBox').hidden = !list.childElementCount;
-  el('#draftBox').hidden = !drafts.childElementCount;
-  el('#older').hidden = !list.childElementCount && !drafts.childElementCount;
+  const visible = newest.filter(paper => matchesFilter(paper,activeFilter) && (!query || (paper.title.value + ' ' + paper.input.value).toLocaleLowerCase().includes(query)));
+  const set = new Set(visible);
+  for (const paper of newest) paper.card.hidden = !set.has(paper);
+  el('#matchCount').textContent = query ? visible.length + (visible.length === 1 ? ' match' : ' matches') : '';
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    const count=button.querySelector('output');
+    if(count)count.textContent=String(newest.filter(p=>matchesFilter(p,button.dataset.filter)).length);
+  });
+  const empty=el('#emptyBoard');if(empty)empty.hidden=visible.length>0;
+  el('#older').hidden=true;
 }
 function addPaper(item, legacyOrder = 0) {
   const id = item?.id || crypto.randomUUID();
@@ -60,7 +83,26 @@ function addPaper(item, legacyOrder = 0) {
   paper.id = id;
   paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
   paper.pinned = !!item?.pinned;
-  paper.color = validColor(item?.color) ? item.color : noteColors[(item ? legacyOrder : nextColorIndex++) % noteColors.length][0];
+  paper.color = validColor(item?.color) ? item.color : (!item && preferredColor ? preferredColor : noteColors[(item ? legacyOrder : nextColorIndex++) % noteColors.length][0]);
+  paper.archived=!!item?.archived;
+  paper.tag=normalizeTag(item?.tag);
+  const meta=document.createElement('div');meta.className='note-meta';
+  const tagSelect=document.createElement('select');tagSelect.className='note-tag';tagSelect.setAttribute('aria-label','Note tag');
+  tagSelect.append(new Option('No tag',''));tags.forEach(tag=>tagSelect.append(new Option(tag,tag)));
+  tagSelect.onchange=()=>{
+    const next=normalizeTag(tagSelect.value);
+    if(paper.saved!==undefined&&!save(items=>{const current=items.find(n=>n.id===id&&!n.task);if(!current)throw Error('Note unavailable');current.tag=next;})){tagSelect.value=paper.tag;return;}
+    paper.tag=next;refresh();arrange();
+  };
+  const archive=document.createElement('button');archive.type='button';archive.className='archive-note';
+  archive.onclick=()=>{
+    if(paper.saved===undefined){status.textContent='Save this note before archiving.';return;}
+    if(input.value!==paper.saved||title.value!==paper.savedTitle){status.textContent='Save changes before archiving.';return;}
+    const next=!paper.archived;
+    if(!save(items=>{const current=items.find(n=>n.id===id&&!n.task);if(!current)throw Error('Note unavailable');current.archived=next;}))return;
+    paper.archived=next;refresh();arrange();
+  };
+  meta.append(tagSelect,archive);card.insertBefore(meta,card.querySelector('footer'));
   const palette = document.createElement('div');
   palette.className = 'note-palette';
   palette.setAttribute('role','group');
@@ -85,7 +127,7 @@ function addPaper(item, legacyOrder = 0) {
     };
     palette.append(swatch); return [key,swatch];
   });
-  card.insertBefore(palette,card.querySelector('footer'));
+  meta.before(palette);
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = 'pushpin';
@@ -116,25 +158,26 @@ function addPaper(item, legacyOrder = 0) {
     commit.hidden = clean;
     card.dataset.pinned = String(paper.pinned);
     card.dataset.color = paper.color;
+    card.dataset.archived=String(paper.archived);tagSelect.value=paper.tag;archive.textContent=paper.archived?'Restore':'Archive';archive.disabled=paper.saved===undefined;convert.disabled=!clean||paper.archived;convert.hidden=!clean||paper.archived;
     for (const [key,swatch] of swatches) swatch.setAttribute('aria-pressed',String(key === paper.color));
   }
   paper.refresh = refresh;
   refresh();
   input.oninput = title.oninput = refresh;
-  add.onclick = () => { el('#findNotes').value = ''; const fresh = addPaper(); arrange(); fresh.focus(); };
+  add.onclick = newNote;
   commit.onclick = () => {
     if (!(input.value.trim() || title.value.trim())) return;
     let conflict = false;
     if (!save(items => {
       const current = items.find(note => note.id === id);
       if (current?.task || current?.text !== paper.saved || (current?.title || '') !== paper.savedTitle) { conflict = true; return; }
-      if (current) Object.assign(current, {text:input.value, title:title.value, color:paper.color});
-      else items.push({id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,createdAt:paper.order});
+      if (current) Object.assign(current, {text:input.value, title:title.value, color:paper.color, tag:paper.tag, archived:paper.archived});
+      else items.push({id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,tag:paper.tag,archived:paper.archived,createdAt:paper.order});
     })) return;
     if (conflict) { status.textContent = 'Changed elsewhere. Copy your draft into a new note.'; return; }
     paper.savedTitle = title.value;
     paper.saved = input.value;
-    refresh();
+    refresh();arrange();
   };
   remove.onclick = () => {
     if ((paper.saved !== undefined || input.value.trim() || title.value.trim()) && !confirm('Delete this note?')) return;
@@ -144,7 +187,7 @@ function addPaper(item, legacyOrder = 0) {
     })) return;
     card.remove();
     papers.delete(id);
-    if (!papers.size) addPaper().focus();
+    if (!papers.size) newNote();
     arrange();
   };
   convert.onclick = () => {
@@ -179,6 +222,7 @@ function showNotes() {
       const paper = papers.get(id);
       paper.pinned = !!item.pinned;
       if (validColor(item.color)) paper.color = item.color;
+      paper.tag=normalizeTag(item.tag);paper.archived=!!item.archived;
       paper.refresh();
       legacyOrder++;
     }
