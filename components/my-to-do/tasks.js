@@ -1,4 +1,9 @@
 let editingTaskId = null;
+let taskFilter='All tasks';
+const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+function matchesTask(t){const q=el('#taskSearch').value.trim().toLowerCase(),day=dateKey();return [t.title,t.text,t.details,t.priority,t.category].join(' ').toLowerCase().includes(q)&&(taskFilter==='All tasks'||taskFilter==='Today'&&!t.done&&t.date===day||taskFilter==='Upcoming'&&!t.done&&t.date>day||taskFilter==='Overdue'&&!t.done&&t.date&&t.date<day||taskFilter==='Completed'&&t.done);}
+function applyTaskFilter(f){taskFilter=f;document.querySelectorAll('[data-task-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.taskFilter===f)));renderTasks();}
+document.querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>applyTaskFilter(b.dataset.taskFilter));el('#taskSearch').oninput=renderTasks;el('#taskClear').onclick=()=>{el('#taskSearch').value='';applyTaskFilter('All tasks');};
 const demo = new URLSearchParams(location.search).has('demo');
 if (demo) {
   document.querySelectorAll('nav a').forEach(link=>link.search='?demo=1');
@@ -20,15 +25,17 @@ function renderTasks() {
     const done=tasks.filter(t=>t.done).length;
     [tasks.length,done,tasks.length-done,tasks.filter(t=>t.alarmAt && !t.done && !t.dismissed).length].forEach((v,i)=>el('#count'+i).textContent=v);
     el('#status').textContent = '';
-    el('#empty').hidden = tasks.some(task => !task.done);
-    el('#emptyDone').hidden = tasks.some(task => task.done);
-    for (const task of tasks) {
+    const shown=tasks.filter(matchesTask);
+    el('#empty').hidden = shown.some(task => !task.done);
+    el('#emptyDone').hidden = shown.some(task => task.done);
+    for (const task of shown) {
       const row = document.createElement('li');
       const title = document.createElement('p');
       const name = task.title?.trim() || task.text;
       title.textContent = name;
       const copy = document.createElement('div');
       copy.append(title);
+      const tags=document.createElement('div');tags.className='task-tags';for(const t of [task.category||'Personal',task.priority||'Medium']){const badge=document.createElement('span');badge.textContent=t;badge.dataset.tag=t;tags.append(badge);}copy.append(tags);
       const details = task.details ?? (task.title && task.text !== name ? task.text : '');
       if (details) {
         const description = document.createElement('div');
@@ -61,7 +68,7 @@ function renderTasks() {
         el('#details').value = details || '';
         el('#due').value = task.date || '';
         el('#dueTime').value = task.time || '';
-        el('#alarm').value = task.alarmAt ? String(task.lead || 0) : '';
+        el('#alarm').value = task.alarmAt ? String(task.lead || 0) : '';el('#priority').value=task.priority||'Medium';el('#category').value=task.category||'Personal';
         el('form button').textContent = 'Save changes';
         el('#entry').focus();
       };
@@ -89,7 +96,7 @@ el('form').onsubmit = event => {
     const task = editingTaskId ? items.find(item => item.task && item.id === editingTaskId) : null;
     if (editingTaskId && !task) throw new Error('Task no longer exists');
     const record = task || {id:crypto.randomUUID(),task:true,done:false};
-    Object.assign(record,{title:text,text,details:el('#details').value.trim(),date,time,lead,alarmAt});
+    Object.assign(record,{title:text,text,details:el('#details').value.trim(),date,time,lead,alarmAt,priority:el('#priority').value,category:el('#category').value});
     if (task) delete record.dismissed;
     else items.push(record);
   })) {
