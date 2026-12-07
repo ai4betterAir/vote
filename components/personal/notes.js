@@ -1,4 +1,14 @@
 const papers = new Map();
+const noteColors = [
+  ['green','Forest green','#16804b'],['lime','Lime','#d8ef54'],['crimson','Crimson red','#bc123f'],
+  ['blue','Royal blue','#245bd1'],['orange','Amber orange','#ffb64e'],['purple','Violet','#7650c0'],
+  ['teal','Teal','#087878'],['yellow','Golden yellow','#ffe16c']
+];
+const validColor = value => noteColors.some(([key]) => key === value);
+let nextColorIndex = 0;
+document.getElementById('newNote')?.addEventListener('click', () => {
+  el('#findNotes').value = ''; const fresh = addPaper(); arrange(); fresh.focus();
+});
 let openedId = null;
 document.getElementById('findNotes').addEventListener('input', arrange);
 function arrange() {
@@ -50,6 +60,32 @@ function addPaper(item, legacyOrder = 0) {
   paper.id = id;
   paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
   paper.pinned = !!item?.pinned;
+  paper.color = validColor(item?.color) ? item.color : noteColors[(item ? legacyOrder : nextColorIndex++) % noteColors.length][0];
+  const palette = document.createElement('div');
+  palette.className = 'note-palette';
+  palette.setAttribute('role','group');
+  palette.setAttribute('aria-label','Sticky note colour');
+  const paletteLabel = document.createElement('span');
+  paletteLabel.className = 'palette-label';
+  paletteLabel.textContent = 'Colour';
+  palette.append(paletteLabel);
+  const swatches = noteColors.map(([key,label,hex]) => {
+    const swatch = document.createElement('button');
+    swatch.type = 'button'; swatch.className = 'note-swatch';
+    swatch.style.setProperty('--swatch',hex);
+    swatch.title = label; swatch.setAttribute('aria-label',label);
+    swatch.onclick = () => {
+      if (paper.color === key) return;
+      if (paper.saved !== undefined && !save(items => {
+        const current = items.find(note => note.id === id && !note.task);
+        if (!current) throw Error('Note unavailable');
+        current.color = key;
+      })) return;
+      paper.color = key; refresh();
+    };
+    palette.append(swatch); return [key,swatch];
+  });
+  card.insertBefore(palette,card.querySelector('footer'));
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = 'pushpin';
@@ -79,6 +115,8 @@ function addPaper(item, legacyOrder = 0) {
     convert.hidden = !clean;
     commit.hidden = clean;
     card.dataset.pinned = String(paper.pinned);
+    card.dataset.color = paper.color;
+    for (const [key,swatch] of swatches) swatch.setAttribute('aria-pressed',String(key === paper.color));
   }
   paper.refresh = refresh;
   refresh();
@@ -90,8 +128,8 @@ function addPaper(item, legacyOrder = 0) {
     if (!save(items => {
       const current = items.find(note => note.id === id);
       if (current?.task || current?.text !== paper.saved || (current?.title || '') !== paper.savedTitle) { conflict = true; return; }
-      if (current) Object.assign(current, {text:input.value, title:title.value});
-      else items.push({id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,createdAt:paper.order});
+      if (current) Object.assign(current, {text:input.value, title:title.value, color:paper.color});
+      else items.push({id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,createdAt:paper.order});
     })) return;
     if (conflict) { status.textContent = 'Changed elsewhere. Copy your draft into a new note.'; return; }
     paper.savedTitle = title.value;
@@ -140,9 +178,11 @@ function showNotes() {
       if (!papers.has(id)) addPaper(item, legacyOrder);
       const paper = papers.get(id);
       paper.pinned = !!item.pinned;
+      if (validColor(item.color)) paper.color = item.color;
       paper.refresh();
       legacyOrder++;
     }
+    nextColorIndex = Math.max(nextColorIndex, legacyOrder);
     if (!papers.size) addPaper();
     arrange();
     el('#status').textContent = '';
