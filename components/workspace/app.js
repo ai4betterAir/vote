@@ -218,3 +218,14 @@ window.addEventListener("beforeunload", persist);
 
 applyTheme();
 renderEditor();
+
+const templates={
+'Report':'Executive summary\n\nBackground\n\nMethodology\n\nFindings\n\nRecommendations\n\nReferences',
+'Meeting Notes':'Date and time:\nAttendees:\n\nAgenda\n\nDiscussion\n\nDecisions\n\nAction items and owners',
+'Proposal':'Overview\n\nObjectives\n\nScope\n\nDeliverables\n\nTimeline\n\nBudget\n\nRisks',
+'Lesson Plan':'Learning objectives\n\nMaterials\n\nIntroduction\n\nActivities\n\nAssessment\n\nReflection',
+'Newsletter':'Edition and date\n\nMain story\n\nUpdates\n\nUpcoming events\n\nContact',
+'Checklist':'☐ First task\n☐ Second task\n☐ Third task'
+};
+document.getElementById('quickNewDoc').onclick=createPage;
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{createPage();updateActivePage({title:b.dataset.template,content:templates[b.dataset.template]});renderEditor();showToast('Template created');});
