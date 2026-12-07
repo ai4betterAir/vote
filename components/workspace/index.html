@@ -1,14 +1,14 @@
 <!doctype html>
-<html data-topic="workspace" lang="en">
+<html data-surface="workspace" data-topic="workspace" lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="SURMA — a private, local-first place for growing ideas." />
     <title>Documents · SURMA</title><link rel="icon" type="image/png" href="../../assets/brand/surma-stacked-pages.png">
     <link rel="stylesheet" href="styles.css?v=documents" /><style>img.seedlin-logo{display:inline-block;width:40px;height:40px;max-width:none;object-fit:contain;vertical-align:middle;animation:none;mix-blend-mode:normal}</style>
-  <link rel="stylesheet" href="../../assets/workspace-ui.css"><link rel="stylesheet" href="../../assets/topic-themes.css"></head>
-  <body><div class="seed-nav"><a href="../../index.html"><img src="../../assets/brand/surma.png" alt=""> SURMA</a><div><a href="../../components/personal/">Pinboard</a><a href="../../components/whiteboard/">Whiteboard</a><a href="../../components/my-to-do/">My To-Do</a><a aria-current="page" href="../../components/workspace/">Documents</a><a href="../../components/team-management/">Team Projects</a><a href="../../components/event-management/">EventMate</a><a href="../../components/voting/">Polls & Decisions</a><a href="../../components/voting/mates.html">MATES Election</a></div></div>
-    <div class="app-shell">
+  <link rel="stylesheet" href="../../assets/workspace-ui.css"><link rel="stylesheet" href="../../assets/topic-themes.css"><link rel="stylesheet" href="../../assets/surma-workspace-redesign.css?v=20261207-1"></head>
+  <body><div class="seed-nav surma-nav"><a href="../../index.html"><img src="../../assets/brand/surma-stacked-pages.png" alt="">SURMA</a><div class="surma-links"><a class="active" href="../../index.html">⌂ Home</a><details><summary>▱ Workspace ⌄</summary><div class="surma-menu"><a href="../personal/">Pinboard</a><a href="../whiteboard/">Whiteboard</a><a href="../my-to-do/">My To-Do</a><a href="../workspace/">Documents</a><a href="../archive/">My Files</a></div></details><details><summary>♧ Team ⌄</summary><div class="surma-menu"><a href="../team-management/">Team Projects</a><a href="../event-management/">EventMate</a><a href="../voting/">Polls &amp; Decisions</a></div></details><a href="../voting/">▥ Reports</a><details><summary>⚙ Settings</summary><div class="surma-menu"><a href="../voting/?auth=signin">Voting account</a><a href="../../index.html#about">About local data</a></div></details></div><span class="surma-auth"><a href="../voting/?auth=signin" title="Voting account">Sign in</a><a href="../voting/?auth=signup" title="Voting account">Sign up</a></span></div><section class="surma-hero"  style="--surma-art:url('../../assets/home-art/SURMA_Documents.webp');--art-l-ratio:325/115;--art-l-size:507.0769% 806.9565%;--art-l-pos:0.0000% 6.7651%;--art-r-ratio:463/115;--art-r-size:355.9395% 806.9565%;--art-r-pos:100.0000% 6.7651%;--surma-accent:#f8b800"><h1><img src="../../assets/brand/workspace.svg" alt="">Documents</h1><p>Write, organise and keep your documents in one place.</p></section>
+    <div class="doc-templates" aria-label="Document templates"><button type="button" data-template="Report"><span>▥</span>Report</button><button type="button" data-template="Meeting Notes"><span>▤</span>Meeting Notes</button><button type="button" data-template="Proposal"><span>▧</span>Proposal</button><button type="button" data-template="Lesson Plan"><span>▣</span>Lesson Plan</button><button type="button" data-template="Newsletter"><span>▱</span>Newsletter</button><button type="button" data-template="Checklist"><span>☑</span>Checklist</button></div><div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <header class="brand-row">
           <div><strong>Documents</strong>
@@ -21,7 +21,7 @@
           <input id="searchInput" type="search" placeholder="Search documents" autocomplete="off" />
         </label>
 
-        <div class="section-heading">
+        <button type="button" class="surma-button surma-primary" id="quickNewDoc" style="margin-top:12px">＋ New Document</button><div class="section-heading">
           <span>My documents</span>
           <button class="icon-button" id="newPageButton" aria-label="Create page">+</button>
         </div>
@@ -56,6 +56,6 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js" defer></script>
+    <script src="app.js?v=surma3" defer></script>
   <script src="../../assets/profile-demo.js" data-page="documents"></script></body>
 </html>
