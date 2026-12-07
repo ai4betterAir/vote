@@ -1,9 +1,24 @@
 let editingTaskId = null;
+const demo = new URLSearchParams(location.search).has('demo');
+if (demo) {
+  document.querySelectorAll('nav a').forEach(link=>link.search='?demo=1');
+  el('#account').textContent='Dr Masrur Ahmed · Demo';
+  el('#account').href='./';
+}
+el('#newTask').onclick=()=>{
+  editingTaskId=null;
+  el('form').reset();
+  el('form h2').textContent='New task';
+  el('form button').textContent='＋ Add task';
+  el('#entry').focus();
+};
 function renderTasks() {
   el('#open').replaceChildren();
   el('#completed').replaceChildren();
   try {
-    const tasks = read().filter(item => item.task);
+    const tasks = read().filter(item => item.task).sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
+    const done=tasks.filter(t=>t.done).length;
+    [tasks.length,done,tasks.length-done,tasks.filter(t=>t.alarmAt && !t.done && !t.dismissed).length].forEach((v,i)=>el('#count'+i).textContent=v);
     el('#status').textContent = '';
     el('#empty').hidden = tasks.some(task => !task.done);
     el('#emptyDone').hidden = tasks.some(task => task.done);
@@ -41,6 +56,7 @@ function renderTasks() {
       edit.textContent = 'Edit';
       edit.onclick = () => {
         editingTaskId = task.id;
+        el('form h2').textContent='Task details';
         el('#entry').value = name;
         el('#details').value = details || '';
         el('#due').value = task.date || '';
@@ -80,6 +96,7 @@ el('form').onsubmit = event => {
     editingTaskId = null;
     el('form button').textContent = '＋ Add task';
     event.target.reset();
+    el('form h2').textContent='New task';
     renderTasks();
   }
 };
