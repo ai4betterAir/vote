@@ -19,3 +19,45 @@ main{padding:clamp(18px,2.3vw,38px);min-width:0}.board-heading{display:flex;alig
 #older h2{font-size:18px;margin:0 0 8px}
 #older button{color:inherit;background:transparent;border-color:#49375e26}
 #older button:last-child{border:0}#older button:hover{background:#ffffff90}
+
+/* SURMA Pinboard — rich stationery colours, selectable per note. */
+[data-topic=personal] body{background:#fffdf8;color:#161b34}
+[data-topic=personal] main{max-width:1920px;margin:auto;padding:clamp(18px,2.7vw,44px)}
+[data-topic=personal] .board-heading{background:linear-gradient(105deg,#fff2d4,#fffaf0 65%,#fff);border:1px solid #eedcba;color:#151933;padding:22px 26px;margin-bottom:20px;border-radius:18px;flex-wrap:wrap}
+.board-heading h1{font-size:clamp(32px,3vw,48px);font-weight:850}
+.board-intro{margin:8px 0 0;color:#62563e;font-size:15px}
+.board-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#newNote{background:#171b3c;color:#fff;font-weight:750;border:0;border-radius:11px;padding:11px 18px;white-space:nowrap;box-shadow:0 4px 9px #171b3c20}
+#newNote:hover{background:#5b27be}
+[data-topic=personal] #board{background:radial-gradient(#a0855b28 .8px,transparent .8px) 0 0/15px 15px,#f6f1e7;border:1px solid #e7dfd0;gap:clamp(15px,1.8vw,28px);padding:clamp(20px,2.5vw,40px);border-radius:20px}
+.paper[data-color]{--ink:#fff;--muted:#ffffffec;--rule:#ffffff55;--sheet:#16804b;--edge:#0b6037;color:var(--ink);border-radius:8px 8px 23px 8px;box-shadow:0 9px 12px -6px #3c352966,0 1px 2px #0002;background:linear-gradient(155deg,#ffffff10 0%,transparent 60%,#00000007 100%),var(--sheet);padding:18px 16px 14px;transition:box-shadow .18s,transform .18s}
+.paper[data-color=green]{--sheet:#16804b;--edge:#0b6037}
+.paper[data-color=lime]{--sheet:#d8ef54;--edge:#99b523;--ink:#253408;--muted:#35480d;--rule:#28380d44}
+.paper[data-color=crimson]{--sheet:#bc123f;--edge:#87092b}
+.paper[data-color=blue]{--sheet:#245bd1;--edge:#173fa3}
+.paper[data-color=orange]{--sheet:#ffb64e;--edge:#e08b21;--ink:#422604;--muted:#4a300b;--rule:#58360544}
+.paper[data-color=purple]{--sheet:#7650c0;--edge:#563397}
+.paper[data-color=teal]{--sheet:#087878;--edge:#06595d}
+.paper[data-color=yellow]{--sheet:#ffe16c;--edge:#e2b93b;--ink:#423300;--muted:#594509;--rule:#55400044}
+.paper[data-color]:hover{box-shadow:0 12px 19px -7px #3c352977,0 1px 2px #0002;transform:translateY(-2px)}
+.paper[data-color]:after{width:22px;height:22px;border-radius:4px 0 0 0;clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,#ffffff55,#ffffff15 70%,var(--edge))}
+.paper[data-color] header{border-color:var(--rule);background:transparent}
+.paper[data-color] header button,.paper[data-color] header input,.paper[data-color] textarea{color:var(--ink)}
+.paper[data-color] header input{border-color:var(--rule);font-size:17px;font-weight:780}
+.paper[data-color] :is(input,textarea)::placeholder{color:var(--muted);opacity:.86}
+.paper[data-color] textarea{font-size:17px;line-height:1.65;min-height:155px}
+.paper[data-color] .pushpin[aria-pressed=true] svg{fill:var(--ink);color:var(--ink)}
+.paper[data-color] footer{border-top:1px solid var(--rule);padding-top:10px;margin-top:8px;gap:8px}
+.paper[data-color] footer button{background:#fff;color:#1c2333;font-weight:700;border:0;border-radius:7px;padding:7px 10px;font-size:13px}
+.paper[data-color] footer button:nth-child(2){background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:7px}
+.paper[data-color] footer span{color:var(--muted);font-size:12px}
+.paper[data-color] :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.note-palette{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0}
+.palette-label{font-size:11px;font-weight:700;color:var(--muted);margin-right:3px}
+.note-palette .note-swatch{width:23px;height:23px;border:2px solid #ffffffb0;border-radius:50%;background:var(--swatch);padding:0;box-shadow:0 1px 3px #0003;display:grid;place-items:center;flex:none;transition:transform .15s}
+.note-palette .note-swatch[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px;transform:scale(1.04)}
+.note-palette .note-swatch[aria-pressed=true]:after{content:'✓';font-size:13px;font-weight:900;color:white;text-shadow:0 1px 2px #000,0 0 3px #000}
+.note-palette .note-swatch:hover{transform:scale(1.14)}
+[data-topic=personal] #savedBox{background:#fff8e8;border-color:#e7d6b0}
+@media(max-width:740px){[data-topic=personal] .board-heading{padding:17px}.board-actions{width:100%}.find-notes{flex:1;min-width:0}.find-notes input{width:100%}.paper[data-color]{padding:14px}.note-palette{gap:8px}}
+@media(prefers-reduced-motion:reduce){.paper[data-color],.note-swatch{transition:none}.paper[data-color]:hover{transform:none}}
