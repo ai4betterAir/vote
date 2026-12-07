@@ -1,78 +1,34 @@
 'use strict';
-const get = id => document.getElementById(id);
-const canvas = get('board');
-const ctx = canvas.getContext('2d');
-const key = 'surma.whiteboard.' + (new URLSearchParams(location.search).has('demo') ? 'masrur' : 'personal');
-let strokes = [], future = [], active = null, pointer = null, erasing = false;
-function mode(erase) {
-  erasing = erase;
-  get('pen').setAttribute('aria-pressed', String(!erase));
-  get('eraser').setAttribute('aria-pressed', String(erase));
-}
-get('pen').onclick = () => mode(false);
-get('eraser').onclick = () => mode(true);
-get('ink').oninput = () => mode(false);
-function mark(stroke, from, to) {
-  ctx.strokeStyle = ctx.fillStyle = stroke.ink;
-  ctx.lineWidth = stroke.width;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  if (!from) {
-    ctx.arc(to[0], to[1], stroke.width / 2, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.moveTo(...from);
-    ctx.lineTo(...to);
-    ctx.stroke();
-  }
-}
-function redraw() {
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  for (const stroke of strokes) stroke.points.forEach((pt,i) => mark(stroke,stroke.points[i-1],pt));
-  get('undo').disabled = !strokes.length;
-  get('redo').disabled = !future.length;
-}
-try { strokes = JSON.parse(localStorage.getItem(key) || '[]'); redraw(); }
-catch { strokes = []; redraw(); get('status').textContent = 'Could not load the saved board.'; }
-function point(e) {
-  const rect = canvas.getBoundingClientRect();
-  return [Math.round((e.clientX-rect.left)*canvas.width/rect.width), Math.round((e.clientY-rect.top)*canvas.height/rect.height)];
-}
-canvas.onpointerdown = e => {
-  if (active || e.button !== 0) return;
-  canvas.setPointerCapture(e.pointerId);
-  pointer = e.pointerId;
-  active = {ink:erasing ? '#ffffff' : get('ink').value, width:Number(get('width').value)*(erasing?3:1), points:[point(e)]};
-  strokes.push(active);
-  future = [];
-  mark(active,null,active.points[0]);
-  get('status').textContent = 'Unsaved changes';
-  get('undo').disabled = false;
-  get('redo').disabled = true;
-};
-canvas.onpointermove = e => {
-  if (!active || pointer !== e.pointerId) return;
-  const next = point(e), last = active.points[active.points.length-1];
-  if (next[0] === last[0] && next[1] === last[1]) return;
-  mark(active,last,next);
-  active.points.push(next);
-};
-canvas.onpointerup = e => { canvas.onpointermove(e); if(pointer===e.pointerId) active=null; };
-canvas.onlostpointercapture = canvas.onpointercancel = e => { if(pointer===e.pointerId) active=null; };
-function move(source,target) {
-  if (active || !source.length) return;
-  target.push(source.pop()); redraw(); get('status').textContent = 'Unsaved changes';
-}
-get('undo').onclick = () => move(strokes,future);
-get('redo').onclick = () => move(future,strokes);
-get('save').onclick = () => {
-  try { localStorage.setItem(key,JSON.stringify(strokes)); get('status').textContent = 'Board saved on this device.'; }
-  catch { get('status').textContent = 'Could not save locally. Download a PNG to keep your drawing.'; }
-};
-get('download').onclick = () => {
-  const link = document.createElement('a');
-  link.download = 'SURMA-whiteboard.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-};
+(() => {
+const get=id=>document.getElementById(id),canvas=get('board'),ctx=canvas.getContext('2d'),key='surma.whiteboard.'+(new URLSearchParams(location.search).has('demo')?'masrur':'personal');
+let strokes=[],future=[],active=null,pointer=null,tool='pen',zoom=100,pendingImage=null;
+const images=new Map(),status=t=>get('status').textContent=t;
+function mode(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));if(t==='image')get('imageFile').click();}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool));
+function imageFor(src){if(images.has(src))return images.get(src);const im=new Image();images.set(src,im);im.onload=()=>redraw();im.src=src;return im;}
+function paint(s){if(!s?.points?.length)return;const a=s.points[0],b=s.points.at(-1),kind=s.kind||'pen',w=s.width||6;ctx.save();ctx.strokeStyle=ctx.fillStyle=s.ink||'#15233b';ctx.globalAlpha=s.opacity??1;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
+if(kind==='image'){const im=imageFor(s.src);if(im.complete&&im.naturalWidth){const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),ww=Math.abs(b[0]-a[0]),hh=Math.abs(b[1]-a[1]);if(ww&&hh)ctx.drawImage(im,x,y,ww,hh);}}
+else if(kind==='text'||kind==='sticky'){if(kind==='sticky'){ctx.fillStyle=s.bg||'#fff18a';ctx.fillRect(a[0],a[1],300,210);ctx.fillStyle=s.ink||'#111827';}ctx.font=(s.size||36)+'px system-ui';ctx.textBaseline='top';const lines=String(s.text||'').split('\n');lines.forEach((v,i)=>ctx.fillText(v,a[0]+(kind==='sticky'?14:0),a[1]+(kind==='sticky'?14:0)+i*(s.size||36)*1.35,kind==='sticky'?270:canvas.width-a[0]));}
+else if(['line','arrow','rect','ellipse','triangle'].includes(kind)){ctx.beginPath();if(kind==='rect')ctx.rect(a[0],a[1],b[0]-a[0],b[1]-a[1]);else if(kind==='ellipse')ctx.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,2*Math.PI);else if(kind==='triangle'){ctx.moveTo((a[0]+b[0])/2,a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(a[0],b[1]);ctx.closePath();}else{ctx.moveTo(...a);ctx.lineTo(...b);if(kind==='arrow'){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),n=Math.max(16,w*3);ctx.moveTo(b[0]-n*Math.cos(ang-.5),b[1]-n*Math.sin(ang-.5));ctx.lineTo(...b);ctx.lineTo(b[0]-n*Math.cos(ang+.5),b[1]-n*Math.sin(ang+.5));}}ctx.stroke();}
+else {if(kind==='eraser'){ctx.strokeStyle=ctx.fillStyle='#fff';ctx.globalAlpha=1;}if(kind==='pencil')ctx.lineWidth=Math.max(1,w*.45);if(kind==='marker')ctx.lineWidth=w*2;if(kind==='brush')ctx.lineWidth=w*1.5;if(kind==='highlighter'){ctx.globalAlpha=Math.min(s.opacity??1,.35);ctx.lineWidth=w*3;ctx.lineCap='square';}ctx.beginPath();if(s.points.length===1){ctx.arc(a[0],a[1],ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}else{ctx.moveTo(...a);s.points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.stroke();}}
+ctx.restore();}
+function redraw(){ctx.save();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();strokes.forEach(paint);if(active)paint(active);get('undo').disabled=!strokes.length;get('redo').disabled=!future.length;}
+try{const loaded=JSON.parse(localStorage.getItem(key)||'[]');strokes=Array.isArray(loaded)?loaded:[];}catch{status('Unable to load board.');}
+function add(s){strokes.push(s);future=[];redraw();status('Unsaved changes');}
+function point(e){const r=canvas.getBoundingClientRect();return [Math.max(0,Math.min(canvas.width,Math.round((e.clientX-r.left)*canvas.width/r.width))),Math.max(0,Math.min(canvas.height,Math.round((e.clientY-r.top)*canvas.height/r.height)))];}
+canvas.onpointerdown=e=>{if(active||e.button!==0)return;const p=point(e),style={kind:tool,ink:get('ink').value,width:Number(get('width').value),opacity:Number(get('opacity').value)/100,points:[p]};if(tool==='text'||tool==='sticky'){const t=prompt(tool==='text'?'Enter text':'Sticky note text');if(t?.trim())add({...style,text:t,size:Number(get('fontSize').value)||36,bg:get('stickyInk').value});return;}if(tool==='image'&&!pendingImage){get('imageFile').click();return;}if(tool==='image')style.src=pendingImage;if(tool==='eraser')style.width*=3;active=style;pointer=e.pointerId;canvas.setPointerCapture(pointer);redraw();};
+canvas.onpointermove=e=>{if(!active||pointer!==e.pointerId)return;const p=point(e);if(['line','arrow','rect','ellipse','triangle','image'].includes(tool))active.points=[active.points[0],p];else active.points.push(p);redraw();};
+function end(e,cancel=false){if(!active||pointer!==e.pointerId)return;if(!cancel)canvas.onpointermove(e);const s=active;active=null;pointer=null;if(!cancel&&s.kind==='image'){const a=s.points[0],b=s.points.at(-1);if(Math.abs(a[0]-b[0])<4&&Math.abs(a[1]-b[1])<4){const im=imageFor(s.src);let w=Math.min(480,canvas.width-a[0]),h=w*(im.naturalHeight/im.naturalWidth||.65);if(h>canvas.height-a[1]){h=canvas.height-a[1];w=h*(im.naturalWidth/im.naturalHeight||1);}s.points=[a,[a[0]+w,a[1]+h]];}pendingImage=null;mode('pen');}if(!cancel)add(s);else redraw();}
+canvas.onpointerup=e=>end(e);canvas.onpointercancel=e=>end(e,true);canvas.onlostpointercapture=e=>end(e,true);
+get('imageFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>15*1024*1024)throw Error('Choose an image under 15 MB.');const bitmap=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();pendingImage=c.toDataURL('image/webp',.8);imageFor(pendingImage);status('Image ready. Drag on the canvas to place it.');}catch(err){status(err.message||'Could not read image.');mode('pen');}finally{e.target.value='';}};
+get('undo').onclick=()=>{if(strokes.length&&!active){future.push(strokes.pop());redraw();status('Unsaved changes');}};get('redo').onclick=()=>{if(future.length&&!active){strokes.push(future.pop());redraw();status('Unsaved changes');}};
+get('clearBoard').onclick=()=>{if(strokes.length&&confirm('Clear this board? This removes its current drawing.')){strokes=[];future=[];redraw();status('Unsaved changes');}};
+get('save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(strokes));status('Board saved on this device.');}catch{status('Storage full. Export an image to keep your board.');}};
+function download(type,ext){canvas.toBlob(blob=>{if(!blob){status('Export failed.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SURMA-whiteboard.'+(blob.type==='image/webp'?'webp':'png');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);},type,.94);}
+get('download').onclick=()=>download('image/png','png');get('downloadWebp').onclick=()=>download('image/webp','webp');
+function zoomBy(n){zoom=Math.min(250,Math.max(50,zoom+n));canvas.style.width=zoom+'%';get('zoomValue').textContent=zoom+'%';}
+get('zoomIn').onclick=()=>zoomBy(25);get('zoomOut').onclick=()=>zoomBy(-25);
+get('width').oninput=()=>get('widthValue').textContent=get('width').value+' px';get('opacity').oninput=()=>get('opacityValue').textContent=get('opacity').value+'%';
+document.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>{get('ink').value=b.dataset.ink;if(tool==='eraser')mode('pen');});
+redraw();
+})();
