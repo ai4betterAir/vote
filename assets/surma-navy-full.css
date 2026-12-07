@@ -139,3 +139,18 @@ html[data-navy=voting] .participation-note h3{color:#062b5b}
 html[data-navy=voting] .navy-hero .navy-art{width:clamp(110px,13vw,220px)}
 @media(max-width:1150px){html[data-navy] :is(.surma-metrics,.stats)>div{padding:12px!important;min-height:0}html[data-navy] :is(.surma-metrics,.stats)>div:before{display:none}html[data-navy=voting] #pollList{grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-navy=voting] .mates-feature{grid-template-columns:115px minmax(0,1fr)}html[data-navy=voting] .mates-feature:after{display:none}html[data-navy=voting] .mates-feature>img{width:110px;height:110px}}
 @media(max-width:700px){html[data-navy=voting] #pollList{grid-template-columns:1fr!important}html[data-navy=voting] .mates-feature{grid-template-columns:78px minmax(0,1fr);padding:12px!important;gap:10px}html[data-navy=voting] .mates-feature>img{width:75px;height:75px;padding:4px}html[data-navy=voting] .mates-feature>.btn{grid-column:1/-1;justify-self:stretch;text-align:center}html[data-navy=voting] .navy-hero .navy-art{width:82px}}
+
+/* Phase 1 consistency and accessibility. */
+html[data-navy] *,html[data-navy] *::before,html[data-navy] *::after{box-sizing:border-box}
+html[data-navy] .navy-nav .surma-links>a,html[data-navy] .navy-nav .surma-links>details>summary{min-height:44px}
+html[data-navy] .navy-nav .surma-menu{max-width:min(270px,90vw)}
+html[data-navy] .navy-nav .surma-menu a,html[data-navy] .navy-nav .surma-menu button{text-decoration:none;min-height:40px;overflow-wrap:anywhere}
+html[data-navy] .navy-hero-copy>div{min-width:0}
+html[data-navy] .navy-actions{max-width:100%;flex-shrink:1}
+html[data-navy] .navy-actions :is(button,a){min-height:44px}
+html[data-navy] .navy-footer-brand{text-decoration:none;color:white}
+.surma-storage-notice{display:flex;align-items:center;gap:8px;margin:0;padding:9px clamp(14px,2.5vw,42px);border-bottom:1px solid #d4e6f2;background:#eaf5ff;color:#244b71;font-size:12px;line-height:1.5}
+.surma-storage-notice strong{font-weight:800;color:#123b67}.surma-storage-notice a{color:#075c9f;text-decoration:underline;text-underline-offset:2px}
+.surma-storage-notice--test{background:#fff3df;color:#71480b;border-color:#efdbb5}.surma-storage-notice--test strong{color:#71480b}
+html[data-navy] .navy-hero[hidden],html[data-navy] .navy-hero.hidden,html[data-navy] .navy-nav .surma-auth [hidden]{display:none!important}
+@media(max-width:700px){html[data-navy] .navy-nav .surma-links>details{position:static}html[data-navy] .navy-nav .surma-menu{top:100%;left:12px;right:12px;width:auto;max-width:none;min-width:0}html[data-navy] .navy-hero-copy{align-items:center}html[data-navy] .navy-hero h1{font-size:clamp(28px,6.5vw,44px)!important}html[data-navy] .navy-actions :is(button,a){white-space:normal;text-align:center}html[data-navy] .navy-footer{align-items:flex-start}.surma-storage-notice{align-items:flex-start;flex-wrap:wrap;gap:4px}}
