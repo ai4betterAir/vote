@@ -1,8 +1,7 @@
-// Zoom public-client authorisation. Only the short-lived PKCE transaction
+// Standard Zoom OAuth. Only the short-lived signed state transaction
 // is stored in sessionStorage; tokens and user profile stay in page memory.
-const CLIENT_ID='Ut6QP4eQSkeIcLd2dnMAAA';
 const REDIRECT='https://ai4betterair.github.io/vote/components/meetings/';
-const TX_KEY='surma.zoom.pkce.v1';
+const TX_KEY='surma.zoom.oauth.v2';
 const TTL=10*60*1000;
 const currentURL=new URL(location.href);
 const callback=currentURL.searchParams.has('code')||currentURL.searchParams.has('error')||currentURL.searchParams.has('state')
@@ -25,9 +24,6 @@ function draw(){
 function removeTx(){try{sessionStorage.removeItem(TX_KEY);}catch{}}
 function consumeTx(){let raw;try{raw=sessionStorage.getItem(TX_KEY);sessionStorage.removeItem(TX_KEY);return raw?JSON.parse(raw):null;}catch{return null;}}
 function clearSession(){attempt++;token=null;profile=null;expiry=0;busy=false;clearTimeout(timer);timer=null;request?.abort();request=null;draw();}
-const b64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const random=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
-async function challenge(verifier){return b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));}
 async function verifyOwner(){
  const g=++generation;try{const {data,error}=await db.auth.getUser();if(g!==generation)return false;const next=error?null:data.user?.id||null;
  if(owner&&owner!==next){clearSession();removeTx();}owner=next;verified=true;draw();return !!owner;
@@ -42,12 +38,12 @@ async function exchangeBackend(body,signal){
  return result;
 }
 async function finish(cb,tx){
- if(!tx||!cb.state||cb.state!==tx.state||tx.owner!==owner||typeof tx.verifier!=='string'||!/^[A-Za-z0-9_-]{43,128}$/.test(tx.verifier)||!Number.isFinite(tx.created)||Date.now()-tx.created>TTL||Date.now()<tx.created){note('Z1 — Zoom authorisation state could not be verified or expired. Start Connect Zoom again in the same tab.',true);return;}
+ if(!tx||!cb.state||cb.state!==tx.state||tx.owner!==owner||!Number.isFinite(tx.created)||Date.now()-tx.created>TTL||Date.now()<tx.created){note('Z1 — Zoom authorisation state could not be verified or expired. Start Connect Zoom again in the same tab.',true);return;}
  if(cb.error||!cb.code){note('Z1 — Zoom authorisation was declined or cancelled. Check the Zoom consent screen.',true);return;}
  const current=++attempt,requestOwner=owner;busy=true;draw();note('Verifying your Zoom account…');
  const controller=new AbortController();request=controller;
  try{
-  const result=await exchangeBackend({action:'exchange',owner:requestOwner,code:cb.code,verifier:tx.verifier},controller.signal);
+  const result=await exchangeBackend({action:'exchange',owner:requestOwner,code:cb.code,state:cb.state},controller.signal);
   const access=result.access_token,seconds=Number(result.expires_in),user=result.profile;
   if(typeof access!=='string'||!access||!Number.isFinite(seconds)||seconds<=0||typeof user?.id!=='string'||!user.id)throw Error('invalid_backend_response');
   if(current!==attempt||owner!==requestOwner)return;
@@ -58,7 +54,7 @@ async function finish(cb,tx){
  }catch(e){
   if(current!==attempt)return;clearSession();
   const code=String(e.message||''),http=code.match(/:(\d{3})$/)?.[1],suffix=http?' (HTTP '+http+')':'';
-  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. '+(code.includes('|invalid_client')?'invalid_client: confirm the separate Public Client ID.':code.includes('|invalid_grant')?'invalid_grant: restart Connect Zoom with a fresh code; verify redirect and PKCE settings.':code.includes('|unauthorized_client')?'unauthorized_client: verify that Public Client OAuth is enabled for this app.':code.includes('|invalid_request')?'invalid_request: verify the public-client OAuth configuration.':'Check the Public Client ID and exact redirect URL.'):code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — SURMA authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
+  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. '+(code.includes('|invalid_client')?'invalid_client: check the matching standard Zoom Client ID and Supabase secret.':code.includes('|invalid_grant')?'invalid_grant: restart Connect Zoom with a fresh code; verify the exact standard redirect URL.':code.includes('|unauthorized_client')?'unauthorized_client: verify the standard user-managed Zoom app settings.':code.includes('|invalid_request')?'invalid_request: verify the standard Zoom OAuth configuration.':'Check standard Zoom credentials and exact redirect URL.'):code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — SURMA authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':code==='invalid_oauth_state'?'Z1 — Signed state expired or belongs to another account. Start again.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
  }
 }
 
@@ -67,12 +63,15 @@ connect.addEventListener('click',async()=>{
  if(location.origin!=='https://ai4betterair.github.io'){note('Connect Zoom from the official GitHub Pages address.',true);return;}
  const current=++attempt,requestOwner=owner;busy=true;draw();
  try{
-  const verifier=random(),state=random(),hash=await challenge(verifier);
+  note('Preparing secure Zoom authorisation…');
+  const controller=new AbortController();request=controller;
+  const result=await exchangeBackend({action:'start',owner:requestOwner},controller.signal);
   if(current!==attempt||requestOwner!==owner)return;
-  sessionStorage.setItem(TX_KEY,JSON.stringify({owner:requestOwner,state,verifier,created:Date.now()}));
-  const url=new URL('https://zoom.us/oauth/authorize');url.search=new URLSearchParams({response_type:'code',client_id:CLIENT_ID,redirect_uri:REDIRECT,state,code_challenge:hash,code_challenge_method:'S256'}).toString();
+  const state=result.state,url=new URL(result.authorize_url);
+  if(typeof state!=='string'||!/^\d{13}\.[a-f0-9]{64}\.[a-f0-9]{64}$/.test(state)||url.origin!=='https://zoom.us'||url.pathname!=='/oauth/authorize'||url.searchParams.get('state')!==state||url.searchParams.get('redirect_uri')!==REDIRECT||url.searchParams.get('response_type')!=='code')throw Error('invalid_backend_response');
+  sessionStorage.setItem(TX_KEY,JSON.stringify({owner:requestOwner,state,created:Date.now()}));
   location.assign(url.href);
- }catch{if(current===attempt){removeTx();clearSession();note('Unable to start secure Zoom authorisation. Allow session storage and try again.',true);}}
+ }catch{if(current===attempt){removeTx();clearSession();note(e.message==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':e.message==='sign_in_required'||e.message==='backend_http_401'||e.message==='account_mismatch'?'Z0 — Sign into SURMA again.':'Z1 — Unable to start secure Zoom authorisation. Check your connection and allow session storage.',true);}}
 });
 disconnect.addEventListener('click',async()=>{
  const previous=token;clearSession();removeTx();note('Zoom session disconnected.');const current=attempt;

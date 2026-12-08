@@ -1,12 +1,8 @@
-# Zoom server-side exchange — deployed; live OAuth test pending
-Project: icdbowlocgwbksstritz (SURMA only). Function: zoom-oauth-exchange.
-The Z2 browser error is consistent with a CORS/network rejection; Zoom configuration still needs verification.
+# Zoom server-side OAuth — standard confidential client
 
-## Deployment gate
-1. Confirm Zoom Public Client OAuth ID and exact public-client redirect URL https://ai4betterair.github.io/vote/components/meetings/. Scope user:read:user.
-2. Deploy supabase/functions/zoom-oauth-exchange/index.ts to SURMA, with JWT verification enabled. Do not deploy to any other project. Supabase URL and anon key are runtime-provided environment variables. Do not add a Zoom secret.
-3. Verify unauthenticated requests and incorrect origin/user ID are rejected; verify legitimate preflight and exchange. Check a real Zoom test account.
-4. Only after the function is available, change the frontend finish() in components/meetings/zoom-connect.js to use db.functions.invoke('zoom-oauth-exchange',{body:{action:'exchange',owner:requestOwner,code:cb.code,verifier:tx.verifier}}), validate response, retain existing state/owner/expiry guards and use returned profile. Replace revoke request with the authenticated invoke using action:'revoke', owner and token. Keep all access tokens in memory only. Bump script version and test sign-out and two-user isolation.
-5. If upstream still rejects, check returned stage and upstream HTTP status. Do not log tokens, codes, verifiers or profile data.
+Project OpenPoll (SURMA): icdbowlocgwbksstritz. Function: zoom-oauth-exchange. 
+Client ID: standard Zoom app ID. Store matching regenerated secret only in Supabase Edge Function secret ZOOM_CLIENT_SECRET. Never commit or log the value. Standard redirect URL: https://ai4betterair.github.io/vote/components/meetings/ exactly. Use user-managed General App and user:read:user scope.
 
-The function has fixed Zoom destinations, validates the Supabase caller and input, and does not store tokens or refresh tokens. It is a phase-1 transport fix, not persistent linking. The function is deployed with JWT verification in the OpenPoll project, and the frontend now uses it. Real Zoom account testing is pending. No database migration or persistent token storage.
+Flow: authenticated backend start generates a ten-minute HMAC state bound to the SURMA user. Browser stores only state and user ID in sessionStorage; redirect back consumes this transaction. Backend verifies user, state signature and expiry, then exchanges code using Basic client authentication. Zoom authorization codes are single-use. The server retrieves the user's profile; only short-lived access token and minimal profile are returned to page memory. Refresh tokens discarded. Explicit disconnect requests revocation. No persistent account linking, meeting sync or DB changes. Legacy public-client PKCE transaction is no longer accepted.
+
+Validate signed-out, incorrect owner, tampered/expired state, missing secret, successful mock exchange, no refresh token, sign-out, and revoke. Real Zoom test still required. If invalid_client persists, match development/production credentials and standard redirect in Zoom. Never return raw upstream errors.
