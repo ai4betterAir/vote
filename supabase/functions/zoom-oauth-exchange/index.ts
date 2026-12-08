@@ -27,7 +27,16 @@ Deno.serve(async req=>{
   if(input.action==='exchange'){
    if(typeof input.code!=='string'||input.code.length<1||input.code.length>4096||/[\x00-\x20\x7f]/.test(input.code)||typeof input.verifier!=='string'||!/^[A-Za-z0-9._~-]{43,128}$/.test(input.verifier))return reply(400,{error:'invalid_oauth_input'});
    const response=await form('token',{grant_type:'authorization_code',client_id:CLIENT_ID,redirect_uri:REDIRECT,code:input.code,code_verifier:input.verifier});
-   if(!response.ok)return reply(502,{error:'zoom_token_rejected',upstream_status:response.status});
+   if(!response.ok){
+    // Only disclose a fixed, allow-listed OAuth error category; never upstream raw text.
+    let category='unknown_oauth_error';
+    try{
+     const failure=await response.json();
+     const allowed=['invalid_client','invalid_grant','invalid_request','unauthorized_client','unsupported_grant_type','invalid_scope','access_denied'];
+     if(allowed.includes(failure.error))category=failure.error;
+    }catch{}
+    return reply(502,{error:'zoom_token_rejected',upstream_status:response.status,oauth_category:category});
+   }
    const token=await response.json(),access=token.access_token,seconds=Number(token.expires_in);
    if(typeof access!=='string'||!access||!Number.isFinite(seconds)||seconds<=0||String(token.token_type).toLowerCase()!=='bearer')return reply(502,{error:'invalid_zoom_token'});
    const profile=await call('https://api.zoom.us/v2/users/me',{headers:{Authorization:'Bearer '+access}});
