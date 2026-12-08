@@ -3,6 +3,11 @@ const root=new URL('../',document.currentScript.src);
 for(const menu of document.querySelectorAll('.navy-nav .surma-menu')){
  if(menu.querySelector('a[href$="personal/"]')&&!menu.querySelector('a[href$="dashboard.html"]')){const a=document.createElement('a');a.href=new URL('dashboard.html',root).href;a.textContent='My Dashboard';menu.prepend(a);}
 }
+for(const menu of document.querySelectorAll('.navy-nav .surma-menu')){
+ const add=(file,label)=>{if(!menu.querySelector('a[href$="'+file+'"]')){const a=document.createElement('a');a.href=new URL(file,root).href;a.textContent=label;menu.prepend(a);}};
+ if(menu.querySelector('a[href$="personal/"]'))add('calendar.html','My Calendar');
+ if(menu.querySelector('a[href*="signin.html"],a#accountSettings,a[href$="#about"],a[href="#storage-info"]')&&!menu.querySelector('a[href$="personal/"]')){add('settings.html','Settings');add('profile.html','My Profile');}
+}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const closeMenus=except=>document.querySelectorAll('.navy-nav details[open]').forEach(d=>{if(d!==except)d.open=false;});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-navy-trigger]');if(b){let target;try{target=document.querySelector(b.dataset.navyTrigger);}catch{}if(target&&target!==b){if(target.matches('input[type=file],button,a'))target.click();else{target.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});const field=target.querySelector('input:not([type=hidden]),textarea,select');if(field)field.focus({preventScroll:true});}}}
