@@ -1,8 +1,7 @@
 // Standard Zoom OAuth. Only the short-lived signed state transaction
 // is stored in sessionStorage; tokens and user profile stay in page memory.
 const REDIRECT='https://ai4betterair.github.io/vote/components/meetings/';
-const TX_KEY='surma.zoom.oauth.v2';
-const TTL=10*60*1000;
+const TX_KEY='surma.zoom.oauth.v3';
 const currentURL=new URL(location.href);
 const callback=currentURL.searchParams.has('code')||currentURL.searchParams.has('error')||currentURL.searchParams.has('state')
  ? {code:currentURL.searchParams.get('code'),state:currentURL.searchParams.get('state'),error:currentURL.searchParams.get('error')} : null;
@@ -38,7 +37,11 @@ async function exchangeBackend(body,signal){
  return result;
 }
 async function finish(cb,tx){
- if(!tx||!cb.state||cb.state!==tx.state||tx.owner!==owner||!Number.isFinite(tx.created)||Date.now()-tx.created>TTL||Date.now()<tx.created){note('Z1 — Zoom authorisation state could not be verified or expired. Start Connect Zoom again in the same tab.',true);return;}
+ if(!cb.state){note('Z1a — Zoom returned no authorisation state. Start again from Connect Zoom, not Add App Now or a saved Zoom link.',true);return;}
+ if(!/^\d{10}[a-f0-9]{96}$/.test(cb.state)){note('Z1b — Zoom returned an unexpected state format. Refresh Meet&Greet and start a new connection.',true);return;}
+ if(tx&&(cb.state!==tx.state||tx.owner!==owner)){note('Z1c — This callback does not match the current tab or SURMA account. Start a new connection.',true);return;}
+ // A missing local transaction is recoverable only if the backend validates the
+ // unexpired signature against this exact authenticated SURMA login session.
  if(cb.error||!cb.code){note('Z1 — Zoom authorisation was declined or cancelled. Check the Zoom consent screen.',true);return;}
  const current=++attempt,requestOwner=owner;busy=true;draw();note('Verifying your Zoom account…');
  const controller=new AbortController();request=controller;
@@ -54,7 +57,7 @@ async function finish(cb,tx){
  }catch(e){
   if(current!==attempt)return;clearSession();
   const code=String(e.message||''),http=code.match(/:(\d{3})$/)?.[1],suffix=http?' (HTTP '+http+')':'';
-  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. '+(code.includes('|invalid_client')?'invalid_client: check the matching standard Zoom Client ID and Supabase secret.':code.includes('|invalid_grant')?'invalid_grant: restart Connect Zoom with a fresh code; verify the exact standard redirect URL.':code.includes('|unauthorized_client')?'unauthorized_client: verify the standard user-managed Zoom app settings.':code.includes('|invalid_request')?'invalid_request: verify the standard Zoom OAuth configuration.':'Check standard Zoom credentials and exact redirect URL.'):code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — SURMA authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':code==='invalid_oauth_state'?'Z1 — Signed state expired or belongs to another account. Start again.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
+  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. '+(code.includes('|invalid_client')?'invalid_client: check the matching standard Zoom Client ID and Supabase secret.':code.includes('|invalid_grant')?'invalid_grant: restart Connect Zoom with a fresh code; verify the exact standard redirect URL.':code.includes('|unauthorized_client')?'unauthorized_client: verify the standard user-managed Zoom app settings.':code.includes('|invalid_request')?'invalid_request: verify the standard Zoom OAuth configuration.':'Check standard Zoom credentials and exact redirect URL.'):code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — SURMA authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':code==='invalid_oauth_state'?'Z1d — Server rejected the signed state: expired, altered or different SURMA login session. Start again.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
  }
 }
 
@@ -68,10 +71,10 @@ connect.addEventListener('click',async()=>{
   const result=await exchangeBackend({action:'start',owner:requestOwner},controller.signal);
   if(current!==attempt||requestOwner!==owner)return;
   const state=result.state,url=new URL(result.authorize_url);
-  if(typeof state!=='string'||!/^\d{13}\.[a-f0-9]{64}\.[a-f0-9]{64}$/.test(state)||url.origin!=='https://zoom.us'||url.pathname!=='/oauth/authorize'||url.searchParams.get('state')!==state||url.searchParams.get('redirect_uri')!==REDIRECT||url.searchParams.get('response_type')!=='code')throw Error('invalid_backend_response');
-  sessionStorage.setItem(TX_KEY,JSON.stringify({owner:requestOwner,state,created:Date.now()}));
+  if(typeof state!=='string'||!/^\d{10}[a-f0-9]{96}$/.test(state)||url.origin!=='https://zoom.us'||url.pathname!=='/oauth/authorize'||url.searchParams.get('state')!==state||url.searchParams.get('redirect_uri')!==REDIRECT||url.searchParams.get('response_type')!=='code')throw Error('invalid_backend_response');
+  try{sessionStorage.setItem(TX_KEY,JSON.stringify({owner:requestOwner,state}));}catch{/* Backend session-bound verification remains mandatory. */}
   location.assign(url.href);
- }catch{if(current===attempt){removeTx();clearSession();note(e.message==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':e.message==='sign_in_required'||e.message==='backend_http_401'||e.message==='account_mismatch'?'Z0 — Sign into SURMA again.':'Z1 — Unable to start secure Zoom authorisation. Check your connection and allow session storage.',true);}}
+ }catch(e){if(current===attempt){removeTx();clearSession();note(e.message==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':e.message==='sign_in_required'||e.message==='backend_http_401'||e.message==='account_mismatch'?'Z0 — Sign into SURMA again.':'Z1e — Unable to start secure Zoom authorisation. Check your connection.',true);}}
 });
 disconnect.addEventListener('click',async()=>{
  const previous=token;clearSession();removeTx();note('Zoom session disconnected.');const current=attempt;
