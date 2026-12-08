@@ -1,4 +1,4 @@
-# Zoom server-side exchange — staged, NOT deployed
+# Zoom server-side exchange — deployed; live OAuth test pending
 Project: icdbowlocgwbksstritz (SURMA only). Function: zoom-oauth-exchange.
 The Z2 browser error is consistent with a CORS/network rejection; Zoom configuration still needs verification.
 
@@ -9,4 +9,4 @@ The Z2 browser error is consistent with a CORS/network rejection; Zoom configura
 4. Only after the function is available, change the frontend finish() in components/meetings/zoom-connect.js to use db.functions.invoke('zoom-oauth-exchange',{body:{action:'exchange',owner:requestOwner,code:cb.code,verifier:tx.verifier}}), validate response, retain existing state/owner/expiry guards and use returned profile. Replace revoke request with the authenticated invoke using action:'revoke', owner and token. Keep all access tokens in memory only. Bump script version and test sign-out and two-user isolation.
 5. If upstream still rejects, check returned stage and upstream HTTP status. Do not log tokens, codes, verifiers or profile data.
 
-The function has fixed Zoom destinations, validates the Supabase caller and input, and does not store tokens or refresh tokens. It is a phase-1 transport fix, not persistent linking. No frontend activation, database migration, deployment or live Zoom test is included in this commit.
+The function has fixed Zoom destinations, validates the Supabase caller and input, and does not store tokens or refresh tokens. It is a phase-1 transport fix, not persistent linking. The function is deployed with JWT verification in the OpenPoll project, and the frontend now uses it. Real Zoom account testing is pending. No database migration or persistent token storage.

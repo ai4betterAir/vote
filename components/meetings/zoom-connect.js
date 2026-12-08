@@ -33,29 +33,35 @@ async function verifyOwner(){
  if(owner&&owner!==next){clearSession();removeTx();}owner=next;verified=true;draw();return !!owner;
  }catch{if(g===generation){owner=null;verified=true;clearSession();removeTx();note('Unable to verify your SURMA account. Sign in again.',true);}return false;}
 }
-function formPost(url,params,signal){return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal});}
+async function exchangeBackend(body,signal){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session?.access_token)throw Error('sign_in_required');
+ const response=await fetch('https://icdbowlocgwbksstritz.supabase.co/functions/v1/zoom-oauth-exchange',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:'sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX','Content-Type':'application/json'},body:JSON.stringify(body),signal,cache:'no-store',credentials:'omit',redirect:'error'});
+ const result=await response.json().catch(()=>null);
+ if(!response.ok||!result){const code=result?.error;const upstream=Number(result?.upstream_status);throw Error((typeof code==='string'&&/^[a-z_]{1,60}$/.test(code)?code:'backend_http_'+response.status)+(Number.isInteger(upstream)&&upstream>=400&&upstream<=599?':'+upstream:''));}
+ return result;
+}
 async function finish(cb,tx){
  if(!tx||!cb.state||cb.state!==tx.state||tx.owner!==owner||typeof tx.verifier!=='string'||!/^[A-Za-z0-9_-]{43,128}$/.test(tx.verifier)||!Number.isFinite(tx.created)||Date.now()-tx.created>TTL||Date.now()<tx.created){note('Z1 — Zoom authorisation state could not be verified or expired. Start Connect Zoom again in the same tab.',true);return;}
  if(cb.error||!cb.code){note('Z1 — Zoom authorisation was declined or cancelled. Check the Zoom consent screen.',true);return;}
  const current=++attempt,requestOwner=owner;busy=true;draw();note('Verifying your Zoom account…');
- const controller=new AbortController();request=controller;let stage='token';
+ const controller=new AbortController();request=controller;
  try{
-  const response=await formPost('https://zoom.us/oauth/token',{grant_type:'authorization_code',code:cb.code,client_id:CLIENT_ID,redirect_uri:REDIRECT,code_verifier:tx.verifier},controller.signal);
-  if(!response.ok)throw Error('token:'+response.status);
-  const result=await response.json(),access=result.access_token,seconds=Number(result.expires_in);
-  if(typeof access!=='string'||!access||!Number.isFinite(seconds)||seconds<=0||String(result.token_type).toLowerCase()!=='bearer')throw Error('token');
+  const result=await exchangeBackend({action:'exchange',owner:requestOwner,code:cb.code,verifier:tx.verifier},controller.signal);
+  const access=result.access_token,seconds=Number(result.expires_in),user=result.profile;
+  if(typeof access!=='string'||!access||!Number.isFinite(seconds)||seconds<=0||typeof user?.id!=='string'||!user.id)throw Error('invalid_backend_response');
   if(current!==attempt||owner!==requestOwner)return;
-  stage='profile';note('Zoom authorised; checking account profile…');
-  const userResponse=await fetch('https://api.zoom.us/v2/users/me',{headers:{Authorization:'Bearer '+access},credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
-  if(!userResponse.ok)throw Error('profile:'+userResponse.status);
-  const user=await userResponse.json();if(!user.id)throw Error('profile');
-  if(current!==attempt||owner!==requestOwner)return;
-  token=access;profile={id:user.id,email:typeof user.email==='string'?user.email:'',name:[user.first_name,user.last_name].filter(v=>typeof v==='string').join(' ')||'Zoom account'};
+  token=access;profile={id:user.id,email:typeof user.email==='string'?user.email:'',name:typeof user.name==='string'?user.name:'Zoom account'};
   expiry=Date.now()+Math.min(seconds,3600)*1000;busy=false;request=null;
   timer=setTimeout(()=>{clearSession();note('Zoom session expired. Connect again.');},Math.max(0,expiry-Date.now()-5000));
   draw();note('Zoom account authorised for this page session. Meeting synchronisation is not enabled.');
- }catch(e){if(current!==attempt)return;clearSession();note(e.message.startsWith('token:')?'Z2 — Zoom token exchange rejected (HTTP '+e.message.split(':')[1]+'). Check the separate Public Client ID and redirect URL.':e.message.startsWith('profile:')?'Z3 — Zoom profile request rejected (HTTP '+e.message.split(':')[1]+'). Check the user:read:user scope.':e.message==='token'?'Z2 — Invalid token response. Check Public Client OAuth.':e.message==='profile'?'Z3 — Invalid profile response. Check profile permission.':('Z'+(stage==='token'?'2':'3')+' — Browser could not complete '+(stage==='token'?'the token exchange':'the profile request')+'. Network or CORS restrictions may require a secure backend.'),true);}
+ }catch(e){
+  if(current!==attempt)return;clearSession();
+  const code=String(e.message||''),http=code.match(/:(\d{3})$/)?.[1],suffix=http?' (HTTP '+http+')':'';
+  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. Check your Public Client ID and exact redirect URL.':code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — SURMA authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
+ }
 }
+
 connect.addEventListener('click',async()=>{
  if(!owner||busy||!verified)return;
  if(location.origin!=='https://ai4betterair.github.io'){note('Connect Zoom from the official GitHub Pages address.',true);return;}
@@ -70,7 +76,7 @@ connect.addEventListener('click',async()=>{
 });
 disconnect.addEventListener('click',async()=>{
  const previous=token;clearSession();removeTx();note('Zoom session disconnected.');const current=attempt;
- if(previous)try{const r=await formPost('https://zoom.us/oauth/revoke',{token:previous,client_id:CLIENT_ID});if(!r.ok)throw Error('revoke');}catch{if(current===attempt)note('Local session cleared. To remove Zoom permission completely, revoke Meet&Greet in your Zoom Marketplace account.',true);}
+ if(previous)try{const r=await exchangeBackend({action:'revoke',owner,token:previous});if(r.revoked!==true)throw Error('revoke');}catch{if(current===attempt)note('Local session cleared. To remove Zoom permission completely, revoke Meet&Greet in your Zoom Marketplace account.',true);}
 });
 window.addEventListener('pagehide',clearSession);
 window.addEventListener('pageshow',e=>{if(e.persisted&&db)verifyOwner();});
