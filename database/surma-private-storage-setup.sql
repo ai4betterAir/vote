@@ -20,7 +20,7 @@ alter table public.surma_private_items enable row level security;
 alter table public.surma_private_items force row level security;
 revoke all on public.surma_private_items from public, anon, authenticated;
 grant select, delete on public.surma_private_items to authenticated;
-grant insert (kind,title,body,details,source_key) on public.surma_private_items to authenticated;
+grant insert (user_id,kind,title,body,details,source_key) on public.surma_private_items to authenticated;
 grant update (title,body,details,revision,updated_at) on public.surma_private_items to authenticated;
 create policy surma_items_select on public.surma_private_items for select to authenticated using ((select auth.uid()) = user_id and (select auth.jwt()->>'is_anonymous') is distinct from 'true');
 create policy surma_items_insert on public.surma_private_items for insert to authenticated with check ((select auth.uid()) = user_id and (select auth.jwt()->>'is_anonymous') is distinct from 'true');
