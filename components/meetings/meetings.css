@@ -47,3 +47,13 @@ html[data-navy=meetings] .meeting-shell .join{border-color:#9ac9e5;color:#075c9f
 @container (max-width:340px){.meeting-platforms .provider-grid{grid-template-columns:1fr}.meeting-platforms .provider{flex-direction:row;align-items:center}.meeting-platforms .provider-top{flex-direction:row;align-items:center}.meeting-platforms .provider-launch{width:auto;flex:none}}
 @media(max-width:700px){.meeting-platforms{padding:10px}.meeting-platforms .provider-grid{gap:7px}}
 @media(prefers-reduced-motion:reduce){.meeting-platforms .provider:hover{transform:none}}
+
+/* Larger platform logos, without changing meeting actions. */
+.meeting-platforms .provider{padding:14px 12px 12px;gap:14px}
+.meeting-platforms .provider-top{flex-direction:column;align-items:center;gap:9px;text-align:center}
+.meeting-platforms .provider-mark{width:92px;height:92px;border-radius:22px}
+.meeting-platforms .provider-mark svg{width:76px;height:76px;max-width:100%;max-height:100%}
+.meeting-platforms .provider-status{justify-content:center}
+.meeting-platforms .provider-copy h3{font-size:15px}
+@container (max-width:550px){.meeting-platforms .provider{padding:10px 8px;gap:11px}.meeting-platforms .provider-mark{width:76px;height:76px;border-radius:17px}.meeting-platforms .provider-mark svg{width:64px;height:64px}.meeting-platforms .provider-copy h3{font-size:13px}}
+@container (max-width:340px){.meeting-platforms .provider{flex-direction:column;align-items:stretch}.meeting-platforms .provider-top{flex-direction:row;align-items:center;text-align:left;gap:12px}.meeting-platforms .provider-status{justify-content:flex-start}.meeting-platforms .provider-launch{width:100%}}
