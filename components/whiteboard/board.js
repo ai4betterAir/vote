@@ -24,7 +24,7 @@ get('imageFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{i
 get('undo').onclick=()=>{if(strokes.length&&!active){future.push(strokes.pop());redraw();status('Unsaved changes');}};get('redo').onclick=()=>{if(future.length&&!active){strokes.push(future.pop());redraw();status('Unsaved changes');}};
 get('clearBoard').onclick=()=>{if(strokes.length&&confirm('Clear this board? This removes its current drawing.')){strokes=[];future=[];redraw();status('Unsaved changes');}};
 get('save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(strokes));status('Board saved on this device.');}catch{status('Storage full. Export an image to keep your board.');}};
-function download(type,ext){canvas.toBlob(blob=>{if(!blob){status('Export failed.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SURMA-whiteboard.'+(blob.type==='image/webp'?'webp':'png');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);},type,.94);}
+function download(type,ext){canvas.toBlob(blob=>{if(!blob){status('Export failed.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='WeavlyBoard.'+(blob.type==='image/webp'?'webp':'png');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);},type,.94);}
 get('download').onclick=()=>download('image/png','png');get('downloadWebp').onclick=()=>download('image/webp','webp');
 function zoomBy(n){zoom=Math.min(250,Math.max(50,zoom+n));canvas.style.width=zoom+'%';get('zoomValue').textContent=zoom+'%';}
 get('zoomIn').onclick=()=>zoomBy(25);get('zoomOut').onclick=()=>zoomBy(-25);
