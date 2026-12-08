@@ -57,3 +57,21 @@ html[data-navy=meetings] .meeting-shell .join{border-color:#9ac9e5;color:#075c9f
 .meeting-platforms .provider-copy h3{font-size:15px}
 @container (max-width:550px){.meeting-platforms .provider{padding:10px 8px;gap:11px}.meeting-platforms .provider-mark{width:76px;height:76px;border-radius:17px}.meeting-platforms .provider-mark svg{width:64px;height:64px}.meeting-platforms .provider-copy h3{font-size:13px}}
 @container (max-width:340px){.meeting-platforms .provider{flex-direction:column;align-items:stretch}.meeting-platforms .provider-top{flex-direction:row;align-items:center;text-align:left;gap:12px}.meeting-platforms .provider-status{justify-content:flex-start}.meeting-platforms .provider-launch{width:100%}}
+
+/* Approved three-card design preview. */
+.meeting-platforms{background:#f0f6fc;padding:16px;border-radius:18px}
+.meeting-platforms .platform-heading{margin-bottom:14px}
+.meeting-platforms .platform-heading h2{font-size:20px;font-weight:800}
+.meeting-platforms .platform-heading p{font-size:13px}
+.meeting-platforms .platform-info{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;flex:none}
+.meeting-platforms .platform-info:hover{background:#e1eef8}
+.meeting-platforms .provider-grid{gap:12px}
+.meeting-platforms .provider{border-top-width:5px;border-radius:16px;padding:12px;gap:12px}
+.meeting-platforms .provider-top{flex:1;justify-content:center;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.meeting-platforms .provider-mark{width:96px;height:96px;border-radius:18px}
+.meeting-platforms .provider-mark svg{width:76px;height:76px}
+.meeting-platforms .provider-copy h3{font-size:15px;line-height:1.35;min-height:2.7em;display:grid;place-items:center;margin:0 0 7px}
+.meeting-platforms .provider-status{justify-content:center}
+.meeting-platforms .provider-launch{justify-content:center;min-height:44px;padding:10px 6px;gap:7px;text-align:center}
+@container(max-width:550px){.meeting-platforms .provider-grid{gap:8px}.meeting-platforms .provider{padding:10px 6px}.meeting-platforms .provider-mark{width:min(88px,100%);height:88px}.meeting-platforms .provider-mark svg{width:68px;height:68px}.meeting-platforms .provider-copy h3{font-size:13px}.meeting-platforms .provider-launch{font-size:11px}}
+@container(max-width:340px){.meeting-platforms .provider-grid{grid-template-columns:1fr}.meeting-platforms .provider{padding:12px}.meeting-platforms .provider-top{flex-direction:column;text-align:center;align-items:center}.meeting-platforms .provider-mark{width:96px;height:96px}.meeting-platforms .provider-mark svg{width:76px;height:76px}.meeting-platforms .provider-copy h3{min-height:0;font-size:15px}.meeting-platforms .provider-status{justify-content:center}}
