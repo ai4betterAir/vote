@@ -2,7 +2,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 const $=id=>document.getElementById(id);
 const mode=document.body.dataset.authMode,params=new URLSearchParams(location.search),recovery=params.get('mode')==='recovery';
-const destination=new URL(params.get('next')==='polls'?'components/voting/':'./',location.href).href;
+const destination=new URL(params.get('next')==='polls'?'components/voting/':'dashboard.html',location.href).href;
 const returnPage=new URL('signin.html',location.href);if(params.get('next')==='polls')returnPage.searchParams.set('next','polls');
 const form=$('authForm'),status=$('authStatus');
 let busy=false,recoveryReady=false;
