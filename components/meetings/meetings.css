@@ -75,3 +75,15 @@ html[data-navy=meetings] .meeting-shell .join{border-color:#9ac9e5;color:#075c9f
 .meeting-platforms .provider-launch{justify-content:center;min-height:44px;padding:10px 6px;gap:7px;text-align:center}
 @container(max-width:550px){.meeting-platforms .provider-grid{gap:8px}.meeting-platforms .provider{padding:10px 6px}.meeting-platforms .provider-mark{width:min(88px,100%);height:88px}.meeting-platforms .provider-mark svg{width:68px;height:68px}.meeting-platforms .provider-copy h3{font-size:13px}.meeting-platforms .provider-launch{font-size:11px}}
 @container(max-width:340px){.meeting-platforms .provider-grid{grid-template-columns:1fr}.meeting-platforms .provider{padding:12px}.meeting-platforms .provider-top{flex-direction:column;text-align:center;align-items:center}.meeting-platforms .provider-mark{width:96px;height:96px}.meeting-platforms .provider-mark svg{width:76px;height:76px}.meeting-platforms .provider-copy h3{min-height:0;font-size:15px}.meeting-platforms .provider-status{justify-content:center}}
+
+/* Google session authorisation: preserve the approved provider-card design. */
+.meeting-platforms .google-provider-actions{display:grid;gap:7px;width:100%}
+html[data-navy=meetings] .meeting-platforms .provider button.google-connect{background:#187544;color:#fff;margin:0;border:0;border-radius:8px;padding:10px 6px;font-size:12px;font-weight:800;min-height:44px;justify-content:center}
+html[data-navy=meetings] .meeting-platforms .provider button.google-connect:hover:not(:disabled){background:#115b34}
+html[data-navy=meetings] .meeting-platforms .provider button.google-connect:disabled{opacity:.55;cursor:not-allowed}
+html[data-navy=meetings] .meeting-platforms .provider button.google-disconnect{margin:0;background:transparent;border:1px solid #c8d9e5;border-radius:8px;color:#34495e;font-size:12px;padding:8px;min-height:36px}
+.meeting-platforms #googleLinkEmail{margin-top:5px;overflow-wrap:anywhere;font-size:11px;color:#315642}
+.meeting-platforms #googleLinkStatus[data-linked=true] i{background:#187544}
+.meeting-platforms #googleLinkStatus[data-linked=true]{color:#187544;font-weight:700}
+.meeting-platforms .google-link-message{margin:0;font-size:11px;line-height:1.45;color:#435b72;overflow-wrap:anywhere}
+.meeting-platforms .google-link-message[data-error=true]{color:#9e2441}
