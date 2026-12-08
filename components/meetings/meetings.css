@@ -87,3 +87,12 @@ html[data-navy=meetings] .meeting-platforms .provider button.google-disconnect{m
 .meeting-platforms #googleLinkStatus[data-linked=true]{color:#187544;font-weight:700}
 .meeting-platforms .google-link-message{margin:0;font-size:11px;line-height:1.45;color:#435b72;overflow-wrap:anywhere}
 .meeting-platforms .google-link-message[data-error=true]{color:#9e2441}
+
+/* Zoom session connection */
+html[data-navy=meetings] .meeting-platforms .provider button.zoom-connect{background:#0b5cdb;color:white;margin:0;border:0;border-radius:8px;padding:10px 6px;font-size:12px;font-weight:800;min-height:44px;justify-content:center}
+html[data-navy=meetings] .meeting-platforms .provider button.zoom-connect:hover:not(:disabled){background:#0845ab}
+html[data-navy=meetings] .meeting-platforms .provider button.zoom-connect:disabled{opacity:.55;cursor:not-allowed}
+html[data-navy=meetings] .meeting-platforms .provider button.zoom-disconnect{margin:0;background:transparent;border:1px solid #c8d9e5;border-radius:8px;color:#34495e;font-size:12px;padding:8px;min-height:36px}
+.meeting-platforms #zoomLinkEmail{margin-top:5px;overflow-wrap:anywhere;font-size:11px;color:#28558e}
+.meeting-platforms #zoomLinkStatus[data-linked=true] i{background:#187544}
+.meeting-platforms #zoomLinkStatus[data-linked=true]{color:#187544;font-weight:700}
