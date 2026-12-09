@@ -18,7 +18,7 @@ body[data-usmate-home] .underline{margin:12px 0;width:135px;height:5px;backgroun
 body[data-usmate-home] .hero p{margin:0 0 15px;font-size:clamp(15px,1.3vw,21px);line-height:1.45;color:#24496d;max-width:560px}
 body[data-usmate-home] .actions{justify-content:flex-start;flex-wrap:wrap}
 body[data-usmate-home] .actions .button{font-size:14px;padding:9px 18px;min-height:40px}
-.usmate-hero-art{width:100%;max-width:650px;aspect-ratio:600/330;border-radius:17px;background:#fff url('home-art/Usmate_Homepage.webp') 47.7% 19.4%/292% auto no-repeat;justify-self:center;box-shadow:0 5px 22px #092e6210}
+.usmate-hero-art{width:100%;max-width:650px;aspect-ratio:550/330;border-radius:17px;background:#fff url('home-art/Usmate_Homepage.webp') 50.75% 19.4%/318.55% auto no-repeat;justify-self:center;box-shadow:0 5px 22px #092e6210}
 body[data-usmate-home] .group{padding:14px clamp(14px,2vw,35px) 4px;background:transparent}
 body[data-usmate-home] .group h2,.usmate-dashboard .dash-heading{font-size:clamp(20px,1.55vw,27px);margin:0 0 10px;letter-spacing:-.035em}
 body[data-usmate-home] .group h2:after,.usmate-dashboard .dash-heading:after{content:"";display:block;width:82px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--um-cyan),var(--um-lime));margin-top:4px}
@@ -68,5 +68,5 @@ html[data-navy] body.usmate-dashboard .navy-nav .surma-links>a:hover,html[data-n
 html[data-navy] body.usmate-dashboard .navy-nav .surma-auth a{border-color:#0863a4!important;color:#075c9f!important;padding:8px 14px!important}
 html[data-navy] body.usmate-dashboard .navy-nav .surma-auth a[data-account-signup]{background:#0067aa!important;color:white!important}
 .usmate-dashboard .navy-footer-brand .usmate-wordmark{width:150px;height:52px;padding:3px;background:#fff;border-radius:7px}
-.usmate-dash-art{width:clamp(180px,23vw,340px);aspect-ratio:400/230;background:#fff url('home-art/Usmate_LoggedIn_Dashboard.webp') 27% 12.1%/418% auto no-repeat;border-radius:12px}
+.usmate-dash-art{width:clamp(180px,23vw,340px);aspect-ratio:375/230;background:#fff url('home-art/Usmate_LoggedIn_Dashboard.webp') 29.3% 12.1%/445.87% auto no-repeat;border-radius:12px}
 @media(max-width:700px){.usmate-dash-art{display:none}body[data-usmate-home] .brand .usmate-wordmark,html[data-navy] body.usmate-dashboard .navy-nav>a:first-child .usmate-wordmark{width:125px;height:44px}}
