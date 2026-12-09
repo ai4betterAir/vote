@@ -7,6 +7,16 @@ const callback=/^(google|zoom)\./.test(state)?{provider:state.split('.')[0],stat
 if(callback){for(const n of ['state','code','error','error_description','error_uri','scope','authuser','prompt'])url.searchParams.delete(n);history.replaceState(null,'',url.pathname+url.search+url.hash);}
 const el=id=>document.getElementById(id);
 let owner=null,verified=false,generation=0,verifyCount=0;
+let selected='google';try{const saved=sessionStorage.getItem('surma.meetings.platform');if(providers.includes(saved))selected=saved;}catch{}
+if(callback)selected=callback.provider;
+function selectPlatform(p,focus=false){
+ selected=p;document.documentElement.dataset.meetingPlatform=p==='google'?'Meet':'Zoom';
+ try{sessionStorage.setItem('surma.meetings.platform',p);}catch{}
+ for(const k of providers){const b=el(k+'PlatformTab');if(!b)continue;b.setAttribute('aria-selected',String(k===p));b.tabIndex=k===p?0:-1;}
+ el('platformSharedActions')?.setAttribute('aria-labelledby',p+'PlatformTab');
+ const hint=el('platformSelectionHint');if(hint)hint.textContent=names[p]+(p==='google'?' Meet':'')+' selected. '+(views[p]?.linked?'Ready to start or schedule.':'Click the platform to connect.');
+ if(focus)el(p+'PlatformTab')?.focus();
+}
 const views=Object.fromEntries(providers.map(p=>[p,{busy:false,linked:false,profile:null,expires:0,timer:null,message:'',error:false}]));
 function note(p,message='',error=false){Object.assign(views[p],{message,error});draw(p);}
 function draw(p){
@@ -17,6 +27,9 @@ function draw(p){
  connect.hidden=linked;connect.disabled=!verified||!owner||v.busy;
  disconnect.hidden=!linked;disconnect.disabled=v.busy;
  message.textContent=v.message;message.hidden=!v.message;message.dataset.error=String(v.error);
+ const tab=el(p+'PlatformTab');if(tab)tab.disabled=!verified||v.busy;
+ if(p===selected)selectPlatform(p);
+ if(v.error&&p===selected&&el('platformSelectionHint'))el('platformSelectionHint').textContent=v.message;
 }
 function reset(){generation++;for(const p of providers){clearTimeout(views[p].timer);Object.assign(views[p],{busy:false,linked:false,profile:null,expires:0,timer:null,message:'',error:false});draw(p);}}
 async function api(p,action,extra={},expected=owner){
@@ -61,6 +74,9 @@ async function finish(){
  finally{if(g===generation){v.busy=false;draw(p);}}
 }
 for(const p of providers){
+ const tab=el(p+'PlatformTab');
+ tab?.addEventListener('click',()=>{selectPlatform(p);if(!owner){location.assign('../../signin.html');return;}if(!views[p].linked&&!views[p].busy)el(p+'Connect').click();});
+ tab?.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?'google':e.key==='End'?'zoom':p==='google'?'zoom':'google';if(!el(next+'PlatformTab')?.disabled)selectPlatform(next,true);});
  draw(p);
  el(p+'Connect').addEventListener('click',async()=>{
   if(!owner||views[p].busy)return;
