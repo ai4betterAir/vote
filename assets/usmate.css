@@ -57,3 +57,16 @@ body[data-usmate-home] .about{margin:16px 0 0;padding:17px clamp(14px,3vw,48px);
 @media(max-width:1050px){body[data-usmate-home] .cards,.usmate-dashboard .dash-tools{grid-template-columns:repeat(3,minmax(0,1fr))}body[data-usmate-home] .cards.team,.usmate-dashboard .usmate-team-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){body[data-usmate-home] .hero{grid-template-columns:1fr;padding:18px;gap:12px} .usmate-hero-art{max-width:450px}body[data-usmate-home] .cards,.usmate-dashboard .dash-tools{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-usmate-home] .tool .tool-art,body[data-usmate-home] .tool .meeting-art{width:37px;height:40px}body[data-usmate-home] .tool .arrow{display:none}.usmate-dashboard .dash-tool img{width:35px;height:35px}}
 @media(max-width:360px){body[data-usmate-home] .cards,body[data-usmate-home] .cards.team,.usmate-dashboard .dash-tools,.usmate-dashboard .usmate-team-tools{grid-template-columns:1fr}}
+
+/* Match the approved white navigation and brand wordmark. */
+body[data-usmate-home] header{background:#fff!important;border-bottom:1px solid #dce8f4!important}
+body[data-usmate-home] .brand .usmate-wordmark{width:170px;height:59px;border-radius:0;object-fit:contain}
+html[data-navy] body.usmate-dashboard .navy-nav{background:#fff!important;color:var(--um-navy)!important;min-height:64px!important;padding-block:7px!important;border-bottom:1px solid #dce8f4!important}
+html[data-navy] body.usmate-dashboard .navy-nav>a:first-child .usmate-wordmark{width:170px;height:59px;padding:0;border-radius:0;object-fit:contain}
+html[data-navy] body.usmate-dashboard .navy-nav .surma-links>a,html[data-navy] body.usmate-dashboard .navy-nav .surma-links>details>summary{color:var(--um-navy)!important;padding:8px 10px!important;font-size:14px!important}
+html[data-navy] body.usmate-dashboard .navy-nav .surma-links>a:hover,html[data-navy] body.usmate-dashboard .navy-nav .surma-links>details[open]>summary{background:#e5f3ff!important;color:#075c9f!important}
+html[data-navy] body.usmate-dashboard .navy-nav .surma-auth a{border-color:#0863a4!important;color:#075c9f!important;padding:8px 14px!important}
+html[data-navy] body.usmate-dashboard .navy-nav .surma-auth a[data-account-signup]{background:#0067aa!important;color:white!important}
+.usmate-dashboard .navy-footer-brand .usmate-wordmark{width:150px;height:52px;padding:3px;background:#fff;border-radius:7px}
+.usmate-dash-art{width:clamp(180px,23vw,340px);aspect-ratio:400/230;background:#fff url('home-art/Usmate_LoggedIn_Dashboard.webp') 27% 12.1%/418% auto no-repeat;border-radius:12px}
+@media(max-width:700px){.usmate-dash-art{display:none}body[data-usmate-home] .brand .usmate-wordmark,html[data-navy] body.usmate-dashboard .navy-nav>a:first-child .usmate-wordmark{width:125px;height:44px}}
