@@ -1,0 +1,59 @@
+/* Usmate brand and compact responsive home/dashboard layout. */ 
+:root{--um-navy:#092e62;--um-teal:#008b89;--um-cyan:#00b9e6;--um-lime:#a3ed23}
+body[data-usmate-home],body.usmate-dashboard{background:#f2f7fc;color:var(--um-navy)}
+body[data-usmate-home] header{background:#fff;color:var(--um-navy);padding:9px clamp(14px,3vw,48px);min-height:64px;gap:12px;box-shadow:0 2px 10px #092e6210;border-bottom:1px solid #dce8f4}
+body[data-usmate-home] .brand{color:var(--um-navy);font-size:30px;gap:7px}
+body[data-usmate-home] .brand img{width:42px;height:42px;border-radius:9px}
+body[data-usmate-home] .nav>a,body[data-usmate-home] .nav summary{color:var(--um-navy);padding:8px 10px;font-size:14px}
+body[data-usmate-home] .nav>a[aria-current],body[data-usmate-home] .nav>a:hover{background:#e6f2ff;color:#075c9f}
+body[data-usmate-home] .nav-menu{background:#fff;color:var(--um-navy)}
+body[data-usmate-home] .auth .secondary,body[data-usmate-home] .actions .secondary{background:#fff;color:#075c9f;border:1px solid #075c9f}
+body[data-usmate-home] .auth .primary,body[data-usmate-home] .actions .primary{color:#fff;background:linear-gradient(105deg,#00834c,#0062b8);border-color:transparent}
+body[data-usmate-home] .hero{min-height:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;background:linear-gradient(145deg,#fff 45%,#e3f8fc 100%);padding:20px clamp(18px,4vw,65px) 25px;border-bottom:4px solid #04b7de;text-align:left}
+body[data-usmate-home] .hero:before,body[data-usmate-home] .hero:after{display:none}
+body[data-usmate-home] .hero-content{padding:10px 0;margin:0;width:100%;max-width:650px;text-align:left}
+body[data-usmate-home] .hero h1{font-size:clamp(32px,3.25vw,58px);color:var(--um-navy);line-height:1.07;letter-spacing:-.04em}
+body[data-usmate-home] .hero h1 span{color:var(--um-teal)}
+body[data-usmate-home] .underline{margin:12px 0;width:135px;height:5px;background:linear-gradient(90deg,var(--um-cyan),var(--um-lime))}
+body[data-usmate-home] .hero p{margin:0 0 15px;font-size:clamp(15px,1.3vw,21px);line-height:1.45;color:#24496d;max-width:560px}
+body[data-usmate-home] .actions{justify-content:flex-start;flex-wrap:wrap}
+body[data-usmate-home] .actions .button{font-size:14px;padding:9px 18px;min-height:40px}
+.usmate-hero-art{width:100%;max-width:650px;aspect-ratio:600/330;border-radius:17px;background:#fff url('home-art/Usmate_Homepage.webp') 47.7% 19.4%/292% auto no-repeat;justify-self:center;box-shadow:0 5px 22px #092e6210}
+body[data-usmate-home] .group{padding:14px clamp(14px,2vw,35px) 4px;background:transparent}
+body[data-usmate-home] .group h2,.usmate-dashboard .dash-heading{font-size:clamp(20px,1.55vw,27px);margin:0 0 10px;letter-spacing:-.035em}
+body[data-usmate-home] .group h2:after,.usmate-dashboard .dash-heading:after{content:"";display:block;width:82px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--um-cyan),var(--um-lime));margin-top:4px}
+body[data-usmate-home] .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+body[data-usmate-home] .cards.team{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-usmate-home] .tool,body[data-usmate-home] .team .tool{display:flex;flex-direction:row;min-height:76px;height:auto;max-height:none;padding:10px;gap:9px;border-radius:12px;align-items:center}
+body[data-usmate-home] .tool-copy{order:1;flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:6px}
+body[data-usmate-home] .tool strong{font-size:clamp(13px,1.15vw,18px);line-height:1.15}
+body[data-usmate-home] .tool small{display:none}
+body[data-usmate-home] .tool .arrow{width:27px;height:27px;flex:none;font-size:15px;margin:0 0 0 auto}
+body[data-usmate-home] .tool .tool-art,body[data-usmate-home] .tool .meeting-art{order:0;position:relative;inset:auto;transform:none;width:58px;height:54px;flex:none;display:grid;place-items:center;background:none;overflow:hidden}
+body[data-usmate-home] .tool .tool-art img,body[data-usmate-home] .tool .meeting-art img{width:100%;height:100%;object-fit:contain;transform:none;display:block;mix-blend-mode:multiply}
+body[data-usmate-home] .tool .poll-preview{width:52px;padding:3px;font-size:5px;transform:none}
+body[data-usmate-home] .tool .poll-preview b{font-size:6px;margin-bottom:2px}
+body[data-usmate-home] .tool .poll-option{margin:0;gap:2px}
+body[data-usmate-home] .tool .poll-option i{width:5px;height:5px}
+body[data-usmate-home] .tool .bar{height:3px;margin:1px 0}
+body[data-usmate-home] .tool .poll-caption,body[data-usmate-home] .meeting-art-date{display:none}
+body[data-usmate-home] .about{margin:16px 0 0;padding:17px clamp(14px,3vw,48px);font-size:12px;background:linear-gradient(110deg,#092e62,#075c9f);border-top:3px solid var(--um-cyan)}
+.usmate-dashboard .dash-hero{background:linear-gradient(115deg,#fff 50%,#dff5fb);border-bottom:4px solid var(--um-cyan);color:var(--um-navy);padding:25px clamp(14px,3vw,48px)}
+.usmate-dashboard .dash-hero h1{font-size:clamp(30px,3vw,48px);color:var(--um-navy)}
+.usmate-dashboard .dash-hero h1 span{color:var(--um-teal)}
+.usmate-dashboard .dash-hero p{color:#315a7b}
+.usmate-dashboard .dash-hero a,.usmate-dashboard .dash-btn.primary{background:#0067aa;color:white;border-color:#0067aa}
+.usmate-dashboard .dash-main{padding:16px clamp(14px,2vw,35px) 24px}
+.usmate-dashboard .dash-account{padding:12px}
+.usmate-dashboard .dash-heading{margin-top:18px}
+.usmate-dashboard .dash-tools{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.usmate-dashboard .usmate-team-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.usmate-dashboard .dash-tool{min-height:76px;padding:10px;gap:9px}
+.usmate-dashboard .dash-tool img{width:52px;height:52px}
+.usmate-dashboard .dash-tool strong{font-size:15px}
+.usmate-dashboard .dash-tool small{font-size:11px}
+.usmate-quick>div{display:flex;flex-wrap:wrap;gap:8px}
+.usmate-dashboard .dash-notice{font-size:13px;padding:12px}
+@media(max-width:1050px){body[data-usmate-home] .cards,.usmate-dashboard .dash-tools{grid-template-columns:repeat(3,minmax(0,1fr))}body[data-usmate-home] .cards.team,.usmate-dashboard .usmate-team-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){body[data-usmate-home] .hero{grid-template-columns:1fr;padding:18px;gap:12px} .usmate-hero-art{max-width:450px}body[data-usmate-home] .cards,.usmate-dashboard .dash-tools{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-usmate-home] .tool .tool-art,body[data-usmate-home] .tool .meeting-art{width:37px;height:40px}body[data-usmate-home] .tool .arrow{display:none}.usmate-dashboard .dash-tool img{width:35px;height:35px}}
+@media(max-width:360px){body[data-usmate-home] .cards,body[data-usmate-home] .cards.team,.usmate-dashboard .dash-tools,.usmate-dashboard .usmate-team-tools{grid-template-columns:1fr}}
