@@ -9,6 +9,7 @@ const icons={Badminton:'🏸',Football:'⚽',BBQ:'🍖','Class Party':'🎉',Oth
 const fields={Badminton:[['courts','Courts',2],['venue','Court fee (AUD)',0],['tube','Shuttle tube price (AUD)',0],['quantity','Shuttles per tube',12],['used','Individual shuttles used',0]],Football:[['venue','Pitch hire (AUD)',0],['equipment','Equipment cost (AUD)',0],['team','Players per team',11]],BBQ:[['venue','Venue fee (AUD)',0],['food','Food and drinks (AUD)',0],['equipment','Other expenses (AUD)',0]],'Class Party':[['venue','Venue / room fee (AUD)',0],['food','Food and drinks (AUD)',0],['activities','Games and activities (AUD)',0],['equipment','Decorations and other costs (AUD)',0]],Other:[['venue','Venue fee (AUD)',0],['equipment','Other expenses (AUD)',0]]};
 const key='eventmate-dashboard-v1';
 let events=[], selected=null,filter='Dashboard',category='',query='';
+let calendarDate=new Date();calendarDate.setDate(1);let pickedDate=today();
 try{
  const stored=localStorage.getItem(key);
  if(stored){const s=JSON.parse(stored);events=s.events;selected=s.selected;}
@@ -21,12 +22,16 @@ function next(e){if(!e.date||e.repeat.startsWith('One-off'))return e.date;const 
 function fmt(date){return date?new Date(date+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Not scheduled';}
 function balance(e,id){return e.payments.filter(p=>p.member===id&&p.status==='Approved').reduce((a,p)=>a+p.amount,0)-e.sessions.reduce((a,s)=>a+(s.charges[id]||0),0);}
 function table(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
-function eventList(list){return list.length?list.map(e=>'<button class="event-item '+(e.id===selected?'active':'')+'" data-select="'+esc(e.id)+'"><i>'+icons[e.type]+'</i><span><b>'+esc(e.name)+'</b><small>'+esc(e.repeat)+' · '+esc(fmt(next(e)))+'</small></span></button>').join(''):'<div class="empty">No events yet</div>';}
+function dateTile(e){const d=next(e);if(!d)return '<i>'+icons[e.type]+'</i>';const dt=new Date(d+'T12:00:00');return '<span class="event-date"><span>'+esc(dt.toLocaleDateString('en-AU',{month:'short'}))+'</span><strong>'+dt.getDate()+'</strong></span>';}
+function eventList(list){return list.length?list.map(e=>'<button class="event-item '+(e.id===selected?'active':'')+'" data-select="'+esc(e.id)+'">'+dateTile(e)+'<span><b>'+esc(e.name)+'</b><small>'+esc(e.repeat)+' · '+esc(fmt(next(e)))+(e.time?' · '+esc(e.time):'')+'</small></span></button>').join(''):'<div class="empty">No events yet</div>';}
 function render(){
  const e=current();
+ $('eventListHeading').textContent=category?category+' events':filter==='Dashboard'?'All events':filter;
+ renderCalendar();
+ $('todayEvents').innerHTML=eventList(events.filter(x=>next(x)===today()));
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
  document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===(category||e?.type)));
- $('events').innerHTML=eventList(events.filter(x=>(!category||x.type===category)&&(!query||(x.name+' '+x.venue).toLowerCase().includes(query))&&(filter!=='Open Events'||x.open)&&(filter!=='Recurring Events'||!x.repeat.startsWith('One-off'))));
+ $('events').innerHTML=eventList(events.filter(x=>(!category||x.type===category)&&(!query||(x.name+' '+x.venue).toLowerCase().includes(query))&&(filter!=='Open Events'||x.open)&&(filter!=='Recurring Events'||!x.repeat.startsWith('One-off'))&&(filter!=='Past Events'||(next(x)&&next(x)<today()))));
  $('recurring').innerHTML=eventList(events.filter(x=>!x.repeat.startsWith('One-off')));
  $('upcoming').innerHTML=eventList(events.filter(x=>next(x)&&next(x)>=today()).sort((a,b)=>next(a).localeCompare(next(b))));
  $('empty').hidden=!!e;$('details').hidden=!e;$('approvals').innerHTML='<div class="empty">No pending payments</div>';$('approvalCount').textContent='0';if(!e)return;
@@ -44,6 +49,10 @@ function render(){
  const ps=e.payments.filter(p=>p.status==='Pending');$('approvalCount').textContent=ps.length;
  $('approvals').innerHTML=ps.length?ps.map(p=>'<article class="payment"><b>'+esc(e.members.find(m=>m.id===p.member)?.name||'Member')+'</b><p>'+money(p.amount)+' · '+esc(p.date)+'</p><p>'+esc(p.reference||'No reference')+'</p><div class="row"><button class="btn small" data-proof="'+esc(p.id)+'">View receipt</button><button class="btn success small" data-approve="'+esc(p.id)+'">Verify &amp; approve</button><button class="btn danger small" data-reject="'+esc(p.id)+'">Reject</button></div></article>').join(''):'<div class="empty">No pending payments</div>';
 }
+function renderCalendar(){const grid=$('eventCalendar'),year=calendarDate.getFullYear(),month=calendarDate.getMonth();$('calendarMonth').textContent=calendarDate.toLocaleDateString('en-AU',{month:'long',year:'numeric'});grid.replaceChildren();for(const name of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const el=document.createElement('span');el.className='weekday';el.textContent=name;grid.append(el);}for(let i=0;i<new Date(year,month,1).getDay();i++)grid.append(document.createElement('span'));for(let day=1;day<=new Date(year,month+1,0).getDate();day++){const d=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');const b=document.createElement('button');b.type='button';b.textContent=day;b.classList.toggle('has-event',events.some(e=>next(e)===d));b.classList.toggle('is-today',d===today());b.setAttribute('aria-label',fmt(d));b.setAttribute('aria-pressed',String(d===pickedDate));b.onclick=()=>{pickedDate=d;renderCalendar();};grid.append(b);}$('calendarSelection').textContent=fmt(pickedDate);$('calendarEvents').innerHTML=eventList(events.filter(e=>next(e)===pickedDate));}
+$('calendarPrev').onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar();};
+$('calendarNext').onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar();};
+
 const dialog=$('dialog'),body=$('dialogBody'),receipts=new Map();
 function open(title,html){$('dialogTitle').textContent=title;body.innerHTML=html;if(!dialog.open)dialog.showModal();}
 function input(label,name,value='',type='text',extra=''){return '<label>'+esc(label)+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';}
@@ -84,7 +93,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;const d=b.dataset,e=current();
  if(d.select){selected=d.select;save();render();if(dialog.open)dialog.close();return;}
  if(d.type){category=category===d.type?'':d.type;filter='Dashboard';const found=events.find(x=>x.type===category);if(found)selected=found.id;save();render();return;}
- if(d.filter){filter=d.filter;category='';render();if(filter==='Members')members();if(filter==='Payments')payments();if(filter==='Admin Approvals')$('approvalPanel').scrollIntoView({block:'nearest'});if(filter==='Calendar')open('Upcoming events',eventList(events.filter(x=>next(x))));return;}
+ if(d.filter){filter=d.filter;category='';render();if(filter==='Members')members();if(filter==='Payments')payments();if(filter==='Admin Approvals')$('approvalPanel').scrollIntoView({block:'nearest'});if(filter==='Calendar')$('eventCalendar').scrollIntoView({block:'nearest'});return;}
  if(d.proof&&e){const p=e.payments.find(x=>x.id===d.proof),url=receipts.get(d.proof);open('Test receipt',url?'<img style="max-width:100%" alt="Test receipt" src="'+esc(url)+'">':'<p>Receipt preview expired. File name: '+esc(p?.receiptName)+'</p>');return;}
  if((d.approve||d.reject)&&e){const p=e.payments.find(x=>x.id===(d.approve||d.reject));if(!p||p.status!=='Pending')return;if(d.approve&&!confirm('Confirm you have verified this test payment. This is not automatic bank verification.'))return;p.status=d.approve?'Approved':'Rejected';save();render();return;}
  switch(d.action){case'create':create();break;case'join':join();break;case'edit':if(e)create(e);break;case'copy':if(e)copy($('inviteLink').value);break;case'code':if(e)copy(e.id);break;case'rsvp':rsvp();break;case'members':members();break;case'session':session();break;case'payment':payment();break;case'payments':payments();break;case'history':history();break;case'report':report();break;case'close':dialog.close();break;}
