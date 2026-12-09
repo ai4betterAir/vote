@@ -3,7 +3,7 @@ const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable
 const $=id=>document.getElementById(id);
 const mode=document.body.dataset.authMode,params=new URLSearchParams(location.search),recovery=params.get('mode')==='recovery';
 const destination=new URL(params.get('next')==='polls'?'components/voting/':'dashboard.html',location.href).href;
-const returnPage=new URL('infymates-signin.html',location.href);if(params.get('next')==='polls')returnPage.searchParams.set('next','polls');
+const returnPage=new URL('infymates-signin.html?v=20261210-9',location.href);if(params.get('next')==='polls')returnPage.searchParams.set('next','polls');
 const form=$('authForm'),status=$('authStatus');
 let busy=false,recoveryReady=false;
 if(mode==='signup'){const select=$('country'),dial=$('dialCode');const codes=Object.fromEntries('AU:61 BD:880 IN:91 US:1 GB:44 CA:1 NZ:64 PK:92 SA:966 AE:971 SG:65 MY:60 ID:62 DE:49 FR:33 IT:39 ES:34 JP:81 CN:86 KR:82 BR:55 ZA:27 NG:234 EG:20 TR:90 QA:974 KW:965 OM:968 BH:973 NP:977 LK:94 PH:63 TH:66 VN:84 HK:852 TW:886 MX:52 AR:54 CL:56 CO:57 KE:254 GH:233 IE:353 NL:31 BE:32 SE:46 NO:47 DK:45 FI:358 CH:41 AT:43 PT:351 PL:48 GR:30 RU:7 UA:380'.split(' ').map(x=>x.split(':')));const names=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'});const list=[];for(let a=65;a<=90;a++)for(let b=65;b<=90;b++){const k=String.fromCharCode(a,b),n=names.of(k);if(n&&n!==k&&!['ZZ','XA','XB','EU','UN','QO'].includes(k))list.push([k,n]);}list.sort((a,b)=>a[1].localeCompare(b[1]));for(const [k,n] of list)select.add(new Option(n,k));select.addEventListener('change',()=>{dial.value=codes[select.value]?'+'+codes[select.value]:'';});}
