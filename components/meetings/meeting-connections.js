@@ -22,7 +22,7 @@ function note(p,message='',error=false){Object.assign(views[p],{message,error});
 function draw(p){
  const v=views[p],linked=!!(owner&&v.linked),label=el(p+'LinkLabel'),email=el(p+'LinkEmail'),status=el(p+'LinkStatus'),connect=el(p+'Connect'),disconnect=el(p+'Disconnect'),message=el(p+'LinkMessage');
  status.dataset.linked=String(linked);
- label.textContent=!verified?'Checking account…':!owner?'Sign in to SURMA':v.busy?'Checking connection…':linked?'Connected':v.error?'Connection unavailable':'Not linked';
+ label.textContent=!verified?'Checking account…':!owner?'Sign in to Usmate':v.busy?'Checking connection…':linked?'Connected':v.error?'Connection unavailable':'Not linked';
  email.hidden=!linked;email.textContent=linked?v.profile?.email||v.profile?.name||'':'';
  connect.hidden=linked;connect.disabled=!verified||!owner||v.busy;
  disconnect.hidden=!linked;disconnect.disabled=v.busy;
@@ -44,9 +44,9 @@ function errorText(p,e){
  const code=e.message;
  if(code===p+'_secret_missing')return names[p]+' server configuration is incomplete. Add '+p.toUpperCase()+'_CLIENT_SECRET in Supabase Edge Function secrets.';
  if(code==='connection_busy')return 'Another connection request is running. Retrying shortly.';
- if(code==='invalid_oauth_state')return 'Authorisation expired or belongs to a different SURMA login. Connect again.';
+ if(code==='invalid_oauth_state')return 'Authorisation expired or belongs to a different Usmate login. Connect again.';
  if(code==='reauthorisation_required'||code==='offline_permission_missing')return 'Offline permission was not granted or has expired. Connect again and approve access.';
- if(code==='sign_in_required'||code==='backend_http_401')return 'Sign in to SURMA again.';
+ if(code==='sign_in_required'||code==='backend_http_401')return 'Sign in to Usmate again.';
  if(code==='provider_token_rejected')return names[p]+' rejected the token request. Check the OAuth client credentials and exact redirect URL.';
  return 'Unable to verify the '+names[p]+' connection. Try again.';
 }
