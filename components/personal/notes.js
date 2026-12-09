@@ -55,9 +55,12 @@ document.getElementById('newNote')?.addEventListener('click', () => {
 });
 let openedId = null;
 document.getElementById('findNotes').addEventListener('input', arrange);
+document.getElementById('pinSort')?.addEventListener('change', arrange);
 function arrange() {
   const query = el('#findNotes').value.trim().toLocaleLowerCase();
-  const newest = [...papers.values()].sort((a,b) => b.order - a.order);
+  const sort = document.getElementById('pinSort')?.value || 'newest';
+  const newest = [...papers.values()].sort((a,b) => sort==='oldest' ? a.order-b.order : sort==='title' ? a.title.value.localeCompare(b.title.value) || b.order-a.order : sort==='pinned' ? Number(b.pinned)-Number(a.pinned) || b.order-a.order : b.order-a.order);
+  for (const paper of newest) el('#board').append(paper.card);
   const visible = newest.filter(paper => matchesFilter(paper,activeFilter) && (!query || (paper.title.value + ' ' + paper.input.value).toLocaleLowerCase().includes(query)));
   const set = new Set(visible);
   for (const paper of newest) paper.card.hidden = !set.has(paper);
@@ -67,6 +70,8 @@ function arrange() {
     if(count)count.textContent=String(newest.filter(p=>matchesFilter(p,button.dataset.filter)).length);
   });
   const empty=el('#emptyBoard');if(empty)empty.hidden=visible.length>0;
+  const heading=el('#pin-view-title');if(heading)heading.textContent=activeFilter.startsWith('tag:')?activeFilter.slice(4):({all:'All Notes',today:'Today',important:'Important',archived:'Archived'}[activeFilter]||'All Notes');
+  const count=el('#pin-visible-count');if(count)count.textContent=visible.length+' '+(visible.length===1?'note':'notes');
   el('#older').hidden=true;
 }
 function addPaper(item, legacyOrder = 0) {
