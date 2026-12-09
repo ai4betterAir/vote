@@ -47,9 +47,9 @@ document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener
   const view=button.dataset.view;
   el('#board').classList.toggle('list-view',view==='list');
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  try{localStorage.setItem(key+'.pinboard-view',view)}catch{}
+  try{localStorage.setItem(key+'.pinboard-view-v2',view)}catch{}
 }));
-try{if(localStorage.getItem(key+'.pinboard-view')==='list'){el('#board').classList.add('list-view');document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='list')));}}catch{}
+try{if(localStorage.getItem(key+'.pinboard-view-v2')==='list'){el('#board').classList.add('list-view');document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='list')));}}catch{}
 document.getElementById('newNote')?.addEventListener('click', () => {
   newNote();
 });
