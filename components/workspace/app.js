@@ -5,7 +5,7 @@ const makeId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toS
 
 const starterPage = () => ({
   id: makeId(),
-  title: "Welcome to SURMA",
+  title: "Welcome to Kypy",
   content: "This is your private patch of digital soil. Use it for meeting notes, early ideas, research, or the plans you are not ready to share yet.\n\nCreate another page with the + button. Everything saves automatically in this browser.",
   pinned: true,
   createdAt: now(),
@@ -24,7 +24,7 @@ const defaultState = () => {
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.pages) && saved.pages.length) return saved;
+    if (saved && Array.isArray(saved.pages) && saved.pages.length) { for (const page of saved.pages) { if (/^Welcome to (?:SEEDLIN|SURMA|Usmate|InfyMates)$/i.test(page.title) && typeof page.content === "string" && page.content.startsWith("This is your private patch of digital soil.")) page.title = "Welcome to Kypy"; } return saved; }
   } catch (_) {
     // A malformed local value should not prevent the app from opening.
   }
@@ -156,7 +156,7 @@ function exportWorkspace() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const anchor = document.createElement("a");
   anchor.href = URL.createObjectURL(blob);
-  anchor.download = `surma-${new Date().toISOString().slice(0, 10)}.json`;
+  anchor.download = `kypy-${new Date().toISOString().slice(0, 10)}.json`;
   anchor.click();
   URL.revokeObjectURL(anchor.href);
   showToast("Workspace exported");
@@ -178,7 +178,7 @@ async function importWorkspace(file) {
     persist();
     showToast("Workspace imported");
   } catch (_) {
-    showToast("That file is not a valid SURMA export");
+    showToast("That file is not a valid Kypy export");
   } finally {
     elements.importInput.value = "";
   }
