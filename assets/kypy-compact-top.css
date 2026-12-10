@@ -1,0 +1,3 @@
+/* Match My To-Do's approved 8px top inset; leave all other spacing intact. */
+html[data-kypy-v2] body,html[data-kypy-v2]:not([data-theme=dark]) body,html[data-surface="whiteboard"] body,html[data-eventmate="true"] body{padding-top:8px!important;}
+html[data-kypy-v2] body>:is(.navy-nav,.top),html[data-surface="whiteboard"] body>.wb-nav,html[data-eventmate="true"] body>.navy-nav{margin-top:0!important;}
