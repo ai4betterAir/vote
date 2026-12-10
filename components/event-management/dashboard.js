@@ -29,7 +29,7 @@ function dateTile(e){const d=next(e);if(!d)return '<i>'+icons[e.type]+'</i>';con
 function eventList(list){return list.length?list.map(e=>'<button class="event-item '+(e.id===selected?'active':'')+'" data-select="'+esc(e.id)+'">'+dateTile(e)+'<span><b>'+esc(e.name)+'</b><small>'+esc(e.repeat)+' · '+esc(fmt(next(e)))+(e.time?' · '+esc(e.time):'')+'</small></span></button>').join(''):'<div class="empty">No events yet</div>';}
 function render(){
  const e=current();
- $('eventListHeading').textContent=category?category+' events':filter==='Dashboard'?'All events':filter;
+ $('eventListHeading').textContent=category?({Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'}[category]||category):filter==='Dashboard'?'All events':filter;
  renderCalendar();
  $('todayEvents').innerHTML=eventList(events.filter(x=>next(x)===today()));
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
