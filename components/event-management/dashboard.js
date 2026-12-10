@@ -5,9 +5,12 @@ const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).
 const cents=n=>Math.round(Number(n||0)*100);
 const uid=()=>crypto.randomUUID();
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
-const icons={Badminton:'🏸',Football:'⚽',BBQ:'🍖','Class Party':'🎉',Other:'📅'};
+const groupOf=t=>['Badminton','Football','Other Sports'].includes(t)?'Sports':['BBQ','Friends & Family'].includes(t)?'FnF':['Class Party','Class Event'].includes(t)?'Class':'Others';
+const groupTypes={Sports:['Badminton','Football','Other Sports'],FnF:['BBQ','Friends & Family'],Class:['Class Party','Class Event'],Others:['Other']};
+const icons={Badminton:'🏸',Football:'⚽',BBQ:'🍖','Class Party':'🎉',Other:'📅','Other Sports':'🏅','Friends & Family':'🤝','Class Event':'🎓'};
 const fields={Badminton:[['courts','Courts',2],['venue','Court fee (AUD)',0],['tube','Shuttle tube price (AUD)',0],['quantity','Shuttles per tube',12],['used','Individual shuttles used',0]],Football:[['venue','Pitch hire (AUD)',0],['equipment','Equipment cost (AUD)',0],['team','Players per team',11]],BBQ:[['venue','Venue fee (AUD)',0],['food','Food and drinks (AUD)',0],['equipment','Other expenses (AUD)',0]],'Class Party':[['venue','Venue / room fee (AUD)',0],['food','Food and drinks (AUD)',0],['activities','Games and activities (AUD)',0],['equipment','Decorations and other costs (AUD)',0]],Other:[['venue','Venue fee (AUD)',0],['equipment','Other expenses (AUD)',0]]};
 const key='eventmate-dashboard-v1';
+fields['Other Sports']=[...fields.Other];fields['Friends & Family']=[...fields.BBQ];fields['Class Event']=[...fields['Class Party']];
 let events=[], selected=null,filter='Dashboard',category='',query='';
 let calendarDate=new Date();calendarDate.setDate(1);let pickedDate=today();
 try{
@@ -30,12 +33,12 @@ function render(){
  renderCalendar();
  $('todayEvents').innerHTML=eventList(events.filter(x=>next(x)===today()));
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
- document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===(category||e?.type)));
- $('events').innerHTML=eventList(events.filter(x=>(!category||x.type===category)&&(!query||(x.name+' '+x.venue).toLowerCase().includes(query))&&(filter!=='Open Events'||x.open)&&(filter!=='Recurring Events'||!x.repeat.startsWith('One-off'))&&(filter!=='Past Events'||(next(x)&&next(x)<today()))));
+ document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===(category||groupOf(e?.type))));
+ $('events').innerHTML=eventList(events.filter(x=>(!category||groupOf(x.type)===category)&&(!query||(x.name+' '+x.venue).toLowerCase().includes(query))&&(filter!=='Open Events'||x.open)&&(filter!=='Recurring Events'||!x.repeat.startsWith('One-off'))&&(filter!=='Past Events'||(next(x)&&next(x)<today()))));
  $('recurring').innerHTML=eventList(events.filter(x=>!x.repeat.startsWith('One-off')));
  $('upcoming').innerHTML=eventList(events.filter(x=>next(x)&&next(x)>=today()).sort((a,b)=>next(a).localeCompare(next(b))));
  $('empty').hidden=!!e;$('details').hidden=!e;$('approvals').innerHTML='<div class="empty">No pending payments</div>';$('approvalCount').textContent='0';if(!e)return;
- $('eventName').textContent=icons[e.type]+' '+e.name;$('recurrence').textContent=e.repeat;$('eventMeta').textContent=(e.venue||'Venue not set')+' · '+(e.open?'Open event':'Joining closed')+' · '+e.members.length+' members'+(e.type==='Class Party'&&e.settings.className?' · Class: '+e.settings.className:'');
+ $('eventName').textContent=icons[e.type]+' '+e.name;$('recurrence').textContent=e.repeat;$('eventMeta').textContent=(e.venue||'Venue not set')+' · '+(e.open?'Open event':'Joining closed')+' · '+e.members.length+' members'+(['Class Party','Class Event'].includes(e.type)&&e.settings.className?' · Class: '+e.settings.className:'');
  $('joinCode').textContent=e.id;const link=new URL(location.pathname,location.origin);link.searchParams.set('join',e.id);$('inviteLink').value=link.href;
  $('nextSession').textContent=fmt(next(e))+(e.time?' · '+e.time:'');$('players').textContent=Object.values(e.rsvp[next(e)]||{}).filter(v=>v==='Yes').length+' / '+e.capacity;$('nextFee').textContent=money(e.fee);
  const approved=e.payments.filter(p=>p.status==='Approved').reduce((a,p)=>a+p.amount,0),pending=e.payments.filter(p=>p.status==='Pending').reduce((a,p)=>a+p.amount,0),spent=e.sessions.reduce((a,s)=>a+s.total,0);
@@ -43,7 +46,7 @@ function render(){
  const month=today().slice(0,7),ss=e.sessions.filter(s=>s.date.startsWith(month));
  const sr=[['Scheduled sessions',ss.filter(s=>!s.extra).length],['Extra sessions',ss.filter(s=>s.extra).length],['Actual attendance',ss.reduce((a,s)=>a+s.attendees.length,0)],['Venue / court fees',money(ss.reduce((a,s)=>a+cents(s.costs.venue),0))]];
  if(e.type==='Badminton')sr.push(['Individual shuttles used',ss.reduce((a,s)=>a+Number(s.costs.used||0),0)],['Shuttle tube price',money(cents(e.settings.tube))],['Cost per shuttle',money(Math.round(cents(e.settings.tube)/Math.max(1,Number(e.settings.quantity)||12)))]);
- if(e.type==='Class Party')sr.push(['Food and drinks',money(ss.reduce((a,s)=>a+cents(s.costs.food),0))],['Games and activities',money(ss.reduce((a,s)=>a+cents(s.costs.activities),0))],['Decorations / other',money(ss.reduce((a,s)=>a+cents(s.costs.equipment),0))]);
+ if(['Class Party','Class Event'].includes(e.type))sr.push(['Food and drinks',money(ss.reduce((a,s)=>a+cents(s.costs.food),0))],['Games and activities',money(ss.reduce((a,s)=>a+cents(s.costs.activities),0))],['Decorations / other',money(ss.reduce((a,s)=>a+cents(s.costs.equipment),0))]);
  sr.push(['Total session cost',money(ss.reduce((a,s)=>a+s.total,0))]);$('sessionTable').innerHTML=table(['Item','Month to date'],sr);
  $('members').innerHTML=e.members.length?table(['Member','Balance (AUD)','Status'],e.members.map(m=>{const b=balance(e,m.id),cl=b<0?'red':b<e.fee?'orange':'green';return [esc(m.name),'<span class="'+cl+'">'+(b>=0?'+':'')+money(b)+'</span>','<span class="'+cl+'">'+(b<0?'Amount owed':b<e.fee?'Top up needed':'Ready for next event')+'</span>'];})):'<div class="empty">Add members to see balances.</div>';
  const ps=e.payments.filter(p=>p.status==='Pending');$('approvalCount').textContent=ps.length;
@@ -61,12 +64,12 @@ function submit(label){return '<button class="btn primary" type="submit">'+label
 function form(html,handler){body.innerHTML='<form id="activeForm">'+html+'</form>';$('activeForm').onsubmit=ev=>{ev.preventDefault();handler(new FormData(ev.target),ev.target);};}
 function finish(t){if(save()){dialog.close();message(t);render();}}
 function costFields(type,settings={}){return fields[type].map(([name,label,def])=>input(label,name,settings[name]??def,'number','min="'+(name==='quantity'?1:0)+'" step="'+(['courts','quantity','used','team'].includes(name)?'1':'.01')+'" required')).join('');}
-function setupFields(type,settings={}){return (type==='Class Party'?input('Class / year group','className',settings.className||'','text','maxlength="80" placeholder="e.g. Year 5"'):'')+costFields(type,settings);}
+function setupFields(type,settings={}){return (['Class Party','Class Event'].includes(type)?input('Class / year group','className',settings.className||'','text','maxlength="80" placeholder="e.g. Year 5"'):'')+costFields(type,settings);}
 function create(existing){
- const e=existing||{type:category||'Badminton',settings:{},repeat:category==='Class Party'?'One-off':'Weekly',open:true,capacity:12,date:today(),time:'19:30',fee:0};
+ const e=existing||{type:groupTypes[category]?.[0]||'Badminton',settings:{},repeat:category==='Sports'||!category?'Weekly':'One-off',open:true,capacity:12,date:today(),time:'19:30',fee:0};
  open(existing?'Edit event':'Create event','');
- form(input('Event name','name',e.name||'','text','required maxlength="100"')+'<div class="fields">'+choice('Activity','type',Object.keys(icons),e.type)+choice('Repeat','repeat',['One-off','Weekly','Fortnightly','Monthly'],e.repeat)+input('First session','date',e.date||today(),'date','required')+input('Time','time',e.time||'','time')+input('Venue','venueName',e.venue||'')+input('Capacity','capacity',e.capacity,'number','min="1" required')+input('Estimated next session fee (AUD)','fee',e.fee/100,'number','min="0" step=".01" required')+choice('Joining','open',['Open','Closed'],e.open?'Open':'Closed')+'</div><h3>Activity settings</h3><div id="typeFields" class="fields">'+setupFields(e.type,e.settings)+'</div>'+submit(existing?'Save changes':'Create event'),f=>{
- const v=Object.fromEntries(f),settings={};fields[v.type].forEach(([name])=>settings[name]=Number(v[name]));if(v.type==='Class Party')settings.className=(v.className||'').trim();if(!v.name.trim())return;
+ form(input('Event name','name',e.name||'','text','required maxlength="100"')+'<div class="fields">'+choice('Activity','type',existing?Object.keys(icons):(groupTypes[category]||Object.keys(icons)),e.type)+choice('Repeat','repeat',['One-off','Weekly','Fortnightly','Monthly'],e.repeat)+input('First session','date',e.date||today(),'date','required')+input('Time','time',e.time||'','time')+input('Venue','venueName',e.venue||'')+input('Capacity','capacity',e.capacity,'number','min="1" required')+input('Estimated next session fee (AUD)','fee',e.fee/100,'number','min="0" step=".01" required')+choice('Joining','open',['Open','Closed'],e.open?'Open':'Closed')+'</div><h3>Activity settings</h3><div id="typeFields" class="fields">'+setupFields(e.type,e.settings)+'</div>'+submit(existing?'Save changes':'Create event'),f=>{
+ const v=Object.fromEntries(f),settings={};fields[v.type].forEach(([name])=>settings[name]=Number(v[name]));if(['Class Party','Class Event'].includes(v.type))settings.className=(v.className||'').trim();if(!v.name.trim())return;
  const attrs={name:v.name.trim(),type:v.type,repeat:v.repeat,date:v.date,time:v.time,venue:v.venueName,capacity:Number(v.capacity),fee:cents(v.fee),open:v.open==='Open',settings};
  if(existing)Object.assign(existing,attrs);else{selected=v.type.slice(0,3).toUpperCase()+'-'+uid().slice(0,8).toUpperCase();events.push({...attrs,id:selected,members:[],payments:[],sessions:[],rsvp:{}});}
  category='';filter='Dashboard';finish('Event saved on this device.');
@@ -92,7 +95,7 @@ async function copy(value){try{await navigator.clipboard.writeText(value);messag
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;const d=b.dataset,e=current();
  if(d.select){selected=d.select;save();render();if(dialog.open)dialog.close();return;}
- if(d.type){category=category===d.type?'':d.type;filter='Dashboard';const found=events.find(x=>x.type===category);if(found)selected=found.id;save();render();return;}
+ if(d.type){category=category===d.type?'':d.type;filter='Dashboard';const found=events.find(x=>groupOf(x.type)===category);if(found)selected=found.id;save();render();return;}
  if(d.filter){filter=d.filter;category='';render();if(filter==='Members')members();if(filter==='Payments')payments();if(filter==='Admin Approvals')$('approvalPanel').scrollIntoView({block:'nearest'});if(filter==='Calendar')$('eventCalendar').scrollIntoView({block:'nearest'});return;}
  if(d.proof&&e){const p=e.payments.find(x=>x.id===d.proof),url=receipts.get(d.proof);open('Test receipt',url?'<img style="max-width:100%" alt="Test receipt" src="'+esc(url)+'">':'<p>Receipt preview expired. File name: '+esc(p?.receiptName)+'</p>');return;}
  if((d.approve||d.reject)&&e){const p=e.payments.find(x=>x.id===(d.approve||d.reject));if(!p||p.status!=='Pending')return;if(d.approve&&!confirm('Confirm you have verified this test payment. This is not automatic bank verification.'))return;p.status=d.approve?'Approved':'Rejected';save();render();return;}
