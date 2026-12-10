@@ -1,0 +1,109 @@
+/* Structural layouts following the eight approved KYPY reference images.
+Existing live controls and storage are retained. */
+html[data-kypy-v2] body .ref-workspace-shell{display:grid!important;grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important;gap:clamp(14px,1.5vw,24px)!important;align-items:stretch!important;width:100%!important;max-width:1920px!important;min-height:0!important;margin:0 auto!important;padding:0!important}
+html[data-kypy-v2] .ref-workspace-shell>*{min-width:0}
+html[data-kypy-v2] .ref-content{min-width:0;display:block!important}
+html[data-kypy-v2] .ref-content>.navy-hero,html[data-kypy-v2] .ref-content>.hero{display:flex!important;align-items:center!important;min-height:84px!important;padding:10px 0!important;margin:0 0 12px!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html[data-kypy-v2] .ref-content>.navy-hero:before,html[data-kypy-v2] .ref-content>.navy-hero:after,html[data-kypy-v2] .ref-content>.hero:before{display:none!important}
+html[data-kypy-v2] .ref-content>.navy-hero h1,html[data-kypy-v2] .ref-content>.hero h1{font-style:normal!important;font-weight:850!important;font-size:clamp(32px,3.2vw,48px)!important;line-height:1.1!important;letter-spacing:-.035em!important;color:#111b39!important;margin:0!important}
+html[data-kypy-v2] .ref-content>.navy-hero h1 span{color:inherit!important}
+html[data-kypy-v2] .ref-content>.navy-hero p,html[data-kypy-v2] .ref-content>.hero p{color:#24324b!important;font-size:clamp(14px,1.2vw,18px)!important;margin-top:6px!important;font-weight:500!important}
+html[data-kypy-v2] .ref-content>.navy-hero .navy-art,html[data-kypy-v2] .ref-content>.hero .hero-icon{width:58px!important;height:58px!important;border-radius:15px!important;flex:none!important}
+html[data-kypy-v2] .ref-content>:is(.surma-bar,.todo-toolbar,.wb-reference-toolbar,.chat-reference-toolbar){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important;margin:0 0 24px!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-kypy-v2] .ref-content>:is(.surma-bar,.todo-toolbar,.wb-reference-toolbar,.chat-reference-toolbar) :is(button,input,select){min-height:44px!important;border-radius:11px!important}
+html[data-kypy-v2] .ref-content>:is(.surma-bar,.todo-toolbar,.wb-reference-toolbar,.chat-reference-toolbar) input[type=search]{flex:1 1 180px;min-width:100px;background:white}
+html[data-kypy-v2] .ref-content .navy-actions{max-width:none!important;border:0!important;padding:0!important;gap:8px!important}
+html[data-kypy-v2] .ref-workspace-shell>:is(aside,.ref-left-stack,.project-links){align-self:stretch;min-height:0!important;border-radius:23px!important}
+html[data-kypy-v2] .ref-workspace-shell>:is(aside,.ref-left-stack) :is(h2,h3){color:var(--v2-accent)!important;letter-spacing:.06em!important;font-weight:800!important;font-size:15px!important;text-transform:uppercase;margin:8px 0 14px!important}
+html[data-kypy-v2] .ref-content :is(.surma-card,.agenda,.panel,.card,.editor){border-radius:20px!important;box-shadow:0 8px 22px #243b5812!important}
+html[data-kypy-v2] .ref-content :is(.surma-card,.agenda,.panel,.card)>h2{font-size:18px!important;color:#111b39!important;font-weight:800!important}
+.ref-left-stack{display:flex;flex-direction:column;gap:12px}
+.ref-search{display:flex;align-items:center;gap:8px;flex:1 1 180px;background:white;border-radius:12px;padding:0 12px;border:1px solid #dce3e8}
+.ref-search input{width:100%;border:0;background:none}
+.ref-extra{margin-top:16px;background:white;border-radius:18px;padding:15px}
+.ref-extra summary{font-weight:750;cursor:pointer}
+html[data-kypy-v2=personal] #layout.pin-layout{grid-template-columns:minmax(195px,18%) minmax(0,1fr);gap:clamp(14px,1.5vw,24px)}
+html[data-kypy-v2=personal] .pin-canvas{padding:6px 0 15px!important}
+html[data-kypy-v2=personal] .pin-hero{min-height:84px;padding:8px 0;margin:0 0 12px}
+html[data-kypy-v2=personal] .board-actions{border:0;padding:0;margin:0 0 24px}
+html[data-kypy-v2=personal] .board-sidebar{padding:22px 16px!important}
+html[data-kypy-v2=personal] .pin-canvas-head{margin:0 0 10px}
+html[data-kypy-v2=personal] #board{gap:16px}
+html[data-kypy-v2=personal] .paper{min-height:200px;border-radius:19px}
+html[data-kypy-v2=personal] .paper textarea{min-height:80px;height:88px}
+html[data-kypy-v2=whiteboard] body>.wb-shell.ref-workspace-shell{grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important;grid-template-rows:auto!important}
+html[data-kypy-v2=whiteboard] .ref-left-stack{background:#fff;border-radius:23px;padding:10px;box-shadow:0 8px 22px #243b5812}
+html[data-kypy-v2=whiteboard] .ref-left-stack :is(.wb-left,.wb-right){display:block;grid-area:auto!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:12px!important}
+html[data-kypy-v2=whiteboard] .ref-left-stack .wb-right{border-top:1px solid #dbe9e7!important}
+html[data-kypy-v2=whiteboard] .wb-main{grid-area:auto!important;min-height:0!important;padding:12px!important;border-radius:20px}
+html[data-kypy-v2=whiteboard] .wb-reference-tools{display:flex;flex-wrap:wrap;gap:5px}
+html[data-kypy-v2=whiteboard] .wb-reference-tools .wb-drawing-tools{flex:1 1 100%;margin:0!important;padding:5px!important}
+html[data-kypy-v2=whiteboard] .wb-reference-tools .surma-bar{flex:1 1 100%;margin:0!important;padding:5px!important}
+html[data-kypy-v2=whiteboard] .wb-main .wb-canvas{min-height:0!important;max-height:75vh;overflow:auto}
+html[data-kypy-v2=whiteboard] .wb-main canvas{display:block}
+html[data-kypy-v2=my-to-do] .ref-workspace-shell>aside{background:#fff!important;color:#111b39!important;padding:17px!important;box-shadow:0 8px 22px #243b5812!important}
+html[data-kypy-v2=my-to-do] .ref-workspace-shell>aside :is(a,button){color:#15213c!important;background:transparent!important}
+html[data-kypy-v2=my-to-do] .ref-workspace-shell>aside button[aria-pressed=true]{background:#dfebfc!important;color:#1256ac!important}
+html[data-kypy-v2=my-to-do] .ref-workspace-shell>aside .task-filter{box-shadow:none!important;padding:0!important;border:0!important}
+html[data-kypy-v2=my-to-do] .ref-content .todo-toolbar .surma-bar{flex:1 1 180px;display:flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important}
+.todo-reference-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:16px;align-items:start}
+.todo-reference-list,.todo-reference-grid .todo-board,.todo-reference-grid .todo-calendar,.todo-reference-grid>.todo-right{min-width:0}
+.todo-reference-list>main{display:block!important;width:auto!important;margin:0!important;padding:0!important;min-height:0!important}
+.todo-reference-grid>.todo-right{display:grid!important;gap:14px}
+.todo-reference-extras{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:14px}
+html[data-kypy-v2=my-to-do] .todo-reference-extras .editor{padding:18px!important}
+html[data-kypy-v2=my-to-do] .todo-column{border-radius:15px!important}
+html[data-kypy-v2=archive] body>.files-shell.ref-workspace-shell{grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important}
+html[data-kypy-v2=archive] .files-side{padding:18px!important}
+html[data-kypy-v2=archive] .files-side .surma-button{display:block;width:100%;min-height:40px;text-align:left}
+html[data-kypy-v2=archive] .file-quick-section{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 22px!important}
+html[data-kypy-v2=archive] #quickFileFolders{gap:15px!important}
+html[data-kypy-v2=archive] .reference-quick-folder{min-height:148px!important;border-radius:18px!important}
+.files-reference-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,1fr);gap:16px;align-items:start}
+.files-reference-grid>*{min-width:0;grid-area:auto!important}
+.files-reference-extra{margin-top:18px;display:grid;gap:12px}
+.files-reference-extra #uploadForm{background:white;padding:16px;border-radius:16px}
+html[data-kypy-v2=team-management] body>main.ref-workspace-shell{grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important}
+html[data-kypy-v2=team-management] .project-links{align-self:stretch!important;min-height:0!important;grid-row:auto!important;padding:18px!important}
+html[data-kypy-v2=team-management] #tasks{padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-kypy-v2=team-management] .project-kanban{gap:14px!important}
+html[data-kypy-v2=team-management] .project-column{min-height:170px}
+.project-reference-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.project-reference-cards>*{min-width:0;padding:14px!important;background:white;border-radius:20px}
+.project-reference-cards .surma-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+.project-reference-cards .surma-metrics>div{min-width:0!important;padding:8px!important;font-size:11px!important}
+.project-reference-cards .surma-metrics strong{font-size:22px!important}
+html[data-kypy-v2=team-management] .ref-content .ref-extra aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+html[data-kypy-v2=meetings] body>.meeting-shell.ref-workspace-shell{grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important}
+.meeting-reference-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr) minmax(180px,1fr);gap:16px;align-items:start}
+.meeting-reference-grid>*{min-width:0!important;grid-area:auto!important}
+.meeting-agenda-stack{display:grid;gap:14px}
+html[data-kypy-v2=meetings] .meeting-reference-grid .calendar-panel{padding:12px!important}
+html[data-kypy-v2=meetings] .meeting-reference-grid .calendar-panel #calendar{overflow:auto}
+html[data-kypy-v2=meetings] .meeting-reference-grid .calendar-panel .cal-heading{flex-wrap:wrap}
+html[data-kypy-v2=meetings] .meeting-reference-grid .meeting-platforms{background:#fff!important;border-radius:20px;padding:16px!important}
+html[data-kypy-v2=meetings] .meeting-reference-grid .platform-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-kypy-v2=meetings] .meeting-reference-grid .platform-tab{min-width:0!important}
+html[data-kypy-v2=meetings] .meeting-stat-card .surma-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html[data-kypy-v2=meetings] .meeting-stat-card .surma-metrics>div{padding:8px!important;font-size:11px!important}
+html[data-kypy-v2=meetings] .meeting-stat-card .surma-metrics strong{font-size:22px!important}
+html[data-kypy-v2=voting] .poll-layout.ref-workspace-shell{grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important}
+html[data-kypy-v2=voting] .ref-content>.navy-hero.hidden{display:none!important}
+.poll-reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.poll-reference-grid .ref-poll-list{grid-column:span 2;min-width:0}
+html[data-kypy-v2=voting] #pollList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+html[data-kypy-v2=voting] #pollList .poll-group{min-width:0}
+html[data-kypy-v2=voting] #pollList .poll-group:nth-child(1){background:#e2eefc!important}
+html[data-kypy-v2=voting] #pollList .poll-group:nth-child(2){background:#fcf0d8!important}
+html[data-kypy-v2=voting] #pollList .poll-group:nth-child(3){background:#eee6fa!important}
+html[data-kypy-v2=voting] .ref-content .mates-feature{margin-top:18px}
+html[data-kypy-v2=chatmates] body>main.ref-workspace-shell{grid-template-columns:minmax(195px,18%) minmax(0,1fr)!important;height:auto!important;min-height:0!important}
+.chat-reference-toolbar .search{flex:1 1 180px;background:#fff;border-radius:12px}
+.chat-reference-grid{display:grid;grid-template-columns:minmax(170px,24%) minmax(0,1fr) minmax(170px,24%);gap:14px;align-items:stretch;min-height:490px}
+.chat-reference-grid>*{min-width:0;grid-area:auto!important}
+.chat-reference-grid .conversation{min-height:490px}
+.chat-reference-grid .conversations{max-height:650px}
+html[data-kypy-v2=chatmates] .ref-content .chat-reference-grid .members{max-height:650px;overflow:auto}
+@media(max-width:1350px){.project-reference-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.meeting-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-kypy-v2=voting] #pollList{grid-template-columns:repeat(2,minmax(0,1fr))!important}.chat-reference-grid{grid-template-columns:minmax(170px,30%) minmax(0,1fr)}.chat-reference-grid .members{grid-column:1/-1!important}}
+@media(max-width:1050px){.todo-reference-grid,.files-reference-grid,.todo-reference-extras,.poll-reference-grid{grid-template-columns:minmax(0,1fr)}.poll-reference-grid .ref-poll-list{grid-column:auto}.meeting-reference-grid{grid-template-columns:minmax(0,1fr)}html[data-kypy-v2=team-management] .project-kanban{grid-template-columns:repeat(2,minmax(0,1fr))}.chat-reference-grid{grid-template-columns:minmax(0,1fr)}.chat-reference-grid .members{grid-column:auto!important}html[data-kypy-v2=archive] #quickFileFolders{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){html[data-kypy-v2] body .ref-workspace-shell,html[data-kypy-v2=whiteboard] body>.wb-shell.ref-workspace-shell,html[data-kypy-v2=archive] body>.files-shell.ref-workspace-shell,html[data-kypy-v2=team-management] body>main.ref-workspace-shell,html[data-kypy-v2=meetings] body>.meeting-shell.ref-workspace-shell,html[data-kypy-v2=voting] .poll-layout.ref-workspace-shell,html[data-kypy-v2=chatmates] body>main.ref-workspace-shell,html[data-kypy-v2=personal] #layout.pin-layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}html[data-kypy-v2] .ref-content>.navy-hero{min-height:0!important}html[data-kypy-v2] .ref-content>:is(.surma-bar,.todo-toolbar,.wb-reference-toolbar,.chat-reference-toolbar){margin-bottom:14px!important;gap:8px!important}.project-reference-cards,html[data-kypy-v2=team-management] .ref-content .ref-extra aside{grid-template-columns:minmax(0,1fr)}html[data-kypy-v2=team-management] .project-kanban,html[data-kypy-v2=voting] #pollList{grid-template-columns:minmax(0,1fr)!important}}
