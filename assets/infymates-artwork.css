@@ -1,0 +1,38 @@
+/* Original InfyMates illustration strips. Keep all content below them live. */
+.ref-strip{display:none}
+html:root body{--ink:#101d38;background:linear-gradient(165deg,var(--wash),#fff 60%,var(--wash))!important;padding:0!important;margin:0!important;max-width:none!important}
+html:root body>:is(.navy-nav,.top){border-radius:0!important;margin:0!important;width:100%!important;max-width:none!important;box-shadow:0 2px 9px #112e4e12!important}
+html:root body>:is(main,.shell,.app-shell,.doc-templates,.navy-footer){width:98%!important;max-width:none!important;margin-inline:auto!important;box-sizing:border-box}
+html:root body :is(.panel,.surma-card,.card,.agenda,.editor,.sidebar,.side,.task-filter,.surma-metrics>div,.stats>div){border-radius:15px!important;border:1px solid #dfe7f0!important;box-shadow:0 3px 10px #1c39500c!important}
+html:root body :is(.surma-metrics,.stats)>div:nth-child(4n+1){background:#edf6ff!important;color:#12448a!important}
+html:root body :is(.surma-metrics,.stats)>div:nth-child(4n+2){background:#e4fff1!important;color:#056644!important}
+html:root body :is(.surma-metrics,.stats)>div:nth-child(4n+3){background:#fff6df!important;color:#834600!important}
+html:root body :is(.surma-metrics,.stats)>div:nth-child(4n){background:#f4eeff!important;color:#522697!important}
+html:root body :is(.poll-side,.meeting-nav,.files-side,.wb-left,.task-filter) button.surma-button{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;text-align:left;padding:10px 12px!important;border:0!important;border-radius:9px!important;background:white!important;color:var(--ink)!important}
+html:root body :is(.poll-side,.meeting-nav,.files-side,.wb-left,.task-filter) button.surma-button:is(:hover,[aria-pressed=true],.surma-primary){background:var(--wash)!important;color:var(--tone)!important}
+html:root body .surma-storage-notice{font-size:12px!important;padding:6px 12px!important;margin:10px 1%!important}
+.project-links{display:flex;flex-wrap:wrap;gap:6px;background:linear-gradient(160deg,#032353,#006cd4);border-radius:14px;padding:12px;margin:10px}
+.project-links a{color:white!important;padding:10px;font-weight:600;text-decoration:none;border-radius:8px}
+.project-links a:hover,.project-links a:first-child{background:#0875ef}
+@media(min-width:1200px){
+html[data-navy=team-management] body>main{display:grid!important;grid-template-columns:175px minmax(0,1fr) minmax(235px,22%)!important;gap:12px}
+.project-links{flex-direction:column;margin:0}
+html[data-navy=team-management] main .panes{display:flex!important;flex-direction:column-reverse;gap:12px}
+}
+@media(min-width:960px){
+html:root body>.ref-strip{display:block;position:relative;overflow:hidden;width:100%;background:var(--wash);aspect-ratio:1672 / var(--rows);margin:0 0 8px}
+html:root body>.ref-strip img{position:absolute;left:0;top:0;width:100%!important;height:auto!important;max-width:none!important;transform:translateY(var(--offset));pointer-events:none}
+.ref-strip a{position:absolute;inset:30% 4% 30% 84%}
+html:root body>.ref-strip.ready+:is(.event-hero,.hero),html:root body>.ref-strip.ready+.navy-hero .navy-hero-copy{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden!important;clip-path:inset(50%);padding:0!important;margin:0!important}
+html:root body>.ref-strip.ready+:is(.navy-hero,#hero.navy-hero){min-height:0!important;height:auto!important;background:none!important;box-shadow:none!important;border:0!important;padding:0 1%!important;margin:0 0 8px!important;justify-content:flex-end!important}
+html:root body>.ref-strip.ready+.navy-hero:before,html:root body>.ref-strip.ready+.navy-hero:after{display:none!important}
+html:root body .navy-actions{padding:0!important;flex-direction:row!important;border:0!important;gap:8px}
+html:root body .navy-actions button{min-height:36px!important;padding:8px 16px!important}
+html:root body .meeting-shell{display:grid!important;grid-template-columns:17% minmax(0,1fr) 27%!important;gap:12px!important}
+html:root body .files-shell{display:grid!important;grid-template-columns:16% minmax(0,1fr) 23%!important;gap:12px!important}
+html:root body .wb-shell{grid-template-columns:16% minmax(0,1fr) 19%!important}
+html:root body .wb-shell .wb-right{grid-column:auto!important}
+html:root body .poll-layout{grid-template-columns:17% minmax(0,1fr)!important}
+html:root body .app-shell{grid-template-columns:18% minmax(0,1fr)!important}
+html:root body :is(.meeting-shell,.files-shell,.wb-shell,.poll-layout,.app-shell,main)>*{min-width:0}
+}
