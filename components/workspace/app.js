@@ -32,6 +32,9 @@ function loadState() {
 }
 
 let state = loadState();
+let docFilter="all", docFolder="";
+const docDefaultFolders=["Projects","Meetings","Reports","Plans & Strategies","Resources","Archive"];
+function ensureDocFolders(){if(!Array.isArray(state.folders))state.folders=[...docDefaultFolders];}ensureDocFolders();
 let saveTimer;
 let toastTimer;
 
@@ -72,10 +75,11 @@ function wordCount(text) {
 function renderList() {
   const query = elements.searchInput.value.trim().toLowerCase();
   const pages = [...state.pages]
-    .filter((page) => `${page.title} ${page.content}`.toLowerCase().includes(query))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
+    .filter((page) => `${page.title} ${page.content}`.toLowerCase().includes(query) && (!docFolder || (page.folder||"")===docFolder) && (docFilter!=="starred"||page.pinned))
+    .sort((a, b) => (docFilter==="recent"?0:Number(b.pinned) - Number(a.pinned)) || String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
 
   elements.pageList.replaceChildren();
+  renderDocExtras();
   if (!pages.length) {
     const empty = document.createElement("div");
     empty.className = "empty-list";
@@ -122,7 +126,7 @@ function updateActivePage(patch) {
 }
 
 function createPage() {
-  const page = { id: makeId(), title: "", content: "", pinned: false, createdAt: now(), updatedAt: now() };
+  const page = { id: makeId(), title: "", content: "", folder:docFolder, pinned: false, createdAt: now(), updatedAt: now() };
   state.pages.push(page);
   state.activeId = page.id;
   elements.searchInput.value = "";
@@ -172,7 +176,9 @@ async function importWorkspace(file) {
       pages: candidate.pages,
       activeId: candidate.pages.some((page) => page.id === candidate.activeId) ? candidate.activeId : candidate.pages[0].id,
       theme: candidate.theme === "dark" ? "dark" : "light",
+      folders:Array.isArray(candidate.folders)?candidate.folders.filter(x=>typeof x==="string"):undefined,
     };
+    ensureDocFolders();
     applyTheme();
     renderEditor();
     persist();
@@ -229,3 +235,16 @@ const templates={
 };
 document.getElementById('quickNewDoc').onclick=createPage;
 document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{createPage();updateActivePage({title:b.dataset.template,content:templates[b.dataset.template]});renderEditor();showToast('Template created');});
+
+function renderDocExtras(){ensureDocFolders();const $=id=>document.getElementById(id);const p=activePage();$('docTabTitle').textContent=p.title||'Untitled document';const nav=$('docFolders');nav.replaceChildren();for(const [i,f] of state.folders.entries()){const b=document.createElement('button');b.type='button';b.className='doc-folder';b.setAttribute('aria-pressed',String(docFolder===f));const icon=document.createElement('span');icon.textContent='📁';icon.style.color=['#2889dc','#e3ac13','#35a663','#8555d6','#eb8b36','#8c9bab'][i%6];const name=document.createElement('span');name.textContent=f;const count=document.createElement('small');count.textContent=state.pages.filter(x=>x.folder===f).length+' items';b.append(icon,name,count);b.onclick=()=>{docFolder=docFolder===f?'':f;renderList()};nav.append(b)}const select=$('docMoveFolder');select.replaceChildren(new Option('Unfiled',''),...state.folders.map(f=>new Option(f,f)));select.value=p.folder||'';const rows=$('docRecentRows');rows.replaceChildren();for(const x of [...state.pages].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6)){const tr=document.createElement('tr');const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='▤  '+(x.title||'Untitled document');b.onclick=()=>{state.activeId=x.id;renderEditor();queueSave()};td.append(b);tr.append(td);for(const value of [x.folder||'Unfiled',x.updatedAt?new Date(x.updatedAt).toLocaleString():'—',x.pinned?'★':'☆']){const c=document.createElement('td');c.textContent=value;tr.append(c)}rows.append(tr)}}
+document.querySelectorAll('[data-doc-filter]').forEach(b=>b.onclick=()=>{docFilter=b.dataset.docFilter;docFolder='';document.querySelectorAll('[data-doc-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderList()});
+document.getElementById('docNew').onclick=createPage;document.getElementById('docTabNew').onclick=createPage;
+document.getElementById('docNewFolder').onclick=()=>{const f=prompt('Folder name')?.trim();if(!f)return;if(state.folders.includes(f)){showToast('Folder already exists');return}state.folders.push(f.slice(0,100));docFolder=f.slice(0,100);renderList();queueSave()};
+document.getElementById('docMoveFolder').onchange=e=>updateActivePage({folder:e.target.value});
+document.getElementById('docSave').onclick=()=>{persist();showToast('Saved in browser. Connected folder synchronisation follows your storage settings.')};
+document.getElementById('docDownload').onclick=()=>{const p=activePage(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([p.content],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=(p.title||'Untitled document').replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+document.getElementById('docShared').onclick=()=>{const b=document.querySelector('.kypy-share-trigger');if(b)b.click();else showToast('Sharing is not available in this session')};
+document.getElementById('docStorage').onclick=()=>{const b=document.querySelector('.kypy-storage-trigger');if(b)b.click();else showToast('Storage controls unavailable in this session')};
+document.getElementById('docFont').onchange=e=>elements.contentInput.style.fontFamily=e.target.value;
+document.getElementById('docSize').onchange=e=>elements.contentInput.style.fontSize=e.target.value+'px';
+document.querySelectorAll('[data-doc-edit]').forEach(b=>b.onclick=()=>{const t=elements.contentInput,k=b.dataset.docEdit;t.focus();if(k==='undo'||k==='redo'){document.execCommand(k);return}const a=t.selectionStart,z=t.selectionEnd,selected=t.value.slice(a,z),pair={heading:['## ',''],bold:['**','**'],italic:['*','*'],list:['- ','']}[k];t.setRangeText(pair[0]+selected+pair[1],a,z,'end');t.dispatchEvent(new Event('input',{bubbles:true}))});
