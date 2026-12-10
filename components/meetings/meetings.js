@@ -133,5 +133,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 $('teamsSchedule').onclick=()=>schedule(null,today(),false,'Teams');$('meetingSearch').oninput=render;$('providerFilter').onchange=render;
 document.addEventListener('click',e=>document.querySelectorAll('.surma-links details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;}));
 window.addEventListener('storage',e=>{if(e.key===key){try{const x=JSON.parse(e.newValue||'[]');if(Array.isArray(x)){records=x;render();}}catch{}}});render();
-const fromEvent=new URLSearchParams(location.search).get('eventmate');if(fromEvent==='schedule')schedule();else if(fromEvent==='quick')joinDialog();
+const fromEvent=new URLSearchParams(location.search).get('eventmate');if(fromEvent==='schedule')schedule();else if(fromEvent==='quick')joinDialog();else if(fromEvent==='now')meetNow();
 })();
