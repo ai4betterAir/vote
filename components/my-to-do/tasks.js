@@ -1,21 +1,25 @@
 let editingTaskId = null;
-let taskFilter='All tasks';
+let taskFilter='All tasks', chosenDate='', chosenCategory='';
+let calendarMonth=new Date();calendarMonth.setDate(1);
+const taskStage=t=>t.done?'done':t.stage==='doing'?'doing':'todo';
+function localDay(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function dueSoon(t){const end=new Date();end.setDate(end.getDate()+2);return !t.done&&t.date&&t.date>=dateKey()&&t.date<=localDay(end)}
 const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-function matchesTask(t){const q=el('#taskSearch').value.trim().toLowerCase(),day=dateKey();return [t.title,t.text,t.details,t.priority,t.category].join(' ').toLowerCase().includes(q)&&(taskFilter==='All tasks'||taskFilter==='Today'&&!t.done&&t.date===day||taskFilter==='Upcoming'&&!t.done&&t.date>day||taskFilter==='Overdue'&&!t.done&&t.date&&t.date<day||taskFilter==='Completed'&&t.done);}
-function applyTaskFilter(f){taskFilter=f;document.querySelectorAll('[data-task-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.taskFilter===f)));renderTasks();}
+function matchesTask(t){const q=el('#taskSearch').value.trim().toLowerCase(),day=dateKey();return [t.title,t.text,t.details,t.priority,t.category].join(' ').toLowerCase().includes(q)&&(!chosenDate||t.date===chosenDate)&&(!chosenCategory||t.category===chosenCategory)&&(taskFilter==='In Progress'&&taskStage(t)==='doing'||taskFilter==='Due Soon'&&dueSoon(t)||taskFilter==='Important'&&t.priority==='High'&&!t.done||taskFilter==='All tasks'||taskFilter==='Today'&&!t.done&&t.date===day||taskFilter==='Upcoming'&&!t.done&&t.date>day||taskFilter==='Overdue'&&!t.done&&t.date&&t.date<day||taskFilter==='Completed'&&t.done);}
+function applyTaskFilter(f){taskFilter=f;chosenDate='';chosenCategory='';document.querySelectorAll('[data-task-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.taskFilter===f)));renderTasks();}
 document.querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>applyTaskFilter(b.dataset.taskFilter));el('#taskSearch').oninput=renderTasks;el('#taskClear').onclick=()=>{el('#taskSearch').value='';applyTaskFilter('All tasks');};
 const demo = new URLSearchParams(location.search).has('demo');
 if (demo) {
   document.querySelectorAll('nav a').forEach(link=>link.search='?demo=1');
-  el('#account').textContent='Dr Masrur Ahmed · Demo';
-  el('#account').href='./';
+  if(el('#account'))el('#account').textContent='Dr Masrur Ahmed · Demo';
+  if(el('#account'))el('#account').href='./';
 }
 el('#newTask').onclick=()=>{
   editingTaskId=null;
   el('form').reset();
   el('form h2').textContent='New task';
   el('form button').textContent='＋ Add task';
-  el('#entry').focus();
+  el('#entry').focus();el('#entry').scrollIntoView({block:'nearest',behavior:'smooth'});
 };
 function renderTasks() {
   el('#open').replaceChildren();
@@ -23,9 +27,9 @@ function renderTasks() {
   try {
     const tasks = read().filter(item => item.task).sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
     const done=tasks.filter(t=>t.done).length;
-    [tasks.length,done,tasks.length-done,tasks.filter(t=>t.alarmAt && !t.done && !t.dismissed).length].forEach((v,i)=>el('#count'+i).textContent=v);
+    [tasks.filter(t=>t.date===dateKey()&&!t.done).length,done,tasks.filter(dueSoon).length,tasks.filter(t=>taskStage(t)==='doing').length].forEach((v,i)=>el('#count'+i).textContent=v);
     el('#status').textContent = '';
-    const shown=tasks.filter(matchesTask);
+    const shown=tasks.filter(matchesTask);const sort=el('#todoSort').value;if(sort==='name')shown.sort((a,b)=>(a.title||a.text||'').localeCompare(b.title||b.text||''));if(sort==='priority')shown.sort((a,b)=>['High','Medium','Low'].indexOf(a.priority||'Medium')-['High','Medium','Low'].indexOf(b.priority||'Medium'));renderTodoDashboard(tasks,shown);
     el('#empty').hidden = shown.some(task => !task.done);
     el('#emptyDone').hidden = shown.some(task => task.done);
     for (const task of shown) {
@@ -56,7 +60,7 @@ function renderTasks() {
       toggle.onclick = () => {
         if (save(items => {
           const current = items.find(item => item.task && item.id === task.id);
-          if (current) current.done = !current.done;
+          if (current) {current.done = !current.done;current.stage=current.done?'done':'todo';if(current.done)current.completedAt=new Date().toISOString();else delete current.completedAt;}
         })) renderTasks();
       };
       const edit = document.createElement('button');
@@ -64,7 +68,7 @@ function renderTasks() {
       edit.onclick = () => {
         editingTaskId = task.id;
         el('form h2').textContent='Task details';
-        el('#entry').value = name;
+        el('#entry').value = name;el('#todoState').value=taskStage(task);
         el('#details').value = details || '';
         el('#due').value = task.date || '';
         el('#dueTime').value = task.time || '';
@@ -96,7 +100,7 @@ el('form').onsubmit = event => {
     const task = editingTaskId ? items.find(item => item.task && item.id === editingTaskId) : null;
     if (editingTaskId && !task) throw new Error('Task no longer exists');
     const record = task || {id:crypto.randomUUID(),task:true,done:false};
-    Object.assign(record,{title:text,text,details:el('#details').value.trim(),date,time,lead,alarmAt,priority:el('#priority').value,category:el('#category').value});
+    Object.assign(record,{title:text,text,details:el('#details').value.trim(),date,time,lead,alarmAt,priority:el('#priority').value,category:el('#category').value,stage:el('#todoState').value,done:el('#todoState').value==='done'});if(record.done)record.completedAt=record.completedAt||new Date().toISOString();else delete record.completedAt;
     if (task) delete record.dismissed;
     else items.push(record);
   })) {
@@ -110,7 +114,7 @@ el('form').onsubmit = event => {
 window.addEventListener('storage', event => {
   if (event.key === key || event.key === null) renderTasks();
 });
-renderTasks();
+el('#todoNew').onclick=()=>el('#newTask').click();el('#todoSort').onchange=renderTasks;el('#todoPrev').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderTasks()};el('#todoNext').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderTasks()};el('#todoCalendarReset').onclick=()=>{chosenDate='';renderTasks()};renderTasks();
 
 function invalid(selector, message) {
   const field = el(selector);
@@ -176,3 +180,9 @@ setInterval(refreshReminders, 1000);
 document.addEventListener('visibilitychange', refreshReminders);
 window.addEventListener('focus', refreshReminders);
 refreshReminders();
+
+function renderTodoDashboard(tasks,shown){const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};const btn=(txt,fn)=>{const n=node('button',txt);n.type='button';n.onclick=fn;return n};const board=el('#todoKanban');board.replaceChildren();for(const [stage,label] of [['todo','To Do'],['doing','Doing'],['done','Done']]){const group=shown.filter(t=>taskStage(t)===stage),col=node('section','','todo-column '+stage);col.append(node('h3',label+' ('+group.length+')'));for(const t of group){const card=node('article','','todo-card');card.append(node('strong',t.title||t.text||'Untitled'),node('small',[t.category||'Personal',t.date||'No due date',t.priority||'Medium'].join(' · ')));const select=node('select');select.setAttribute('aria-label','Change task status');for(const [v,l] of [['todo','To Do'],['doing','Doing'],['done','Done']])select.append(new Option(l,v));select.value=stage;select.onchange=()=>{if(save(items=>{const a=items.find(x=>x.task&&x.id===t.id);if(a){a.stage=select.value;a.done=a.stage==='done';if(a.done)a.completedAt=a.completedAt||new Date().toISOString();else delete a.completedAt}}))renderTasks()};card.append(select);col.append(card)}col.append(btn('＋ Add task',()=>{el('#newTask').click();el('#todoState').value=stage}));board.append(col)}
+const cats=el('#todoCategories');cats.replaceChildren();for(const c of [...new Set(tasks.map(t=>t.category||'Personal'))]){const b=btn(c+' ('+tasks.filter(t=>(t.category||'Personal')===c).length+')',()=>{chosenCategory=chosenCategory===c?'':c;chosenDate='';taskFilter='All tasks';renderTasks()});b.setAttribute('aria-pressed',String(chosenCategory===c));cats.append(b)}
+el('#todoListTitle').textContent=chosenDate?'Tasks · '+chosenDate:chosenCategory?chosenCategory+' tasks':taskFilter==='All tasks'?'My To-Do List':taskFilter;
+const cal=el('#todoCalendar');cal.replaceChildren();el('#todoMonth').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});for(const day of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])cal.append(node('small',day));const first=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1),last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();for(let i=0;i<first.getDay();i++)cal.append(node('span'));for(let i=1;i<=last;i++){const d=localDay(new Date(first.getFullYear(),first.getMonth(),i)),count=tasks.filter(t=>!t.done&&t.date===d).length;const b=btn(String(i),()=>{chosenDate=chosenDate===d?'':d;chosenCategory='';taskFilter='All tasks';renderTasks()});if(count)b.classList.add('has-task');if(d===dateKey())b.classList.add('is-today');if(d===chosenDate)b.classList.add('is-selected');b.setAttribute('aria-label',d+' · '+count+' open tasks');cal.append(b)}
+const reminders=el('#todoUpcoming');reminders.replaceChildren();const upcoming=tasks.filter(t=>!t.done&&t.alarmAt&&!t.dismissed).sort((a,b)=>a.alarmAt-b.alarmAt).slice(0,5);if(!upcoming.length)reminders.append(node('p','No active reminders.'));for(const t of upcoming){const row=node('div','','todo-reminder');row.append(node('strong',t.title||t.text),node('small',new Date(t.alarmAt).toLocaleString()));reminders.append(row)}const completed=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(100*completed/tasks.length):0;el('#todoPercent').textContent=pct+'%';el('#todoProgress').value=pct;el('#todoProgressText').textContent=completed+' of '+tasks.length+' tasks completed (all time).'}
