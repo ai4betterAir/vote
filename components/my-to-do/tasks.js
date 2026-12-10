@@ -1,188 +1,93 @@
-let editingTaskId = null;
-let taskFilter='All tasks', chosenDate='', chosenCategory='';
-let calendarMonth=new Date();calendarMonth.setDate(1);
-const taskStage=t=>t.done?'done':t.stage==='doing'?'doing':'todo';
-function localDay(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function dueSoon(t){const end=new Date();end.setDate(end.getDate()+2);return !t.done&&t.date&&t.date>=dateKey()&&t.date<=localDay(end)}
-const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-function matchesTask(t){const q=el('#taskSearch').value.trim().toLowerCase(),day=dateKey();return [t.title,t.text,t.details,t.priority,t.category].join(' ').toLowerCase().includes(q)&&(!chosenDate||t.date===chosenDate)&&(!chosenCategory||t.category===chosenCategory)&&(taskFilter==='In Progress'&&taskStage(t)==='doing'||taskFilter==='Due Soon'&&dueSoon(t)||taskFilter==='Important'&&t.priority==='High'&&!t.done||taskFilter==='All tasks'||taskFilter==='Today'&&!t.done&&t.date===day||taskFilter==='Upcoming'&&!t.done&&t.date>day||taskFilter==='Overdue'&&!t.done&&t.date&&t.date<day||taskFilter==='Completed'&&t.done);}
-function applyTaskFilter(f){taskFilter=f;chosenDate='';chosenCategory='';document.querySelectorAll('[data-task-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.taskFilter===f)));renderTasks();}
-document.querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>applyTaskFilter(b.dataset.taskFilter));el('#taskSearch').oninput=renderTasks;el('#taskClear').onclick=()=>{el('#taskSearch').value='';applyTaskFilter('All tasks');};
-const demo = new URLSearchParams(location.search).has('demo');
-if (demo) {
-  document.querySelectorAll('nav a').forEach(link=>link.search='?demo=1');
-  if(el('#account'))el('#account').textContent='Dr Masrur Ahmed · Demo';
-  if(el('#account'))el('#account').href='./';
-}
-el('#newTask').onclick=()=>{
-  editingTaskId=null;
-  el('form').reset();
-  el('form h2').textContent='New task';
-  el('form button').textContent='＋ Add task';
-  el('#entry').focus();el('#entry').scrollIntoView({block:'nearest',behavior:'smooth'});
-};
-function renderTasks() {
-  el('#open').replaceChildren();
-  el('#completed').replaceChildren();
-  try {
-    const tasks = read().filter(item => item.task).sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99'));
-    const done=tasks.filter(t=>t.done).length;
-    [tasks.filter(t=>t.date===dateKey()&&!t.done).length,done,tasks.filter(dueSoon).length,tasks.filter(t=>taskStage(t)==='doing').length].forEach((v,i)=>el('#count'+i).textContent=v);
-    el('#status').textContent = '';
-    const shown=tasks.filter(matchesTask);const sort=el('#todoSort').value;if(sort==='name')shown.sort((a,b)=>(a.title||a.text||'').localeCompare(b.title||b.text||''));if(sort==='priority')shown.sort((a,b)=>['High','Medium','Low'].indexOf(a.priority||'Medium')-['High','Medium','Low'].indexOf(b.priority||'Medium'));renderTodoDashboard(tasks,shown);
-    el('#empty').hidden = shown.some(task => !task.done);
-    el('#emptyDone').hidden = shown.some(task => task.done);
-    for (const task of shown) {
-      const row = document.createElement('li');
-      const title = document.createElement('p');
-      const name = task.title?.trim() || task.text;
-      title.textContent = name;
-      const copy = document.createElement('div');
-      copy.append(title);
-      const tags=document.createElement('div');tags.className='task-tags';for(const t of [task.category||'Personal',task.priority||'Medium']){const badge=document.createElement('span');badge.textContent=t;badge.dataset.tag=t;tags.append(badge);}copy.append(tags);
-      const details = task.details ?? (task.title && task.text !== name ? task.text : '');
-      if (details) {
-        const description = document.createElement('div');
-        description.className = 'description';
-        description.textContent = details;
-        copy.append(description);
-      }
-      if (task.date) {
-        const date = document.createElement('time');
-        date.dateTime = task.time ? task.date + 'T' + task.time : task.date;
-        date.textContent = 'Due ' + task.date + (task.time ? ' at ' + task.time : '');
-        if (task.alarmAt) date.textContent += task.lead ? ' · Alarm ' + task.lead + ' min before' : ' · Alarm at due time';
-        copy.append(date);
-      }
-      if (task.done) title.style.textDecoration = 'line-through';
-      const toggle = document.createElement('button');
-      toggle.textContent = task.done ? 'Reopen' : 'Complete';
-      toggle.onclick = () => {
-        if (save(items => {
-          const current = items.find(item => item.task && item.id === task.id);
-          if (current) {current.done = !current.done;current.stage=current.done?'done':'todo';if(current.done)current.completedAt=new Date().toISOString();else delete current.completedAt;}
-        })) renderTasks();
-      };
-      const edit = document.createElement('button');
-      edit.textContent = 'Edit';
-      edit.onclick = () => {
-        editingTaskId = task.id;
-        el('form h2').textContent='Task details';
-        el('#entry').value = name;el('#todoState').value=taskStage(task);
-        el('#details').value = details || '';
-        el('#due').value = task.date || '';
-        el('#dueTime').value = task.time || '';
-        el('#alarm').value = task.alarmAt ? String(task.lead || 0) : '';el('#priority').value=task.priority||'Medium';el('#category').value=task.category||'Personal';
-        el('form button').textContent = 'Save changes';
-        el('#entry').focus();
-      };
-      row.append(copy, edit, toggle);
-      el(task.done ? '#completed' : '#open').append(row);
-    }
-  } catch {
-    el('#status').textContent = 'Browser storage is unavailable.';
+/* KYPY My To-Do. Compatible with existing Pinboard task records.
+   Demo records are intentionally isolated from the real workspace. */
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const demo = new URLSearchParams(location.search).has('demo');
+  const key = demo ? 'kypy.todo.reference.demo.v1' : 'seedlin.personal.v1';
+  const projectKey = demo ? 'kypy.todo.reference.demo.projects.v1' : 'kypy.todo.projects.v1';
+  const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const offset = n => { const d = new Date(); d.setDate(d.getDate()+n); return day(d); };
+  const title = t => (t.title || t.text || 'Untitled task').trim();
+  const category = t => t.category || 'Personal';
+  const priority = t => ['High','Medium','Low'].includes(t.priority) ? t.priority : 'Medium';
+  const stage = t => t.done ? 'done' : t.stage === 'doing' ? 'doing' : 'todo';
+  const isSoon = t => !t.done && Boolean(t.date) && t.date >= day() && t.date <= offset(2);
+  const status = message => { $('status').textContent = message; };
+  const iconPaths = {calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',circle:'<circle cx="12" cy="12" r="9"/>',doing:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'};
+  function icon(k){const box=document.createElement('span');box.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[k]}</svg>`;return box.firstElementChild;}
+  const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
+  const button=(txt,fn,cls)=>{const b=node('button',txt,cls);b.type='button';b.onclick=fn;return b;};
+  let editing=null, filter='Today', project='', selectedDate='', view='grid', month=new Date();month.setDate(1);
+  const demoProjects=['Website Redesign','Team Events','Product Launch'];
+  const defaultCategories=['Personal','Work','Project','Learning','Health','Other'];
+  const palette=[['#ebe1fa','#7032bc','#8c59e8'],['#dff5e8','#11794c','#21bd67'],['#e1edfc','#195cae','#347ee7'],['#e2f3fa','#126e8b','#2ea9c6'],['#fff0d8','#966609','#e8ae31']];
+  function color(c){const fixed={'Website Redesign':0,'Team Events':1,'Product Launch':2,'Product':0,'Planning':2,'Team':1,'Communication':2,'Documents':3,'Workspace':2};return palette[fixed[c] ?? [...c].reduce((a,x)=>a+x.charCodeAt(0),0)%palette.length];}
+  function seed(){
+    // Dates are relative to the first demo visit; all statistics are calculated.
+    const rows=[
+      ['Finalise project plan for website redesign','Website Redesign',0,'16:00','High','todo'],
+      ['Prepare for team sync meeting','Team',0,'17:00','Medium','doing'],
+      ['Review and reply to important emails','Communication',0,'17:30','Low','done'],
+      ['Update event checklist in EventMate','Team Events',0,'18:00','High','todo'],
+      ['Sync project documents to workspace','Documents',0,'18:30','Low','done'],
+      ['Draft product update notes','Product',4,'','High','todo'],
+      ["Plan next month’s goals",'Planning',6,'','Medium','todo'],
+      ['Design homepage banner','Website Redesign',1,'','High','doing'],
+      ['Collect feedback from team','Team',2,'','Medium','doing'],
+      ['Set up project workspace','Workspace',-2,'','Low','done'],
+      ['Share meeting agenda','Team',-1,'','Low','done'],
+      ['Review homepage layout','Website Redesign',-3,'','Medium','done'],
+      ['Confirm event venue','Team Events',-4,'','Medium','done'],
+      ['Review launch assets','Product Launch',-5,'','Low','done'],
+      ['Publish project notes','Website Redesign',-6,'','Low','done'],
+      ['Update project milestones','Website Redesign',-2,'','Low','done'],
+      ['Check event registrations','Team Events',-3,'','Low','done'],
+      ['Prepare launch checklist','Product Launch',-4,'','Low','done'],
+      ['Confirm team availability','Team Events',-5,'','Low','done'],
+      ['Review outstanding design feedback','Website Redesign',-1,'','Medium','todo']
+    ];
+    return rows.map(([name,c,n,time,p,s],i)=>({id:`reference-task-${i}`,task:true,title:name,text:name,details:'',category:c,date:offset(n),time,priority:p,stage:s,done:s==='done',...(s==='done'?{completedAt:new Date(`${offset(n)}T12:00:00`).toISOString()}:{}),lead:0,alarmAt:null}));
   }
-}
-el('form').onsubmit = event => {
-  event.preventDefault();
-  const text = el('#entry').value.trim();
-  const date = el('#due').value;
-  const time = el('#dueTime').value;
-  const alarm = el('#alarm').value;
-  if ((time || alarm) && !date) return invalid('#due', 'Choose a due date.');
-  if (alarm && !time) return invalid('#dueTime', 'Choose a time for the alarm.');
-  const dueAt = date && time ? new Date(date + 'T' + time).getTime() : null;
-  const lead = Number(alarm);
-  const alarmAt = alarm === '' ? null : dueAt - lead * 60000;
-  if (alarmAt !== null && !(alarmAt > Date.now())) return invalid('#dueTime', 'Choose a future reminder time.');
-  if (alarmAt) enableSound();
-  if (text && save(items => {
-    const task = editingTaskId ? items.find(item => item.task && item.id === editingTaskId) : null;
-    if (editingTaskId && !task) throw new Error('Task no longer exists');
-    const record = task || {id:crypto.randomUUID(),task:true,done:false};
-    Object.assign(record,{title:text,text,details:el('#details').value.trim(),date,time,lead,alarmAt,priority:el('#priority').value,category:el('#category').value,stage:el('#todoState').value,done:el('#todoState').value==='done'});if(record.done)record.completedAt=record.completedAt||new Date().toISOString();else delete record.completedAt;
-    if (task) delete record.dismissed;
-    else items.push(record);
-  })) {
-    editingTaskId = null;
-    el('form button').textContent = '＋ Add task';
-    event.target.reset();
-    el('form h2').textContent='New task';
-    renderTasks();
-  }
-};
-window.addEventListener('storage', event => {
-  if (event.key === key || event.key === null) renderTasks();
-});
-el('#todoNew').onclick=()=>el('#newTask').click();el('#todoSort').onchange=renderTasks;el('#todoPrev').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderTasks()};el('#todoNext').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderTasks()};el('#todoCalendarReset').onclick=()=>{chosenDate='';renderTasks()};renderTasks();
-
-function invalid(selector, message) {
-  const field = el(selector);
-  field.setCustomValidity(message);
-  field.reportValidity();
-  field.setCustomValidity('');
-}
-let audio;
-function enableSound() {
-  try {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (Audio) {
-      audio ||= new Audio();
-      audio.resume().catch(() => {});
-    }
-  } catch { /* Visual reminders also work without audio. */ }
-}
-function chime() {
-  if (audio?.state !== 'running') return;
-  const tone = audio.createOscillator();
-  const gain = audio.createGain();
-  const now = audio.currentTime;
-  tone.connect(gain);
-  gain.connect(audio.destination);
-  tone.frequency.setValueAtTime(660, now);
-  tone.frequency.setValueAtTime(880, now + .18);
-  gain.gain.setValueAtTime(.14, now);
-  gain.gain.exponentialRampToValueAtTime(.001, now + .65);
-  tone.start(now);
-  tone.stop(now + .65);
-  tone.onended = () => { tone.disconnect(); gain.disconnect(); };
-}
-function refreshReminders() {
-  let due;
-  try {
-    due = read().filter(task => task.task && !task.done && task.alarmAt && task.alarmAt <= Date.now() && !task.dismissed);
-  } catch { return; }
-  const panel = el('#alerts');
-  for (const row of Array.from(panel.children)) {
-    if (!due.some(task => task.id === row.dataset.id)) row.remove();
-  }
-  for (const task of due) {
-    if (Array.from(panel.children).some(row => row.dataset.id === task.id)) continue;
-    const row = document.createElement('div');
-    row.className = 'reminder';
-    row.dataset.id = task.id;
-    const label = document.createElement('strong');
-    label.textContent = 'Reminder · ' + (task.title || task.text) + ' · Due ' + task.date + ' at ' + task.time;
-    const dismiss = document.createElement('button');
-    dismiss.textContent = 'Dismiss';
-    dismiss.onclick = () => {
-      if (save(items => {
-        const current = items.find(item => item.id === task.id);
-        if (current) current.dismissed = true;
-      })) refreshReminders();
-    };
-    row.append(label, dismiss);
-    panel.append(row);
-    chime();
-  }
-}
-setInterval(refreshReminders, 1000);
-document.addEventListener('visibilitychange', refreshReminders);
-window.addEventListener('focus', refreshReminders);
-refreshReminders();
-
-function renderTodoDashboard(tasks,shown){const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};const btn=(txt,fn)=>{const n=node('button',txt);n.type='button';n.onclick=fn;return n};const board=el('#todoKanban');board.replaceChildren();for(const [stage,label] of [['todo','To Do'],['doing','Doing'],['done','Done']]){const group=shown.filter(t=>taskStage(t)===stage),col=node('section','','todo-column '+stage);col.append(node('h3',label+' ('+group.length+')'));for(const t of group){const card=node('article','','todo-card');card.append(node('strong',t.title||t.text||'Untitled'),node('small',[t.category||'Personal',t.date||'No due date',t.priority||'Medium'].join(' · ')));const select=node('select');select.setAttribute('aria-label','Change task status');for(const [v,l] of [['todo','To Do'],['doing','Doing'],['done','Done']])select.append(new Option(l,v));select.value=stage;select.onchange=()=>{if(save(items=>{const a=items.find(x=>x.task&&x.id===t.id);if(a){a.stage=select.value;a.done=a.stage==='done';if(a.done)a.completedAt=a.completedAt||new Date().toISOString();else delete a.completedAt}}))renderTasks()};card.append(select);col.append(card)}col.append(btn('＋ Add task',()=>{el('#newTask').click();el('#todoState').value=stage}));board.append(col)}
-const cats=el('#todoCategories');cats.replaceChildren();for(const c of [...new Set(tasks.map(t=>t.category||'Personal'))]){const b=btn(c+' ('+tasks.filter(t=>(t.category||'Personal')===c).length+')',()=>{chosenCategory=chosenCategory===c?'':c;chosenDate='';taskFilter='All tasks';renderTasks()});b.setAttribute('aria-pressed',String(chosenCategory===c));cats.append(b)}
-el('#todoListTitle').textContent=chosenDate?'Tasks · '+chosenDate:chosenCategory?chosenCategory+' tasks':taskFilter==='All tasks'?'My To-Do List':taskFilter;
-const cal=el('#todoCalendar');cal.replaceChildren();el('#todoMonth').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});for(const day of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])cal.append(node('small',day));const first=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1),last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();for(let i=0;i<first.getDay();i++)cal.append(node('span'));for(let i=1;i<=last;i++){const d=localDay(new Date(first.getFullYear(),first.getMonth(),i)),count=tasks.filter(t=>!t.done&&t.date===d).length;const b=btn(String(i),()=>{chosenDate=chosenDate===d?'':d;chosenCategory='';taskFilter='All tasks';renderTasks()});if(count)b.classList.add('has-task');if(d===dateKey())b.classList.add('is-today');if(d===chosenDate)b.classList.add('is-selected');b.setAttribute('aria-label',d+' · '+count+' open tasks');cal.append(b)}
-const reminders=el('#todoUpcoming');reminders.replaceChildren();const upcoming=tasks.filter(t=>!t.done&&t.alarmAt&&!t.dismissed).sort((a,b)=>a.alarmAt-b.alarmAt).slice(0,5);if(!upcoming.length)reminders.append(node('p','No active reminders.'));for(const t of upcoming){const row=node('div','','todo-reminder');row.append(node('strong',t.title||t.text),node('small',new Date(t.alarmAt).toLocaleString()));reminders.append(row)}const completed=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(100*completed/tasks.length):0;el('#todoPercent').textContent=pct+'%';el('#todoProgress').value=pct;el('#todoProgressText').textContent=completed+' of '+tasks.length+' tasks completed (all time).'}
+  function read(){const raw=localStorage.getItem(key);if(raw===null&&demo){const a=seed();localStorage.setItem(key,JSON.stringify(a));return a;}const data=JSON.parse(raw||'[]');if(!Array.isArray(data))throw Error('Invalid task storage.');return data;}
+  function readProjects(){const raw=localStorage.getItem(projectKey);if(raw===null)return demo?[...demoProjects]:[];const a=JSON.parse(raw);return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[];}
+  function tasks(){return read().filter(t=>t&&t.task&&typeof t.id==='string');}
+  function change(fn){try{const items=read();fn(items);localStorage.setItem(key,JSON.stringify(items));return true;}catch(e){status('Could not save tasks in this browser. Existing data was not replaced.');return false;}}
+  function update(id,fn){return change(items=>{const t=items.find(x=>x.task&&x.id===id);if(!t)throw Error('Task no longer exists.');fn(t);});}
+  function setStage(t,s){t.stage=s;t.done=s==='done';if(t.done)t.completedAt=t.completedAt||new Date().toISOString();else delete t.completedAt;}
+  function setFilter(f){filter=f;project='';selectedDate='';render();}
+  function matches(t, f){switch(f){case 'Today':return t.date===day();case 'Upcoming':return !t.done&&Boolean(t.date)&&t.date>day();case 'Important':return !t.done&&priority(t)==='High';case 'Completed':return t.done;case 'Due Soon':return isSoon(t);case 'Overdue':return !t.done&&Boolean(t.date)&&t.date<day();default:return true;}}
+  function searchMatch(t){const q=$('taskSearch').value.trim().toLowerCase();return [title(t),t.details,t.text,category(t),priority(t)].join(' ').toLowerCase().includes(q)&&(!project||category(t)===project)&&(!selectedDate||t.date===selectedDate);}
+  function sorted(a){const mode=$('todoSort').value,rank={High:0,Medium:1,Low:2};return [...a].sort((x,y)=>mode==='name'?title(x).localeCompare(title(y)):mode==='priority'?rank[priority(x)]-rank[priority(y)]||title(x).localeCompare(title(y)):String(x.date||'9999').localeCompare(String(y.date||'9999'))||String(x.time||'99').localeCompare(String(y.time||'99')));}
+  function chip(t,kind){if(kind==='priority')return node('span',priority(t),`chip priority-chip priority-${priority(t).toLowerCase()}`);const c=category(t),[bg,ink]=color(c),n=node('span',c,'chip category-chip');n.style.setProperty('--chip-bg',bg);n.style.setProperty('--chip-ink',ink);return n;}
+  function formatDue(t,compact=false){if(t.done&&!compact)return 'Completed';if(!t.date)return 'No due date';const d=new Date(`${t.date}T${t.time||'12:00'}`);if(Number.isNaN(d.getTime()))return t.date;const label=t.date===day()&&!compact?'Today':d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});return label+(!compact&&t.time?', '+d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).toUpperCase():'');}
+  function dueNode(t,compact){const d=node('span',undefined,'due');d.append(icon('calendar'),node('span',formatDue(t,compact)));return d;}
+  function taskName(t){const wrap=node('div',undefined,'task-name');const label=node('label');const c=node('input');c.type='checkbox';c.checked=Boolean(t.done);c.setAttribute('aria-label',(t.done?'Reopen ':'Complete ')+title(t));c.onchange=()=>{if(update(t.id,x=>setStage(x,c.checked?'done':'todo')))render();else c.checked=!c.checked;};label.append(c);const b=button(title(t),()=>openEditor(t),'title-button');b.title='Edit '+title(t);wrap.append(label,b);return wrap;}
+  function row(t){const r=node('li',undefined,'task-row'+(t.done?' is-done':''));r.append(taskName(t),chip(t,'category'),chip(t,'priority'),dueNode(t,false));return r;}
+  function card(t){const a=node('article',undefined,'task-card'+(t.done?' is-done':''));const meta=node('div',undefined,'card-meta');meta.append(chip(t,'category'),dueNode(t,true),chip(t,'priority'));a.append(taskName(t),meta);return a;}
+  function renderProjects(all){const box=$('projects');box.replaceChildren();const configured=readProjects();const names=demo?configured:[...new Set([...configured,...all.map(category)])];for(const c of names){const b=button(undefined,()=>{project=project===c?'':c;selectedDate='';filter='All';render();},'project-filter');b.setAttribute('aria-pressed',String(project===c));const dot=node('i',undefined,'project-dot');dot.style.background=color(c)[2];dot.setAttribute('aria-hidden','true');b.append(dot,node('span',c),node('output',String(all.filter(t=>category(t)===c).length)));box.append(b);}}
+  function renderCalendar(all){const grid=$('todoCalendar');grid.replaceChildren();$('todoMonth').textContent=month.toLocaleDateString('en-AU',{month:'long',year:'numeric'});for(const d of ['Su','Mo','Tu','We','Th','Fr','Sa'])grid.append(node('small',d));const first=new Date(month.getFullYear(),month.getMonth(),1),start=new Date(first);start.setDate(1-first.getDay());const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),total=Math.ceil((first.getDay()+last)/7)*7;for(let i=0;i<total;i++){const d=new Date(start);d.setDate(start.getDate()+i);const date=day(d),count=all.filter(t=>!t.done&&t.date===date).length;const b=button(String(d.getDate()),()=>{selectedDate=selectedDate===date?'':date;project='';filter='All';render();});b.setAttribute('aria-label',`${d.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}, ${count} open tasks`);b.setAttribute('aria-pressed',String(selectedDate===date));if(d.getMonth()!==month.getMonth())b.classList.add('outside');if(date===day())b.classList.add('today');if(date===selectedDate)b.classList.add('selected');if(count)b.classList.add('has-task');grid.append(b);}}
+  function renderKanban(all){const board=$('todoKanban');board.replaceChildren();for(const [s,name,ico] of [['todo','To Do','circle'],['doing','Doing','doing'],['done','Done','check']]){let group=all.filter(t=>stage(t)===s);if(demo&&filter==='Today'&&!project&&!selectedDate&&!$('taskSearch').value.trim()){const order=s==='todo'?['Draft product update notes',"Plan next month’s goals"]:s==='doing'?['Design homepage banner','Collect feedback from team']:['Set up project workspace','Share meeting agenda'];group=[...group].sort((a,b)=>(order.indexOf(title(a))<0?99:order.indexOf(title(a)))-(order.indexOf(title(b))<0?99:order.indexOf(title(b))));}const lane=node('section',undefined,`lane ${s}`),h=node('h2'),cards=node('div',undefined,'lane-cards');h.append(icon(ico),node('span',name),node('small',`(${group.length})`));for(const t of group)cards.append(card(t));if(!group.length)cards.append(node('p','No tasks','empty'));lane.append(h,cards);board.append(lane);}}
+  function renderProgress(all){const first=offset(-6),today=day(),week=all.filter(t=>t.date&&t.date>=first&&t.date<=today),done=week.filter(t=>t.done).length,pct=week.length?Math.round(100*done/week.length):0;$('ring').style.setProperty('--pct',pct+'%');$('ring').setAttribute('aria-label',`Weekly completion ${pct} percent`);$('todoPercent').textContent=pct+'%';$('todoProgressText').textContent=`${done} of ${week.length} tasks done`;$('todoProgressText').title='Tasks due in the last seven days, including today';$('dueSoonCount').textContent=all.filter(isSoon).length+' due soon';}
+  function render(){try{const all=tasks();document.querySelectorAll('[data-count]').forEach(n=>n.textContent=all.filter(t=>matches(t,n.dataset.count)).length);document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(!project&&!selectedDate&&(b.dataset.filter===filter||(b.dataset.filter==='All'&&filter==='Today')))));const base=sorted(all.filter(searchMatch)),shown=base.filter(t=>matches(t,filter));let list=shown;if(view==='list'&&filter==='Today'&&!project&&!selectedDate)list=base;const rows=$('taskRows');rows.replaceChildren(...list.map(row));$('empty').hidden=Boolean(list.length);$('listTitle').textContent=selectedDate?`Tasks · ${selectedDate}`:project?`${project} tasks`:filter==='Today'&&view==='grid'?"Today's Tasks":filter==='All'||view==='list'&&filter==='Today'?'All Tasks':`${filter} Tasks`;$('listSummary').textContent=`${list.length} ${list.length===1?'task':'tasks'} · ${list.filter(t=>!t.done).length} remaining`;$('viewAll').textContent=filter==='All'&&!project&&!selectedDate?'Today':'View all';renderProjects(all);renderCalendar(all);renderKanban(filter==='Today'&&!project&&!selectedDate?base:shown);renderProgress(all);refreshReminders();}catch(e){status('Unable to read saved tasks. Your stored data has not been changed.');console.error(e);}}
+  function setOptions(selected){const names=[...new Set([...defaultCategories,...readProjects(),...tasks().map(category),...(selected?[selected]:[])])];$('category').replaceChildren(...names.map(n=>new Option(n,n)));$('category').value=selected||'Personal';}
+  function openEditor(t=null){try{editing=t?.id||null;$('taskForm').reset();setOptions(t?category(t):project||'Personal');$('formTitle').textContent=t?'Edit Task':'New Task';$('saveTask').textContent=t?'Save Changes':'Add Task';$('deleteTask').hidden=!t;$('formError').textContent='';$('entry').value=t?title(t):'';$('details').value=t?(t.details??(t.title&&t.text!==t.title?t.text:''))||'':'';$('priority').value=t?priority(t):'Medium';$('todoState').value=t?stage(t):'todo';$('due').value=t?.date||selectedDate||day();$('dueTime').value=t?.time||'';$('alarm').value=t?.alarmAt?String(t.lead||0):'';$('taskFormWrap').hidden=false;$('newTask').setAttribute('aria-expanded','true');$('taskFormWrap').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});requestAnimationFrame(()=>$('entry').focus({preventScroll:true}));}catch(e){status('Could not open the task editor.');}}
+  function closeEditor(){editing=null;$('taskFormWrap').hidden=true;$('newTask').setAttribute('aria-expanded','false');$('formError').textContent='';$('newTask').focus({preventScroll:true});}
+  $('newTask').onclick=()=>openEditor();$('closeForm').onclick=closeEditor;$('cancelTask').onclick=closeEditor;
+  $('taskForm').onsubmit=e=>{e.preventDefault();const text=$('entry').value.trim(),date=$('due').value,time=$('dueTime').value,alarm=$('alarm').value,lead=Number(alarm),error=$('formError');error.textContent='';if(!text){error.textContent='Enter a task name.';return;}if((time||alarm!=='')&&!date){error.textContent='Choose a due date.';$('due').focus();return;}if(alarm!==''&&!time){error.textContent='Choose a time for the reminder.';$('dueTime').focus();return;}const alarmAt=alarm===''?null:new Date(`${date}T${time}`).getTime()-lead*60000;if(alarmAt!==null&&(!Number.isFinite(alarmAt)||alarmAt<=Date.now())){error.textContent='Choose a future reminder time.';return;}if(alarmAt)enableSound();const wasEdit=Boolean(editing),id=editing||uid();if(change(items=>{let t=editing?items.find(x=>x.task&&x.id===editing):null;if(editing&&!t)throw Error('Task not found');if(!t){t={id,task:true};items.push(t);}Object.assign(t,{title:text,text,details:$('details').value.trim(),date,time,lead,alarmAt,priority:$('priority').value,category:$('category').value});setStage(t,$('todoState').value);delete t.dismissed;})){closeEditor();filter='All';project='';selectedDate='';$('taskSearch').value='';render();status(wasEdit?'Task updated.':'New task added.');}else error.textContent='Save failed. Your changes have not been stored.';};
+  $('deleteTask').onclick=()=>{if(!editing||!confirm('Delete this task?'))return;const id=editing;if(change(items=>{const i=items.findIndex(t=>t.task&&t.id===id);if(i>=0)items.splice(i,1);})){closeEditor();render();status('Task deleted.');}};
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));$('taskSearch').oninput=render;$('todoSort').onchange=render;$('viewAll').onclick=()=>setFilter(filter==='All'&&!project&&!selectedDate?'Today':'All');
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('dashboard').classList.toggle('list-mode',view==='list');render();});
+  $('todoPrev').onclick=()=>{month.setMonth(month.getMonth()-1);render();};$('todoNext').onclick=()=>{month.setMonth(month.getMonth()+1);render();};
+  $('newProject').onclick=()=>{$('projectForm').reset();$('projectError').textContent='';$('projectDialog').showModal();$('projectName').focus();};$('cancelProject').onclick=()=>$('projectDialog').close();$('projectForm').onsubmit=e=>{e.preventDefault();const name=$('projectName').value.trim();if(!name)return;try{const a=readProjects();if([...a,...tasks().map(category)].some(x=>x.toLowerCase()===name.toLowerCase())){$('projectError').textContent='This project already exists.';return;}localStorage.setItem(projectKey,JSON.stringify([...a,name]));$('projectDialog').close();render();status('Project created.');}catch{$('projectError').textContent='Unable to save project.';}};
+  let audio;function enableSound(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audio ||= new Audio();audio.resume().catch(()=>{});}}catch{}}
+  function chime(){if(audio?.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.setValueAtTime(660,n);o.frequency.setValueAtTime(880,n+.18);g.gain.setValueAtTime(.1,n);g.gain.exponentialRampToValueAtTime(.001,n+.6);o.start(n);o.stop(n+.6);o.onended=()=>{o.disconnect();g.disconnect();};}
+  const sounded=new Set();let lastNotice='';function refreshReminders(){try{const due=tasks().filter(t=>!t.done&&t.alarmAt&&t.alarmAt<=Date.now()&&!t.dismissed),signature=due.map(t=>t.id+':'+t.alarmAt+':'+title(t)).join('|');$('notificationDot').hidden=!due.length;if(signature===lastNotice)return;lastNotice=signature;const menu=$('notifications');menu.replaceChildren();if(!due.length)menu.append(node('p','No reminders due.'));for(const t of due){const r=node('div',undefined,'notice');r.append(node('strong',title(t)),node('p',`Due ${formatDue(t)}`),button('Dismiss',()=>{if(update(t.id,x=>x.dismissed=true)){refreshReminders();status('Reminder dismissed.');}}));menu.append(r);const k=t.id+':'+t.alarmAt;if(!sounded.has(k)){sounded.add(k);status('Reminder: '+title(t));chime();}}}catch{}}
+  setInterval(refreshReminders,1000);window.addEventListener('focus',render);window.addEventListener('storage',e=>{if(e.key===key||e.key===projectKey||e.key===null)render();});
+  document.querySelectorAll('.topbar details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.topbar details[open]').forEach(o=>{if(o!==d)o.open=false;});}));document.addEventListener('click',e=>{document.querySelectorAll('.topbar details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+  $('shareMenu').onclick=()=>{const b=document.querySelector('.kypy-share-trigger');if(b)b.click();else status('Sharing is not available in this session.');};
+  $('storageMenu').onclick=()=>{const b=document.querySelector('.kypy-storage-trigger');if(b)b.click();else status('Storage settings unavailable. Tasks are stored in this browser.');};
+  if(demo){$('demoLabel').hidden=false;$('focusSample').hidden=false;$('resetDemo').hidden=false;$('storageMenu').hidden=true;$('shareMenu').hidden=true;document.querySelectorAll('[data-account-signin],[data-account-signup]').forEach(a=>a.hidden=true);$('demoLink').href=location.pathname;$('demoLink').textContent='Exit demo';document.querySelectorAll('[data-demo-route]').forEach(a=>{const k=a.dataset.demoRoute;a.href=k==='tasks'?'?demo=1':k==='board'?'../whiteboard/?demo=1':'../../demo.html#'+k;});$('resetDemo').onclick=()=>{if(!confirm('Reset demo tasks? Your real workspace will not be changed.'))return;try{localStorage.removeItem(key);localStorage.removeItem(projectKey);closeEditor();filter='Today';project='';selectedDate='';$('taskSearch').value='';render();status('Demo reset.');}catch{status('Could not reset demo.');}};}
+  render();
+})();
