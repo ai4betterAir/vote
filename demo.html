@@ -12,7 +12,7 @@
 <dialog id="modal"><form id="form"><h2 id="heading"></h2><div id="fields"></div><div class="row"><button type="button" onclick="modal.close()">Cancel</button><button class="fill" id="save">Save</button></div></form></dialog>
 <script>
 const pages={
-home:['Home','⌂','#00785f'],pins:['Pinboard','📌','#985309'],board:['WeavlyBoard','✎','#00766d','WeavlyBoard',78,218],tasks:['My To-Do','☑','#075eca','My_To_Do',76,250],docs:['Documents','▤','#682ac3','Documents',77,184],files:['My Files','▰','#ab154b','My_Files',81,238],projects:['Team Projects','▦','#095cca','Team_Projects',74,225],events:['EventMate','▣','#a94d00','EventMate',90,186],polls:['Polls & Decisions','▥','#007338','Polls_and_Decisions',71,206],meet:['Meet & Greet','◉','#6024bf','Meet_and_Greet',72,240],chat:['ChatMates','☵','#075cc4','ChatMate',83,197],calendar:['Calendar','◫','#00669a'],reports:['Reports','▥','#00785f'],profile:['My profile','◯','#00785f']};
+home:['Home','⌂','#00785f'],pins:['Pinboard','📌','#985309'],board:['WeavlyBoard','<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M12 16v3m-5 3 5-3 5 3"/></svg>','#00766d','WeavlyBoard',78,218],tasks:['My To-Do','☑','#075eca','My_To_Do',76,250],docs:['Documents','▤','#682ac3','Documents',77,184],files:['My Files','▰','#ab154b','My_Files',81,238],projects:['Team Projects','▦','#095cca','Team_Projects',74,225],events:['EventMate','▣','#a94d00','EventMate',90,186],polls:['Polls & Decisions','▥','#007338','Polls_and_Decisions',71,206],meet:['Meet & Greet','◉','#6024bf','Meet_and_Greet',72,240],chat:['ChatMates','☵','#075cc4','ChatMate',83,197],calendar:['Calendar','◫','#00669a'],reports:['Reports','▥','#00785f'],profile:['My profile','◯','#00785f']};
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function day(n=0){let d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 const fmt=d=>new Date(d+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
@@ -48,7 +48,7 @@ function list(){
 let q=$('search').value.toLowerCase();
 $('items').innerHTML=data[page].map((r,i)=>r.join(' ').toLowerCase().includes(q)?card(r,i):'').join('')||'<p>No matches</p>'}
 function render(){
-page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home';
+page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home';if(page==='board'){location.replace('components/whiteboard/?demo=1');return;}
 let [name,icon,tone,img,start,end]=pages[page];
 document.documentElement.style.setProperty('--tone',tone);document.documentElement.style.setProperty('--wash',tone+'14');
 document.title=name+' · Kypy Demo';
