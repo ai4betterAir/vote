@@ -5,14 +5,15 @@ const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).
 const cents=n=>Math.round(Number(n||0)*100);
 const uid=()=>crypto.randomUUID();
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
-const groupOf=t=>['Group Gathering','Group Meeting','Group Outing','Group Trip','Group Activity'].includes(t)?'Group':['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'].includes(t)?'Sports':['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'].includes(t)?'FnF':['Class Party','Class Event','School Excursion','Reunion'].includes(t)?'Class':'Others';
-const groupTypes={Group:['Group Gathering','Group Meeting','Group Outing','Group Trip','Group Activity'],Sports:['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'],FnF:['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'],Class:['Class Party','Class Event','School Excursion','Reunion'],Others:['Other','Community Event','Celebration','Workshop']};
+const groupOf=t=>['Conference','Seminar','Workshop','Training','Class','Meeting','Gathering','Outing','Trip','Other Activity','Group Gathering','Group Meeting','Group Outing','Group Trip','Group Activity'].includes(t)?'Group':['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'].includes(t)?'Sports':['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'].includes(t)?'FnF':['Class Party','Class Event','School Excursion','Reunion'].includes(t)?'Class':'Others';
+const groupTypes={Group:['Conference','Seminar','Workshop','Training','Class','Meeting','Gathering','Outing','Trip','Other Activity'],Sports:['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'],FnF:['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'],Class:['Class Party','Class Event','School Excursion','Reunion'],Others:['Other','Community Event','Celebration']};
 const icons={Badminton:'🏸',Football:'⚽',BBQ:'🍖','Class Party':'🎉',Other:'📅','Other Sports':'🏅','Friends & Family':'🤝','Class Event':'🎓'};
 const fields={Badminton:[['courts','Courts',2],['venue','Court fee (AUD)',0],['tube','Shuttle tube price (AUD)',0],['quantity','Shuttles per tube',12],['used','Individual shuttles used',0]],Football:[['venue','Pitch hire (AUD)',0],['equipment','Equipment cost (AUD)',0],['team','Players per team',11]],BBQ:[['venue','Venue fee (AUD)',0],['food','Food and drinks (AUD)',0],['equipment','Other expenses (AUD)',0]],'Class Party':[['venue','Venue / room fee (AUD)',0],['food','Food and drinks (AUD)',0],['activities','Games and activities (AUD)',0],['equipment','Decorations and other costs (AUD)',0]],Other:[['venue','Venue fee (AUD)',0],['equipment','Other expenses (AUD)',0]]};
 const key='eventmate-dashboard-v1';
 fields['Other Sports']=[...fields.Other];fields['Friends & Family']=[...fields.BBQ];fields['Class Event']=[...fields['Class Party']];
 for(const [group,types] of Object.entries(groupTypes))for(const type of types){if(!fields[type])fields[type]=['Group','FnF'].includes(group)?[...fields.BBQ]:group==='Class'?[...fields['Class Party']]:[...fields.Other];if(!icons[type])icons[type]=group==='Group'?'👥':group==='Sports'?'🏅':group==='FnF'?'🎉':group==='Class'?'🎓':'📅';}
-const groupLabels={Group:'Group Events',Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'};
+const groupLabels={Group:'Events',Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'};
+const legacyGroupTypes={'Group Gathering':'Gathering','Group Meeting':'Meeting','Group Outing':'Outing','Group Trip':'Trip','Group Activity':'Other Activity'};
 let events=[], selected=null,filter='Dashboard',category='',query='';
 let calendarDate=new Date();calendarDate.setDate(1);let pickedDate=today();
 try{
@@ -20,6 +21,7 @@ try{
  if(stored){const s=JSON.parse(stored);events=s.events;selected=s.selected;}
  else {events=JSON.parse(localStorage.getItem('eventmate-groups')||'[]').map(g=>({id:g.id,name:g.name,type:g.sport==='Badminton'?'Badminton':/football|soccer/i.test(g.sport||'')?'Football':/bbq/i.test(g.name)?'BBQ':/class party/i.test(g.name)?'Class Party':'Other',repeat:g.frequency||'One-off',venue:g.venue||'',date:'',time:'',capacity:Number(g.capacity)||12,fee:0,open:true,settings:{courts:Number(g.sportSetup?.usualCourts)||2,venue:Number(g.sportSetup?.courtBookingCost||g.sportSetup?.venueCost)||0,tube:Number(g.sportSetup?.shuttleTubeCost)||0,quantity:Number(g.sportSetup?.shuttlesPerTube)||12},members:[],payments:[],sessions:[],rsvp:{}}));selected=events[0]?.id||null;}
 }catch{}
+for(const e of events){if(legacyGroupTypes[e.type])e.type=legacyGroupTypes[e.type];}
 const current=()=>events.find(e=>e.id===selected);
 const message=t=>{$('message').textContent=t;const d=$('dialog');if(d?.open){let p=$('dialogMessage');if(!p){p=document.createElement('p');p.id='dialogMessage';p.setAttribute('role','status');p.style.color='#a11831';$('dialogBody').prepend(p);}p.textContent=t;}};
 function save(){try{localStorage.setItem(key,JSON.stringify({events,selected}));return true;}catch{message('Browser storage unavailable. Changes could not be saved.');return false;}}
@@ -40,7 +42,7 @@ function dateTile(e){const d=next(e);if(!d)return '<i>'+icons[e.type]+'</i>';con
 function eventList(list){return list.length?list.map(e=>'<button class="event-item '+(e.id===selected?'active':'')+'" data-select="'+esc(e.id)+'">'+dateTile(e)+'<span><b>'+esc(e.name)+'</b><small>'+esc(repeatLabel(e))+' · '+esc(fmt(next(e)))+(e.time?' · '+esc(e.time):'')+'</small></span></button>').join(''):'<div class="empty">No events yet</div>';}
 function render(){
  const e=current();
- $('eventListHeading').textContent=category?({Group:'Group Events',Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'}[category]||category):filter==='Dashboard'?'All events':filter;
+ $('eventListHeading').textContent=category?({Group:'Events',Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'}[category]||category):filter==='Dashboard'?'All events':filter;
  renderCalendar();
  $('todayEvents').innerHTML=eventList(events.filter(x=>next(x)===today()));
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
@@ -95,7 +97,7 @@ function create(existing,group=category){
  const formEl=$('activeForm'),field=n=>formEl.elements.namedItem(n);
  function toggle(id,show){const box=$(id);box.hidden=!show;box.style.display=show?'':'none';}
  function updateSchedule(){const repeat=field('repeat').value,monthly=repeat==='Monthly',weekly=['Weekly','Fortnightly'].includes(repeat);toggle('weeklyOptions',weekly);toggle('monthOptions',monthly);toggle('monthDayOptions',monthly&&field('monthMode').value==='day');toggle('monthWeekOptions',monthly&&field('monthMode').value==='weekday');toggle('monthNote',monthly&&field('monthMode').value==='day');toggle('repeatEnd',repeat!=='One-off');const r={weekday:Number(monthly&&field('monthMode').value==='weekday'?field('monthWeekday').value:field('weekday').value),monthMode:field('monthMode').value,monthDay:Number(field('monthDay').value),ordinal:Number(field('ordinal').value)};const first=firstDate(field('date').value,repeat,r);$('schedulePreview').textContent=first?'First event: '+fmt(first)+(field('time').value?' · '+field('time').value:'')+' · '+repeat+(weekly?' ('+weekdays[r.weekday]+')':''):'';}
- function activity(){const t=field('type').value;const custom=t==='Other Sports'||t==='Other';field('customActivity').closest('label').hidden=!custom;field('customActivity').closest('label').style.display=custom?'':'none';field('customActivity').required=custom; $('typeFields').innerHTML=setupFields(t,t===e.type?e.settings:{});}
+ function activity(){const t=field('type').value;const custom=t==='Other Sports'||t==='Other'||t==='Other Activity';field('customActivity').closest('label').hidden=!custom;field('customActivity').closest('label').style.display=custom?'':'none';field('customActivity').required=custom; $('typeFields').innerHTML=setupFields(t,t===e.type?e.settings:{});}
  field('type').onchange=activity;for(const n of ['repeat','date','weekday','monthMode','monthDay','ordinal','monthWeekday','time','endDate'])field(n).addEventListener('change',updateSchedule);field('date').addEventListener('change',()=>{const d=parseDate(field('date').value);if(Number.isFinite(d.getTime())){field('weekday').value=d.getDay();field('monthWeekday').value=d.getDay();field('monthDay').value=d.getDate();updateSchedule();}});activity();updateSchedule();
 }
 function join(code=''){
