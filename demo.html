@@ -48,7 +48,7 @@ function list(){
 let q=$('search').value.toLowerCase();
 $('items').innerHTML=data[page].map((r,i)=>r.join(' ').toLowerCase().includes(q)?card(r,i):'').join('')||'<p>No matches</p>'}
 function render(){
-page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home';if(page==='board'){location.replace('components/whiteboard/?demo=1');return;}if(page==='tasks'){location.replace('components/my-to-do/?demo=1');return;}if(page==='files'){location.replace('components/archive/?demo=1');return;}if(page==='projects'){location.replace('components/team-management/?demo=1');return;}
+page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home';if(page==='board'){location.replace('components/whiteboard/?demo=1');return;}if(page==='tasks'){location.replace('components/my-to-do/?demo=1');return;}if(page==='files'){location.replace('components/archive/?demo=1');return;}if(page==='projects'){location.replace('components/team-management/?demo=1');return;}if(page==='events'){location.replace('components/event-management/?demo=1');return;}
 let [name,icon,tone,img,start,end]=pages[page];
 document.documentElement.style.setProperty('--tone',tone);document.documentElement.style.setProperty('--wash',tone+'14');
 document.title=name+' · Kypy Demo';
