@@ -22,3 +22,37 @@ html[data-kypy-reference] body :is(.meeting-nav,.files-side,.poll-side,.wb-left,
 @media(min-width:1200px){html[data-kypy-reference=meetings] .meeting-shell{grid-template-columns:16% minmax(0,1fr) 28%!important}html[data-kypy-reference=archive] .files-shell{grid-template-columns:16% minmax(0,1fr) 23%!important}html[data-kypy-reference=whiteboard] .wb-shell{grid-template-columns:16% minmax(0,1fr) 19%!important}html[data-kypy-reference=voting] .poll-layout{grid-template-columns:17% minmax(0,1fr)!important}}
 @media(max-width:1100px){.kypy-ref-art{display:none}html[data-kypy-reference] body>:is(.navy-hero,.hero){min-height:100px!important;padding:15px 18px!important}}
 @media(max-width:650px){html[data-kypy-reference] body>:is(.navy-hero,.hero){flex-wrap:wrap!important}html[data-kypy-reference] .navy-actions{max-width:100%;justify-content:flex-start!important}}
+
+/* Compact workspace chrome: reserve vertical space for actual work. */
+html[data-kypy-reference] body > :is(.navy-nav,.top){min-height:56px!important;height:auto!important;padding:5px 16px!important;gap:8px!important;border-radius:0!important;margin:0!important}
+html[data-kypy-reference] body > .navy-nav > a:first-child img,html[data-kypy-reference] body > .top .logo img{width:132px!important;max-height:43px!important;height:auto!important}
+html[data-kypy-reference] body > .navy-nav .surma-links{gap:5px!important}
+html[data-kypy-reference] body > .navy-nav .surma-links > a,html[data-kypy-reference] body > .navy-nav .surma-links > details > summary{min-height:34px!important;padding:6px 9px!important;font-size:13px!important}
+html[data-kypy-reference] body > .navy-nav .surma-auth{gap:6px!important}
+html[data-kypy-reference] body > .navy-nav .surma-auth :is(a,button),html[data-kypy-reference] body > .top .auth a{min-height:34px!important;padding:6px 10px!important;font-size:13px!important}
+html[data-kypy-reference] body > :is(.navy-hero,#hero.navy-hero,.hero){min-height:84px!important;padding:8px 20px!important;margin:0 0 6px!important;gap:10px!important}
+html[data-kypy-reference] body > .navy-hero .navy-hero-copy{gap:12px!important}
+html[data-kypy-reference] body > .navy-hero h1,html[data-kypy-reference] body > .hero h1{font-size:clamp(25px,2.2vw,36px)!important;line-height:1.08!important}
+html[data-kypy-reference] body > :is(.navy-hero,.hero) p{font-size:14px!important;line-height:1.3!important}
+html[data-kypy-reference] body > .navy-hero .navy-art.infy-tool-mark,html[data-kypy-reference] body > .hero .hero-icon{width:48px!important;height:48px!important;flex:none!important;border-radius:12px!important}
+html[data-kypy-reference] body > .navy-hero .navy-art.infy-tool-mark svg,html[data-kypy-reference] body > .hero .hero-icon svg{width:30px!important;height:30px!important}
+html[data-kypy-reference] body > :is(.navy-hero,.hero) .kypy-ref-art{flex:0 0 clamp(155px,19vw,260px)!important;height:68px!important}
+html[data-kypy-reference] body > .navy-hero .navy-actions{gap:6px!important;padding:0!important}
+html[data-kypy-reference] body > .navy-hero .navy-actions :is(button,a){min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
+html[data-kypy-reference] body > :is(main,.shell,.app-shell){margin-top:0!important;padding-top:0!important;gap:8px!important}
+html[data-kypy-reference] body .surma-bar{padding:7px 9px!important;margin-block:0 6px!important;gap:6px!important}
+html[data-kypy-reference] body .surma-bar :is(input,select,button){min-height:34px!important;padding-block:6px!important;margin-top:0!important}
+html[data-kypy-reference] body :is(.surma-metrics,.stats){margin-block:6px 8px!important;gap:7px!important}
+html[data-kypy-reference] body :is(.surma-metrics,.stats)>div{min-height:0!important;padding:9px 12px!important}
+html[data-kypy-reference] body :is(.surma-metrics,.stats) strong{font-size:24px!important}
+html[data-kypy-reference="my-to-do"] body > .todo-toolbar{padding:6px 9px!important;margin:0 1% 7px!important;gap:6px!important}
+html[data-kypy-reference="my-to-do"] body > .todo-toolbar :is(button,select){padding:6px 10px!important;min-height:34px!important}
+html[data-kypy-reference="my-to-do"] body > .shell > aside #newTask{display:none!important}
+html[data-kypy-reference="my-to-do"] body > .navy-hero .navy-actions{display:none!important}
+html[data-kypy-reference="my-to-do"] body .shell .agenda{margin-bottom:8px!important}
+html[data-kypy-reference="my-to-do"] body .shell .stats>div{padding:9px 12px!important}
+html[data-kypy-reference=workspace] body > .doc-templates{margin-block:0 6px!important;padding-block:5px!important;gap:6px!important}
+html[data-kypy-reference] body > .navy-hero.hidden,html[data-kypy-reference] body > .navy-hero[hidden]{display:none!important}
+@media(min-width:1151px){html[data-kypy-reference] body > .navy-nav{flex-wrap:nowrap!important}html[data-kypy-reference] body > .navy-nav .surma-links{flex-wrap:nowrap!important}}
+@media(max-width:1100px){html[data-kypy-reference] body > :is(.navy-hero,.hero) .kypy-ref-art{display:none!important}}
+@media(max-width:700px){html[data-kypy-reference] body > :is(.navy-nav,.top){padding:6px 10px!important}html[data-kypy-reference] body > :is(.navy-hero,#hero.navy-hero,.hero){min-height:0!important;padding:10px 12px!important}html[data-kypy-reference] body > .navy-nav .surma-links{flex-wrap:wrap!important}html[data-kypy-reference] body > .navy-nav .surma-links > a,html[data-kypy-reference] body > .navy-nav .surma-links > details > summary{font-size:11px!important;padding:5px!important}}
