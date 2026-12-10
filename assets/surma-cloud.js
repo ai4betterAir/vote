@@ -1,4 +1,4 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {createClient} from './vendor/supabase.mjs';
 const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 import {ENABLED} from './surma-cloud-config.js';
 import {cleanDetails,validRecord,importCandidates} from './surma-cloud-data.js';

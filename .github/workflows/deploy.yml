@@ -1,4 +1,4 @@
-name: Deploy OpenPoll to GitHub Pages
+name: Deploy KYPY to GitHub Pages
 
 on:
   push:
@@ -24,6 +24,12 @@ jobs:
     steps:
       - name: Checkout website
         uses: actions/checkout@v4
+      - name: Build pinned local Supabase client
+        run: |
+          mkdir -p assets/vendor
+          npm install --prefix /tmp/kypy-sdk --no-audit --no-fund --save-exact @supabase/supabase-js@2.120.0 esbuild@0.25.12
+          printf 'export { createClient } from "@supabase/supabase-js";\n' > /tmp/kypy-sdk/entry.mjs
+          /tmp/kypy-sdk/node_modules/.bin/esbuild /tmp/kypy-sdk/entry.mjs --bundle --platform=browser --format=esm --minify --outfile=assets/vendor/supabase.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:

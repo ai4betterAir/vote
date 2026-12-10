@@ -1,4 +1,4 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {createClient} from './vendor/supabase.mjs';
 const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 const $=id=>document.getElementById(id);
 const mode=document.body.dataset.authMode,params=new URLSearchParams(location.search),recovery=params.get('mode')==='recovery';
@@ -10,7 +10,7 @@ if(mode==='signup'){const select=$('country'),dial=$('dialCode');const codes=Obj
 form.querySelector('button[type=submit]').disabled=false;
 if(params.get('next')==='polls')document.querySelectorAll('.auth-switch a').forEach(a=>{const u=new URL(a.href);u.searchParams.set('next','polls');a.href=u.href;});
 function message(t,kind='info'){status.textContent=t;status.dataset.kind=kind;status.hidden=false;}
-async function action(fn){if(busy)return;busy=true;form.querySelectorAll('button').forEach(b=>{b.disabled=true;});try{await fn();}catch(e){message(e.message||'Unable to connect. Please try again.','error');}finally{busy=false;form.querySelectorAll('button').forEach(b=>{b.disabled=false;});}}
+async function action(fn){if(busy)return;busy=true;form.querySelectorAll('button').forEach(b=>{b.disabled=true;});try{await fn();}catch(e){message(e instanceof TypeError || e.name==='AuthRetryableFetchError' ? 'Unable to connect. Please try again.' : (e.message||'Unable to connect. Please try again.'),'error');}finally{busy=false;form.querySelectorAll('button').forEach(b=>{b.disabled=false;});}}
 function check(result){if(result.error)throw result.error;return result.data;}
 function passwordFields(){return '<label for="newPassword">New password</label><div class="password-wrap"><input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="12" required><button type="button" data-show="newPassword" aria-pressed="false">Show</button></div><label for="confirmNew">Confirm password</label><div class="password-wrap"><input id="confirmNew" name="confirm" type="password" autocomplete="new-password" minlength="12" required><button type="button" data-show="confirmNew" aria-pressed="false">Show</button></div>';}
 function account(user){$('authHeading').textContent='You’re signed in';$('authSubtitle').textContent='Your KYPY account';form.hidden=true;$('alternate').hidden=true;$('accountPanel').hidden=false;$('accountIdentity').textContent=user.user_metadata?.full_name||user.email||'KYPY member';$('accountEmail').textContent=user.email||'';$('continueLink').href=destination;}

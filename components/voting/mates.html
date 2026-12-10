@@ -297,7 +297,7 @@ Treasurer / কোষাধ্যক্ষ</textarea><p class="muted small">Engl
 <section id="preview" class="panel"><span class="tag">Ballot layout preview</span><h2 style="margin-top:16px">Select your name</h2><p class="muted">These nine first names will be used for identification and candidate choices.</p><div class="field"><label for="previewName">Your name</label><select id="previewName"></select></div><div class="field"><label for="previewLast">Last 4 digits of your registered mobile</label><input id="previewLast" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off" disabled></div><div class="notice">Preview only. Phone verification and ballot submission are disabled until the database is configured.</div><div id="previewQuestions"></div></section>
 </main><footer class="brand-footer mates-brand-footer"><div class="brand-footer-inner"><div><strong>KYPY</strong><p>Election organised by MATES Foundation · Voting platform: KYPY</p></div></div></footer>
 <script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {createClient} from '../../assets/vendor/supabase.mjs';
 const config={url:'https://icdbowlocgwbksstritz.supabase.co',anonKey:'sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX'};
 const db=config.url.startsWith('https://')&&!config.url.includes('HERE')&&!config.anonKey.includes('HERE')?createClient(config.url,config.anonKey):null;
 const fallback=['Masrur','AbdulAhad','Akter','Rubel','Anwar','Numan','Sakil','Shamim','Turab'];
@@ -679,7 +679,7 @@ async function loadAdminDraft(){
  btn.disabled=false;
 }
 
-$('adminToggle').onclick=()=>{if(!db){msg('Configure Supabase to enable administrator access.','error');return}$('admin').classList.toggle('hidden');if(!$('admin').classList.contains('hidden'))$('admin').scrollIntoView({behavior:'smooth',block:'start'})};
+$('adminToggle').onclick=()=>{if(!db){msg('Unable to connect. Please try again.','error');return}$('admin').classList.toggle('hidden');if(!$('admin').classList.contains('hidden'))$('admin').scrollIntoView({behavior:'smooth',block:'start'})};
 $('backBtn').onclick=()=>{history.replaceState(null,'',location.pathname);showElections()};
 $('adminVerifyForm').onsubmit=async ev=>{ev.preventDefault();if(!db)return;const pin=$('adminPin').value;const b=$('adminVerifyBtn');b.disabled=true;const r=await db.rpc('mates_admin_verify',{p_last4:pin});$('adminPin').value='';b.disabled=false;if(r.error||!r.data){msg('Verification failed or temporarily locked. Confirm Masrur’s registered final four digits.','error');return}adminToken=r.data;$('adminVerifyForm').classList.add('hidden');$('adminControls').classList.remove('hidden');await reloadRoster();await loadAdminDraft();msg('Masrur verified as administrator.','ok')};
 $('adminSignOut').onclick=async()=>{if(db&&adminToken)await db.rpc('mates_admin_sign_out',{p_token:adminToken});adminToken=null;adminDraft=null;$('adminVerifyForm').classList.remove('hidden');$('adminControls').classList.add('hidden');msg('Administrator panel locked.','ok')};
