@@ -1,0 +1,64 @@
+/* Documents reference: actual editable interface, not an image. */
+html[data-kypy-v2=workspace] body .app-shell.doc-reference-shell{display:grid!important;grid-template-columns:minmax(210px,18%) minmax(0,1fr)!important;align-items:stretch!important;gap:22px!important;min-height:0!important;margin:0 auto!important;padding:0!important;width:100%!important;max-width:1920px!important}
+.doc-main-area,.doc-content-grid,.doc-right-column{min-width:0}
+html[data-kypy-v2=workspace] .doc-main-area>.navy-hero{display:flex!important;align-items:center;min-height:84px!important;margin:0 0 12px!important;padding:12px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html[data-kypy-v2=workspace] .doc-main-area>.navy-hero:before,html[data-kypy-v2=workspace] .doc-main-area>.navy-hero:after{display:none!important}
+html[data-kypy-v2=workspace] .doc-main-area .navy-hero h1{color:#121832!important;font-style:normal!important;font-size:clamp(32px,3.2vw,48px)!important;line-height:1.1!important}
+html[data-kypy-v2=workspace] .doc-main-area .navy-hero p{color:#202c42!important;font-size:clamp(14px,1.2vw,18px)!important}
+.doc-reference-shell .doc-navigation{display:flex!important;flex-direction:column;gap:6px;padding:20px 14px!important;min-height:0!important;border-radius:23px!important;align-self:stretch}
+.doc-reference-shell .doc-navigation h2{color:#7132db!important;font-size:15px!important;letter-spacing:.08em;text-transform:uppercase;margin:7px 8px 14px}
+.doc-reference-shell .doc-navigation>button{display:flex;align-items:center;gap:4px;min-height:44px;font-size:15px;color:#151d39;text-align:left;padding:9px 11px}
+.doc-reference-shell .doc-navigation>button[aria-pressed=true]{background:#eee5fc;color:#3c1c80}
+.doc-count{margin-left:auto;background:#edf0f4;border-radius:20px;min-width:25px;padding:2px 6px;text-align:center;font-size:12px;color:#27364c}
+.doc-reference-shell .doc-navigation #docNew{display:none}
+html[data-kypy-v2=workspace] body .doc-reference-shell .sidebar{position:static!important;transform:none!important;min-height:0!important;display:flex!important;width:100%!important;padding:0!important;margin:8px 0 0!important;border:0!important;border-top:1px solid #e9e1f4!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.doc-reference-shell .sidebar .section-heading{font-size:14px;color:#7132db!important;letter-spacing:.07em;text-transform:uppercase;margin:12px 3px}
+.doc-reference-shell .doc-folder{border:0;min-height:44px;padding:8px 5px}
+.doc-reference-shell .sidebar-footer{flex-wrap:wrap;margin-top:12px;padding-top:12px}
+.doc-reference-shell .doc-page-browser{margin:10px 0;font-size:13px}
+.doc-reference-shell .doc-page-browser summary,.doc-template-box summary{cursor:pointer;font-weight:700;padding:8px 0}
+.doc-reference-shell .page-list{max-height:240px}
+.doc-reference-shell .doc-storage{margin-top:auto;padding-top:12px}
+.doc-main-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 24px}
+.doc-main-toolbar button,.doc-main-toolbar select,.doc-main-toolbar .search-box{min-height:44px;border:1px solid #e2dfeb;border-radius:12px;background:#fff;color:#151d39;font-weight:650}
+.doc-main-toolbar button{padding:10px 15px;cursor:pointer}
+.doc-main-toolbar .doc-primary{background:#7132db;color:#fff;border-color:#7132db;box-shadow:0 5px 14px #7132db32;font-size:16px}
+.doc-filter-pills{display:flex;gap:7px}
+.doc-filter-pills button{border-radius:24px}
+.doc-filter-pills button[aria-pressed=true]{background:#eae0fb;color:#5821b3;border-color:#d8c6f6}
+.doc-main-toolbar .search-box{flex:1 1 180px;margin:0;padding:8px 12px}
+.doc-sort{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.doc-sort select{padding:8px 12px}
+.doc-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.doc-right-column{display:grid;gap:20px}
+html[data-kypy-v2=workspace] .doc-reference-shell .workspace,html[data-kypy-v2=workspace] .doc-recent,html[data-kypy-v2=workspace] .doc-quick{background:white;border:1px solid #fff;border-radius:20px!important;box-shadow:0 9px 24px #43316b14;min-width:0}
+.doc-reference-shell .workspace{overflow:hidden;padding:0!important;display:block!important}
+.doc-reference-shell .workspace .topbar{padding:10px 14px!important;gap:8px;min-height:48px}
+.doc-reference-shell .workspace .topbar-actions{gap:5px}
+.doc-reference-shell .workspace .topbar-actions button{min-height:30px;font-size:12px;padding:6px 9px}
+.doc-reference-shell .workspace .editor-label{font-size:14px!important}
+.doc-reference-shell .workspace .doc-tab-row,.doc-reference-shell .workspace .doc-toolbar{background:white;padding:8px 12px;gap:6px}
+.doc-reference-shell .workspace .doc-tab-row span{border:0;border-radius:0;border-bottom:2px solid #7132db}
+.doc-reference-shell .workspace .editor-wrap{min-height:345px!important;padding:20px!important;background:white!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.doc-reference-shell .workspace .content-input{min-height:240px!important;font-size:15px;line-height:1.65}
+.doc-reference-shell .workspace .title-input{font-size:clamp(22px,2vw,32px)!important}
+.doc-reference-shell .doc-recent,.doc-reference-shell .doc-quick{padding:18px!important}
+.doc-reference-shell .doc-recent h2,.doc-reference-shell .doc-quick h2{font-size:18px;color:#141b39;margin:0 0 14px}
+.doc-reference-shell .doc-recent th{background:#fff;color:#606a7f;font-size:11px}
+.doc-reference-shell .doc-recent td{padding:9px 6px;font-size:12px}
+.doc-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.doc-quick-grid .doc-action{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;min-height:108px;padding:12px 5px;border:0;border-radius:15px;font-size:12px;font-weight:750;line-height:1.4;color:#151d39;cursor:pointer;background:var(--action-bg)}
+.doc-action:after{content:"";position:absolute;top:0;right:0;width:30px;height:30px;background:var(--action-edge);clip-path:polygon(0 0,100% 100%,0 100%);border-radius:0 0 0 8px}
+.doc-action span{display:grid;place-items:center;width:40px;height:40px;background:white;border-radius:12px;color:var(--action-ink);font-size:23px}
+.doc-action.blue{--action-bg:#e1effd;--action-edge:#a9c9f0;--action-ink:#1765cb}
+.doc-action.violet{--action-bg:#eee5fc;--action-edge:#c9aff4;--action-ink:#7132db}
+.doc-action.rose{--action-bg:#fce2ea;--action-edge:#f4a7bd;--action-ink:#ac1249}
+.doc-action.mint{--action-bg:#dff5e8;--action-edge:#a5dfba;--action-ink:#087e43}
+.doc-template-box{margin-top:12px;color:#5424a0;font-size:13px}
+.doc-template-box .doc-templates{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.doc-template-box .doc-templates button{font-size:12px;min-height:34px;border-radius:9px;padding:5px 8px}
+html[data-theme=dark] .doc-reference-shell :is(.workspace,.doc-quick,.doc-recent,.editor-wrap,.doc-toolbar,.doc-tab-row){background:#222638!important;color:#eee}
+html[data-theme=dark] .doc-reference-shell :is(h1,h2,.editor-label,.navy-hero p){color:#eee!important}
+@media(min-width:1250px){html[data-kypy-v2=workspace] body{background:radial-gradient(ellipse at 100% 0%,#dcd0fa,transparent 55%),linear-gradient(155deg,#f7f3ff,#eee8fb 70%,#e1d5fb)!important}}
+@media(max-width:1200px){.doc-content-grid{grid-template-columns:minmax(0,1fr)}.doc-right-column{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){html[data-kypy-v2=workspace] body .app-shell.doc-reference-shell{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}.doc-reference-shell .doc-navigation{min-height:0!important}.doc-reference-shell .doc-navigation .sidebar{display:block!important}.doc-main-toolbar{gap:8px}.doc-main-toolbar .search-box{flex-basis:100%}.doc-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-reference-shell .mobile-only{display:none!important}.doc-reference-shell .topbar-actions button{min-height:44px!important}}
