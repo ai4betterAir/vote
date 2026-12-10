@@ -1,0 +1,24 @@
+/* Kypy reference-based live workspace design. Cropped decorative art only, never screenshot controls. */
+html[data-kypy-reference] body{padding:0!important;margin:0!important;background:linear-gradient(160deg,var(--kypy-wash),#fff 65%,var(--kypy-wash))!important}
+html[data-kypy-reference] body>:is(.navy-nav,.top){min-height:60px!important;border-radius:0!important;padding:7px 20px!important;box-shadow:0 2px 12px #182e4710!important}
+html[data-kypy-reference] .navy-nav>a:first-child img,html[data-kypy-reference] .top .brand img{width:150px!important;max-height:51px!important;object-fit:contain!important}
+html[data-kypy-reference] body>.ref-strip{display:none!important}
+html[data-kypy-reference] body>:is(.navy-hero,#hero.navy-hero,.hero){position:relative!important;isolation:isolate;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;min-height:130px!important;height:auto!important;width:100%!important;max-width:none!important;margin:0 0 12px!important;padding:20px clamp(18px,3vw,48px)!important;border:0!important;border-radius:0!important;background:linear-gradient(110deg,#fff,var(--kypy-wash))!important;overflow:hidden!important;clip-path:none!important}
+html[data-kypy-reference] body>.navy-hero:before,html[data-kypy-reference] body>.navy-hero:after{display:none!important}
+html[data-kypy-reference] body>.navy-hero .navy-hero-copy{position:relative!important;display:flex!important;align-items:center!important;gap:15px!important;flex:1;min-width:0;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;z-index:1}
+html[data-kypy-reference] body>.navy-hero h1,html[data-kypy-reference] body>.hero h1{font-size:clamp(28px,3vw,48px)!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.035em;color:#101d38!important}
+html[data-kypy-reference] body>.navy-hero h1 span{color:var(--kypy-accent)!important}
+html[data-kypy-reference] body>:is(.navy-hero,.hero) p{font-size:clamp(13px,1.15vw,18px)!important;color:#23334c!important;line-height:1.4}
+html[data-kypy-reference] .navy-art.infy-tool-mark{background:linear-gradient(145deg,var(--kypy-accent),color-mix(in srgb,var(--kypy-accent),black 18%))!important}
+.kypy-ref-art{position:relative;flex:0 0 26%;height:112px;overflow:hidden;align-self:center;z-index:0;pointer-events:none;min-width:0}
+.kypy-ref-art img{position:absolute;max-width:none!important;width:calc(100% * 100 / var(--crop-w))!important;height:auto!important;left:calc(-100% * var(--crop-x) / var(--crop-w));top:0;transform:translateY(calc(-1% * var(--crop-y)));display:block}
+html[data-kypy-reference] .navy-actions{position:relative!important;z-index:2;flex-wrap:wrap!important;max-width:240px;justify-content:flex-end!important}
+html[data-kypy-reference] .navy-actions :is(button,a){white-space:normal!important;font-size:13px!important}
+html[data-kypy-reference] body>:is(main,.shell,.app-shell){width:99%!important;margin-inline:auto!important;gap:12px!important}
+html[data-kypy-reference] body :is(.surma-card,.panel,.card,.agenda,.editor,.sidebar,.task-filter){background:#fffffffa;border-radius:16px!important;box-shadow:0 3px 12px #1837580d!important}
+html[data-kypy-reference] body :is(.surma-card,.panel,.card,.agenda)>h2{font-weight:750;color:#101d38}
+html[data-kypy-reference] body :is(.meeting-nav,.files-side,.poll-side,.wb-left,.task-filter){padding:12px!important}
+html[data-kypy-reference] body :is(.meeting-nav,.files-side,.poll-side,.wb-left,.task-filter) button.surma-button[aria-pressed=true]{background:var(--kypy-wash)!important;color:var(--kypy-accent)!important}
+@media(min-width:1200px){html[data-kypy-reference=meetings] .meeting-shell{grid-template-columns:16% minmax(0,1fr) 28%!important}html[data-kypy-reference=archive] .files-shell{grid-template-columns:16% minmax(0,1fr) 23%!important}html[data-kypy-reference=whiteboard] .wb-shell{grid-template-columns:16% minmax(0,1fr) 19%!important}html[data-kypy-reference=voting] .poll-layout{grid-template-columns:17% minmax(0,1fr)!important}}
+@media(max-width:1100px){.kypy-ref-art{display:none}html[data-kypy-reference] body>:is(.navy-hero,.hero){min-height:100px!important;padding:15px 18px!important}}
+@media(max-width:650px){html[data-kypy-reference] body>:is(.navy-hero,.hero){flex-wrap:wrap!important}html[data-kypy-reference] .navy-actions{max-width:100%;justify-content:flex-start!important}}
