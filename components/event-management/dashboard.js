@@ -5,14 +5,14 @@ const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).
 const cents=n=>Math.round(Number(n||0)*100);
 const uid=()=>crypto.randomUUID();
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
-const groupOf=t=>['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'].includes(t)?'Sports':['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'].includes(t)?'FnF':['Class Party','Class Event','School Excursion','Reunion'].includes(t)?'Class':'Others';
-const groupTypes={Sports:['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'],FnF:['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'],Class:['Class Party','Class Event','School Excursion','Reunion'],Others:['Other','Community Event','Celebration','Workshop']};
+const groupOf=t=>['Group Gathering','Group Meeting','Group Outing','Group Trip','Group Activity'].includes(t)?'Group':['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'].includes(t)?'Sports':['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'].includes(t)?'FnF':['Class Party','Class Event','School Excursion','Reunion'].includes(t)?'Class':'Others';
+const groupTypes={Group:['Group Gathering','Group Meeting','Group Outing','Group Trip','Group Activity'],Sports:['Badminton','Football','Cricket','Tennis','Basketball','Volleyball','Table Tennis','Swimming','Other Sports'],FnF:['BBQ','Friends & Family','Birthday Party','Picnic','Dinner Party'],Class:['Class Party','Class Event','School Excursion','Reunion'],Others:['Other','Community Event','Celebration','Workshop']};
 const icons={Badminton:'🏸',Football:'⚽',BBQ:'🍖','Class Party':'🎉',Other:'📅','Other Sports':'🏅','Friends & Family':'🤝','Class Event':'🎓'};
 const fields={Badminton:[['courts','Courts',2],['venue','Court fee (AUD)',0],['tube','Shuttle tube price (AUD)',0],['quantity','Shuttles per tube',12],['used','Individual shuttles used',0]],Football:[['venue','Pitch hire (AUD)',0],['equipment','Equipment cost (AUD)',0],['team','Players per team',11]],BBQ:[['venue','Venue fee (AUD)',0],['food','Food and drinks (AUD)',0],['equipment','Other expenses (AUD)',0]],'Class Party':[['venue','Venue / room fee (AUD)',0],['food','Food and drinks (AUD)',0],['activities','Games and activities (AUD)',0],['equipment','Decorations and other costs (AUD)',0]],Other:[['venue','Venue fee (AUD)',0],['equipment','Other expenses (AUD)',0]]};
 const key='eventmate-dashboard-v1';
 fields['Other Sports']=[...fields.Other];fields['Friends & Family']=[...fields.BBQ];fields['Class Event']=[...fields['Class Party']];
-for(const [group,types] of Object.entries(groupTypes))for(const type of types){if(!fields[type])fields[type]=group==='FnF'?[...fields.BBQ]:group==='Class'?[...fields['Class Party']]:[...fields.Other];if(!icons[type])icons[type]=group==='Sports'?'🏅':group==='FnF'?'🎉':group==='Class'?'🎓':'📅';}
-const groupLabels={Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'};
+for(const [group,types] of Object.entries(groupTypes))for(const type of types){if(!fields[type])fields[type]=['Group','FnF'].includes(group)?[...fields.BBQ]:group==='Class'?[...fields['Class Party']]:[...fields.Other];if(!icons[type])icons[type]=group==='Group'?'👥':group==='Sports'?'🏅':group==='FnF'?'🎉':group==='Class'?'🎓':'📅';}
+const groupLabels={Group:'Group Events',Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'};
 let events=[], selected=null,filter='Dashboard',category='',query='';
 let calendarDate=new Date();calendarDate.setDate(1);let pickedDate=today();
 try{
@@ -40,7 +40,7 @@ function dateTile(e){const d=next(e);if(!d)return '<i>'+icons[e.type]+'</i>';con
 function eventList(list){return list.length?list.map(e=>'<button class="event-item '+(e.id===selected?'active':'')+'" data-select="'+esc(e.id)+'">'+dateTile(e)+'<span><b>'+esc(e.name)+'</b><small>'+esc(repeatLabel(e))+' · '+esc(fmt(next(e)))+(e.time?' · '+esc(e.time):'')+'</small></span></button>').join(''):'<div class="empty">No events yet</div>';}
 function render(){
  const e=current();
- $('eventListHeading').textContent=category?({Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'}[category]||category):filter==='Dashboard'?'All events':filter;
+ $('eventListHeading').textContent=category?({Group:'Group Events',Sports:'Sport Events',FnF:'FnF Party',Class:'Class Party',Others:'Other Funs'}[category]||category):filter==='Dashboard'?'All events':filter;
  renderCalendar();
  $('todayEvents').innerHTML=eventList(events.filter(x=>next(x)===today()));
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
