@@ -22,13 +22,13 @@ function note(p,message='',error=false){Object.assign(views[p],{message,error});
 function draw(p){
  const v=views[p],linked=!!(owner&&v.linked),label=el(p+'LinkLabel'),email=el(p+'LinkEmail'),status=el(p+'LinkStatus'),connect=el(p+'Connect'),disconnect=el(p+'Disconnect'),message=el(p+'LinkMessage');
  status.dataset.linked=String(linked);
- label.textContent=!verified?'Checking account…':!owner?'Sign in to Usmate':v.busy?'Checking connection…':linked?'Connected':v.error?'Connection unavailable':'Not linked';
+ label.textContent=new URLSearchParams(location.search).has('demo')?'Demo only':!verified?'Checking account…':!owner?'Sign in to KYPY':v.busy?'Checking connection…':linked?'Connected':v.error?'Connection unavailable':'Not linked';
  email.hidden=!linked;email.textContent=linked?v.profile?.email||v.profile?.name||'':'';
  connect.hidden=linked;connect.disabled=!verified||!owner||v.busy;
  disconnect.hidden=!linked;disconnect.disabled=v.busy;
  message.textContent=v.message;message.hidden=!v.message;message.dataset.error=String(v.error);
- const tab=el(p+'PlatformTab');if(tab)tab.disabled=!verified||v.busy;
- if(p===selected)selectPlatform(p);
+ const tab=el(p+'PlatformTab');if(tab)tab.disabled=!verified||v.busy||new URLSearchParams(location.search).has('demo');
+ if(p===selected&&document.documentElement.dataset.meetingPlatform!=='Teams')selectPlatform(p);
  if(v.error&&p===selected&&el('platformSelectionHint'))el('platformSelectionHint').textContent=v.message;
 }
 function reset(){generation++;for(const p of providers){clearTimeout(views[p].timer);Object.assign(views[p],{busy:false,linked:false,profile:null,expires:0,timer:null,message:'',error:false});draw(p);}}
@@ -44,9 +44,9 @@ function errorText(p,e){
  const code=e.message;
  if(code===p+'_secret_missing')return names[p]+' server configuration is incomplete. Add '+p.toUpperCase()+'_CLIENT_SECRET in Supabase Edge Function secrets.';
  if(code==='connection_busy')return 'Another connection request is running. Retrying shortly.';
- if(code==='invalid_oauth_state')return 'Authorisation expired or belongs to a different Usmate login. Connect again.';
+ if(code==='invalid_oauth_state')return 'Authorisation expired or belongs to a different KYPY login. Connect again.';
  if(code==='reauthorisation_required'||code==='offline_permission_missing')return 'Offline permission was not granted or has expired. Connect again and approve access.';
- if(code==='sign_in_required'||code==='backend_http_401')return 'Sign in to Usmate again.';
+ if(code==='sign_in_required'||code==='backend_http_401')return 'Sign in to KYPY again.';
  if(code==='provider_token_rejected')return names[p]+' rejected the token request. Check the OAuth client credentials and exact redirect URL.';
  return 'Unable to verify the '+names[p]+' connection. Try again.';
 }
@@ -75,7 +75,7 @@ async function finish(){
 }
 for(const p of providers){
  const tab=el(p+'PlatformTab');
- tab?.addEventListener('click',()=>{selectPlatform(p);if(!owner){location.assign('../../signin.html');return;}if(!views[p].linked&&!views[p].busy)el(p+'Connect').click();});
+ tab?.addEventListener('click',()=>{selectPlatform(p);if(document.documentElement.dataset.surface==='connect'){if(!owner){location.assign('../../kypy-signin.html');return;}window.dispatchEvent(new CustomEvent('kypy-platform-menu',{detail:p}));return;}if(!owner){location.assign('../../kypy-signin.html');return;}if(!views[p].linked&&!views[p].busy)el(p+'Connect').click();});
  tab?.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?'google':e.key==='End'?'zoom':p==='google'?'zoom':'google';if(!el(next+'PlatformTab')?.disabled)selectPlatform(next,true);});
  draw(p);
  el(p+'Connect').addEventListener('click',async()=>{

@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const $=id=>document.getElementById(id),key='surma.meetings.v1';
+const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).has('demo'),key=demo?'kypy.connect.meetings.demo.v1':'surma.meetings.v1';
 const providers={Teams:{label:'Microsoft Teams',url:'https://teams.microsoft.com/'},Meet:{label:'Google Meet',url:'https://meet.google.com/'},Zoom:{label:'Zoom',url:'https://zoom.us/'},Other:{label:'Other / in person',url:''}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -10,7 +10,7 @@ const dayNumber=s=>Date.parse(s+'T00:00:00Z')/86400000;
 const today=()=>dateKey(new Date());
 const pretty=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 let records=[];try{const r=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(r))records=r.filter(m=>m&&providers[m.provider]&&/^\d{4}-\d{2}-\d{2}$/.test(m.date));}catch{}
-const preferredPlatform=()=>document.documentElement.dataset.meetingPlatform==='Zoom'?'Zoom':'Meet';
+if(demo&&!localStorage.getItem(key)){records=[['Project Discussion',1,'15:00',60,'Meet'],['Monthly Catch-up',4,'11:00',60,'Teams'],['Research Update',7,'16:00',60,'Zoom'],['Project Planning',-3,'10:00',60,'Meet']].map(([title,n,time,duration,provider],i)=>({id:'demo-meet-'+i,title,date:dateKey(addDays(new Date(),n)),time,duration,provider,repeat:'None',until:'',attendees:'Demo team',notes:'Example meeting',link:'',custom:false}));}const preferredPlatform=()=>['Zoom','Teams'].includes(document.documentElement.dataset.meetingPlatform)?document.documentElement.dataset.meetingPlatform:'Meet';
 let imported=[];
 const allRecords=()=>[...records,...imported];
 window.addEventListener('surma-calendar-import',e=>{imported=Array.isArray(e.detail)?e.detail.filter(m=>m&&m.source&&providers[m.provider]&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)):[];render();});
@@ -45,7 +45,7 @@ function invitationLink(value,provider){
 }
 function meetingLink(m){return invitationLink(m.link||m.meetingCode||'',m.provider);}
 function repeatLabel(m){return m.repeat==='None'?'One-off':m.repeat+' · '+(m.repeat==='Weekly'||m.repeat==='Fortnightly'?parse(m.date).toLocaleDateString('en-AU',{weekday:'long'})+' · ':'')+(m.until?'until '+m.until:'no end date');}
-function joinLink(link,provider){const u=safeLink(link||'',provider);if(!u){notify('No valid meeting link. Edit the meeting to add one.');return;}if(provider==='Zoom'){const parsed=new URL(u);const m=parsed.pathname.match(/\/(?:j|wc|s)\/(\d{9,11})(?:\/|$)/);if(!m){notify('Enter a Zoom meeting ID or standard invitation link to join inside Kypy.');return;}location.assign('zoom-room.html#'+new URLSearchParams({mode:'join',number:m[1],pwd:parsed.searchParams.get('pwd')||''}));return;}window.open(u,'_blank','noopener,noreferrer');}
+function joinLink(link,provider){if(demo){notify('Demo only — no real meeting will be opened.');return;}const u=safeLink(link||'',provider);if(!u){notify('No valid meeting link. Edit the meeting to add one.');return;}if(provider==='Zoom'){const parsed=new URL(u);const m=parsed.pathname.match(/\/(?:j|wc|s)\/(\d{9,11})(?:\/|$)/);if(!m){notify('Enter a Zoom meeting ID or standard invitation link to join inside Kypy.');return;}location.assign('../meetings/zoom-room.html#'+new URLSearchParams({mode:'join',number:m[1],pwd:parsed.searchParams.get('pwd')||''}));return;}window.open(u,'_blank','noopener,noreferrer');}
 function occurs(m,d){const s=dateKey(d),delta=dayNumber(s)-dayNumber(m.date);if(delta<0||(m.until&&s>m.until))return false;switch(m.repeat){case'Daily':return true;case'Weekly':return delta%7===0;case'Fortnightly':return delta%14===0;case'Monthly':return d.getDate()===parse(m.date).getDate();default:return delta===0;}}
 function matching(){const q=$('meetingSearch').value.trim().toLowerCase(),p=$('providerFilter').value;return allRecords().filter(m=>(!p||m.provider===p)&&(!seriesOnly||m.repeat!=='None')&&[m.title,m.attendees,m.notes,m.provider,m.host].join(' ').toLowerCase().includes(q));}
 function forDay(d,list=matching()){return list.filter(m=>occurs(m,d)).sort((a,b)=>a.time.localeCompare(b.time)).map(m=>({m,date:dateKey(d)}));}
@@ -63,7 +63,7 @@ function render(){const monthStart=new Date(focus.getFullYear(),focus.getMonth()
  }else{const start=view==='Day'?focus:monthStart,n=view==='Day'?1:days;const sections=[];for(let i=0;i<n;i++){const d=addDays(start,i),list=forDay(d);if(list.length||view==='Day')sections.push('<div class="agenda-day"><h3>'+esc(pretty(d))+'</h3>'+items(list,false)+'<button class="surma-button" data-new-date="'+dateKey(d)+'">＋ Add meeting</button></div>');}$('calendar').innerHTML=sections.join('')||'<div class="empty-state">No meetings in this period. Use Schedule meeting to add one.</div>';}
  const soon=range(now,30,allRecords()).filter(({m,date})=>new Date(date+'T'+m.time).getTime()+m.duration*60000>=Date.now());
  $('todayLabel').textContent=pretty(now);$('todayMeetings').innerHTML=items(forDay(now,allRecords()),false);
- $('upcomingMeetings').innerHTML=items(soon.slice(0,7));
+ $('upcomingMeetings').innerHTML=items(soon.filter(({m})=>matching().includes(m)).slice(0,7));const recent=$('recentMeetings');if(recent){const past=range(addDays(now,-30),31,matching()).filter(({m,date})=>new Date(date+'T'+m.time).getTime()+m.duration*60000<Date.now()).reverse();recent.innerHTML=items(past.slice(0,7));}
  const recurring=records.filter(m=>m.repeat!=='None'&&(!m.until||m.until>=today()));$('recurringMeetings').innerHTML=recurring.length?recurring.map(m=>'<article class="meeting-item" data-kind="'+esc(m.provider)+'"><div class="info"><button class="item-title" data-detail="'+esc(m.id)+'" data-date="'+esc(m.date)+'"><strong>'+esc(m.title)+'</strong></button><small>'+esc(repeatLabel(m)+' · '+m.time)+'</small></div>'+(meetingLink(m)?'<button class="join" data-join="'+esc(m.id)+'">Join ↗</button>':'')+'</article>').join(''):'<p class="empty-state">No recurring series.</p>';
  $('monthCount').textContent=range(monthStart,days,allRecords()).length;$('repeatCount').textContent=recurring.length;$('upcomingCount').textContent=soon.length;$('linkCount').textContent=allRecords().filter(m=>!!meetingLink(m)).length;
  $('timezone').textContent='Time zone: '+Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -122,7 +122,7 @@ function joinSaved(m,date){
 }
 function providerPanel(){const settings=$('platformAccountSettings');if(settings){settings.open=true;settings.scrollIntoView({behavior:'smooth',block:'nearest'});settings.querySelector('summary')?.focus();}}
 function joinDialog(){open('Join meeting by link / code','<p class="surma-note">Paste the meeting invitation link, a Google Meet code or a Zoom meeting ID. Microsoft Teams requires the full joining link. Zoom opens inside Kypy; other providers open externally.</p><form id="joinForm" class="meeting-form">'+select('Platform','provider',[['Teams','Microsoft Teams'],['Meet','Google Meet'],['Zoom','Zoom'],['Other','Other HTTPS link']],preferredPlatform())+field('Meeting link or code','code','','text','required maxlength="4000"')+'<button type="submit" class="surma-button surma-primary">Join meeting ↗</button></form>');$('joinForm').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));let link=v.code.trim();if(v.provider==='Meet'&&/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(link))link='https://meet.google.com/'+link.toLowerCase();if(v.provider==='Zoom'&&/^\d{9,11}$/.test(link.replace(/[\s-]/g,'')))link='https://zoom.us/j/'+link.replace(/[\s-]/g,'');const safe=safeLink(link,v.provider);if(!safe){error('Enter a valid meeting link or supported code.');return;}joinLink(safe,v.provider);dialog.close();};}
-function meetNow(){const p=preferredPlatform();if(p==='Zoom'){location.assign('zoom-room.html');return;}location.assign('https://meet.google.com/new');}
+function meetNow(){if(demo){notify('Demo only — no real meeting will be started.');return;}const p=preferredPlatform();if(p==='Teams'){window.open('https://teams.microsoft.com/','_blank','noopener,noreferrer');return;}if(p==='Zoom'){location.assign('../meetings/zoom-room.html');return;}location.assign('https://meet.google.com/new');}
 const icalEsc=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
 const localStamp=d=>dateKey(d).replace(/-/g,'')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';
