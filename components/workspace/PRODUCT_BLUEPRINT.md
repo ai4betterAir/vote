@@ -1,10 +1,10 @@
-# SEEDLIN Product Blueprint
+# Kypyn Product Blueprint
 
 ## Purpose and clean-room boundary
 
-SEEDLIN will provide a broad local-first collaborative workspace capability set. This document records product concepts and observable behavior at an implementation-neutral level. It is not a transcription of another project's source code, documentation, interface text, visual design, icons, or assets.
+Kypyn will provide a broad local-first collaborative workspace capability set. This document records product concepts and observable behavior at an implementation-neutral level. It is not a transcription of another project's source code, documentation, interface text, visual design, icons, or assets.
 
-The reference review answers **what the product should enable**, not **how its source code should be reproduced**. SEEDLIN will use its own names, information architecture, interface, schemas, APIs, tests, and implementation.
+The reference review answers **what the product should enable**, not **how its source code should be reproduced**. Kypyn will use its own names, information architecture, interface, schemas, APIs, tests, and implementation.
 
 ## Product principles
 
@@ -163,7 +163,7 @@ The static prototype is only a disposable proof of concept. The full product nee
 - Isolated import/export adapters.
 - An optional provider-neutral AI boundary.
 
-No SEEDLIN module may import or depend on the reference repository.
+No Kypyn module may import or depend on the reference repository.
 
 ## Delivery roadmap
 
@@ -178,4 +178,4 @@ No SEEDLIN module may import or depend on the reference repository.
 - Test domain rules separately from presentation.
 - Cover offline operation, migrations, synchronization, and permissions.
 - Verify import/export round trips with original fixtures.
-- Maintain an attribution manifest for every third-party dependency and asset introduced into SEEDLIN.
+- Maintain an attribution manifest for every third-party dependency and asset introduced into Kypyn.
