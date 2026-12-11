@@ -16,7 +16,7 @@ const note=(text='',error=false)=>{message.textContent=text;message.hidden=!text
 function draw(){
  const linked=!!(owner&&token&&profile&&Date.now()<expiry);
  status.dataset.linked=String(linked);
- label.textContent=linked?'Linked for this session':busy?'Connecting…':!verified?'Checking account…':!owner?'Sign in to Usmate':'Not linked';
+ label.textContent=linked?'Linked for this session':busy?'Connecting…':!verified?'Checking account…':!owner?'Sign in to Kypyn':'Not linked';
  email.hidden=!linked;email.textContent=linked?profile.email||profile.name:'';
  connect.hidden=linked;disconnect.hidden=!linked;connect.disabled=!verified||!owner||busy;disconnect.disabled=busy;
 }
@@ -26,7 +26,7 @@ function clearSession(){attempt++;token=null;profile=null;expiry=0;busy=false;cl
 async function verifyOwner(){
  const g=++generation;try{const {data,error}=await db.auth.getUser();if(g!==generation)return false;const next=error?null:data.user?.id||null;
  if(owner&&owner!==next){clearSession();removeTx();}owner=next;verified=true;draw();return !!owner;
- }catch{if(g===generation){owner=null;verified=true;clearSession();removeTx();note('Unable to verify your Usmate account. Sign in again.',true);}return false;}
+ }catch{if(g===generation){owner=null;verified=true;clearSession();removeTx();note('Unable to verify your Kypyn account. Sign in again.',true);}return false;}
 }
 async function exchangeBackend(body,signal){
  const {data,error}=await db.auth.getSession();
@@ -39,9 +39,9 @@ async function exchangeBackend(body,signal){
 async function finish(cb,tx){
  if(!cb.state){note('Z1a — Zoom returned no authorisation state. Start again from Connect Zoom, not Add App Now or a saved Zoom link.',true);return;}
  if(!/^\d{10}[a-f0-9]{96}$/.test(cb.state)){note('Z1b — Zoom returned an unexpected state format. Refresh Meet&Greet and start a new connection.',true);return;}
- if(tx&&(cb.state!==tx.state||tx.owner!==owner)){note('Z1c — This callback does not match the current tab or Usmate account. Start a new connection.',true);return;}
+ if(tx&&(cb.state!==tx.state||tx.owner!==owner)){note('Z1c — This callback does not match the current tab or Kypyn account. Start a new connection.',true);return;}
  // A missing local transaction is recoverable only if the backend validates the
- // unexpired signature against this exact authenticated Usmate login session.
+ // unexpired signature against this exact authenticated Kypyn login session.
  if(cb.error||!cb.code){note('Z1 — Zoom authorisation was declined or cancelled. Check the Zoom consent screen.',true);return;}
  const current=++attempt,requestOwner=owner;busy=true;draw();note('Verifying your Zoom account…');
  const controller=new AbortController();request=controller;
@@ -57,7 +57,7 @@ async function finish(cb,tx){
  }catch(e){
   if(current!==attempt)return;clearSession();
   const code=String(e.message||''),http=code.match(/:(\d{3})$/)?.[1],suffix=http?' (HTTP '+http+')':'';
-  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. '+(code.includes('|invalid_client')?'invalid_client: check the matching standard Zoom Client ID and Supabase secret.':code.includes('|invalid_grant')?'invalid_grant: restart Connect Zoom with a fresh code; verify the exact standard redirect URL.':code.includes('|unauthorized_client')?'unauthorized_client: verify the standard user-managed Zoom app settings.':code.includes('|invalid_request')?'invalid_request: verify the standard Zoom OAuth configuration.':'Check standard Zoom credentials and exact redirect URL.'):code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — Usmate authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':code==='invalid_oauth_state'?'Z1d — Server rejected the signed state: expired, altered or different Usmate login session. Start again.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
+  note(code.startsWith('zoom_token_rejected')?'Z2 — Zoom rejected the server-side token exchange'+suffix+'. '+(code.includes('|invalid_client')?'invalid_client: check the matching standard Zoom Client ID and Supabase secret.':code.includes('|invalid_grant')?'invalid_grant: restart Connect Zoom with a fresh code; verify the exact standard redirect URL.':code.includes('|unauthorized_client')?'unauthorized_client: verify the standard user-managed Zoom app settings.':code.includes('|invalid_request')?'invalid_request: verify the standard Zoom OAuth configuration.':'Check standard Zoom credentials and exact redirect URL.'):code.startsWith('zoom_profile_rejected')?'Z3 — Zoom rejected profile access'+suffix+'. Check the profile permission.':code==='sign_in_required'||code==='account_mismatch'||code==='backend_http_401'||code==='backend_http_403'?'Z0 — Kypyn authentication could not be verified. Sign in again.':code==='upstream_request_failed'?'Z2 — The server could not complete a Zoom request.':code==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':code==='invalid_oauth_state'?'Z1d — Server rejected the signed state: expired, altered or different Kypyn login session. Start again.':code==='backend_not_configured'?'Z2 — Backend configuration incomplete.':code.startsWith('backend_http_')?'Z2 — Backend request failed (HTTP '+code.split('_').pop()+').':'Z2 — Could not complete secure backend exchange. Try again.',true);
  }
 }
 
@@ -74,7 +74,7 @@ connect.addEventListener('click',async()=>{
   if(typeof state!=='string'||!/^\d{10}[a-f0-9]{96}$/.test(state)||url.origin!=='https://zoom.us'||url.pathname!=='/oauth/authorize'||url.searchParams.get('state')!==state||url.searchParams.get('redirect_uri')!==REDIRECT||url.searchParams.get('response_type')!=='code')throw Error('invalid_backend_response');
   try{sessionStorage.setItem(TX_KEY,JSON.stringify({owner:requestOwner,state}));}catch{/* Backend session-bound verification remains mandatory. */}
   location.assign(url.href);
- }catch(e){if(current===attempt){removeTx();clearSession();note(e.message==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':e.message==='sign_in_required'||e.message==='backend_http_401'||e.message==='account_mismatch'?'Z0 — Sign into Usmate again.':'Z1e — Unable to start secure Zoom authorisation. Check your connection.',true);}}
+ }catch(e){if(current===attempt){removeTx();clearSession();note(e.message==='zoom_secret_missing'?'Z2 — ZOOM_CLIENT_SECRET is missing in Supabase Edge Function secrets.':e.message==='sign_in_required'||e.message==='backend_http_401'||e.message==='account_mismatch'?'Z0 — Sign into Kypyn again.':'Z1e — Unable to start secure Zoom authorisation. Check your connection.',true);}}
 });
 disconnect.addEventListener('click',async()=>{
  const previous=token;clearSession();removeTx();note('Zoom session disconnected.');const current=attempt;
@@ -85,14 +85,14 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&db)verifyOwner();});
 async function init(){
  const tx=callback?consumeTx():null;
  try{({accountClient:db}=await import('../../assets/surma-account-nav.js?v=google-link-1'));}
- catch{verified=true;draw();note('Usmate authentication unavailable. Refresh and sign in.',true);return;}
- if(!db){verified=true;draw();note('Z0 — Sign in to Usmate outside demo mode.');return;}
+ catch{verified=true;draw();note('Kypyn authentication unavailable. Refresh and sign in.',true);return;}
+ if(!db){verified=true;draw();note('Z0 — Sign in to Kypyn outside demo mode.');return;}
  const ok=await verifyOwner();
- if(!callback&&!ok)note('Z0 — Sign in to Usmate before connecting Zoom.');
+ if(!callback&&!ok)note('Z0 — Sign in to Kypyn before connecting Zoom.');
  db.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'||!session||(owner&&session.user?.id!==owner)){generation++;owner=null;verified=true;clearSession();removeTx();}
   if(session&&event!=='TOKEN_REFRESHED')setTimeout(verifyOwner,0);
  });
- if(callback){if(ok)await finish(callback,tx);else note('Sign in to the same Usmate account, then connect Zoom again.',true);}
+ if(callback){if(ok)await finish(callback,tx);else note('Sign in to the same Kypyn account, then connect Zoom again.',true);}
 }
 init();
