@@ -116,3 +116,48 @@ body[data-auth-mode] .auth-card .password-wrap button{top:5px!important}
 .dash-main .dash-notice p{min-width:0}
 }
 @media(max-width:380px){.kypy-mobile-header :is(.brand,.wb-logo,.pin-brand,.surma-brand) img{max-width:100px!important}.kypy-mobile-header .auth .btn{padding-inline:6px!important}html[data-surface="archive"] #quickFileFolders{grid-template-columns:minmax(0,1fr)!important}html[data-surface="chatmates"] .thread-copy h2{font-size:14px}}
+
+/* Phase 2: app navigation and focused editors, only on phones. */
+.kypy-bottom-nav,.mobile-workspace-sheet,.mobile-focus-button,.mobile-board-quick,.mobile-task-move{display:none!important}
+@media(max-width:760px){
+body.has-mobile-bottom-nav{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+.kypy-bottom-nav{position:fixed;z-index:1000;bottom:0;left:0;right:0;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fff;border-top:1px solid #d9e5e9;box-shadow:0 -5px 22px #1b435419;padding:6px 5px calc(6px + env(safe-area-inset-bottom,0px));font:650 11px/1.2 system-ui,sans-serif;color:#5e6b7d}
+.kypy-bottom-nav :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;min-width:0;border:0;border-radius:12px;background:transparent;color:inherit;padding:4px 1px;font:inherit;text-decoration:none}
+.kypy-bottom-nav [aria-current=page]{color:#087e83;background:#e2f6f1;font-weight:800}
+.mobile-nav-icon{display:flex}
+.mobile-workspace-sheet[open]{display:block!important;position:fixed;inset:auto 0 0;margin:0;width:100%!important;max-width:100%!important;max-height:calc(var(--mobile-viewport-height,100dvh) - 24px)!important;border:0;border-radius:22px 22px 0 0;background:#fff;color:#15243d;padding:18px 15px calc(18px + env(safe-area-inset-bottom,0px))!important;overflow:auto}
+.mobile-workspace-sheet::backdrop{background:#10263b70}
+.mobile-sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.mobile-sheet-heading h2{font:800 21px system-ui;margin:0;color:#15243d}
+.mobile-sheet-heading button{min-width:44px;min-height:44px;border:0;background:#eef4f6;border-radius:12px;font-size:24px;color:#15243d}
+.mobile-sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mobile-sheet-grid a{display:flex;align-items:center;gap:8px;min-height:58px;border:1px solid #e4ebef;background:#f8fafb;border-radius:12px;padding:10px;font:700 13px system-ui;color:#15243d;overflow-wrap:anywhere}
+.mobile-sheet-dot{width:11px;height:11px;border-radius:4px;background:var(--tool-color);flex:none}
+.mobile-focus-button{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:44px;border:1px solid #c5dce0;border-radius:10px;background:#fff;color:#12645f;font:750 14px system-ui;margin:0 0 8px;padding:8px}
+body.mobile-editing{overflow:hidden!important}
+body.mobile-editing .kypy-bottom-nav,body.mobile-keyboard-open .kypy-bottom-nav{display:none!important}
+.mobile-editor-focused{position:fixed!important;inset:var(--mobile-viewport-top,0px) 0 auto!important;width:100%!important;height:var(--mobile-viewport-height,100dvh)!important;max-height:var(--mobile-viewport-height,100dvh)!important;z-index:1200!important;display:flex!important;flex-direction:column!important;margin:0!important;padding:8px 8px max(8px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:#fff!important;overflow:auto!important;box-sizing:border-box!important;overscroll-behavior:contain}
+.mobile-editor-focused>.mobile-focus-button{flex:none;position:sticky;top:0;z-index:2}
+.doc-reference-shell .workspace.mobile-editor-focused .editor-wrap{flex:1;min-height:0!important;display:flex!important;flex-direction:column!important;padding:10px!important;overflow:visible!important}
+.doc-reference-shell .workspace.mobile-editor-focused .content-input{flex:1;min-height:100px!important;height:auto!important;resize:none;width:100%!important}
+.mobile-editor-focused .doc-toolbar{flex:none;gap:4px!important;padding:5px!important}
+.mobile-editor-focused .doc-toolbar button{min-width:38px!important;min-height:44px!important}
+.mobile-editor-focused .doc-tab-row,.mobile-editor-focused .topbar{flex:none}
+.mobile-editor-focused .title-input{font-size:22px!important}
+.mobile-editor-focused .wb-title,.mobile-editor-focused .wb-search,.mobile-editor-focused #newBoard,.mobile-editor-focused #wbFull{display:none!important}
+.mobile-editor-focused .wb-toolbar{flex:none;gap:5px!important;margin:0 0 6px!important}
+.mobile-editor-focused .wb-tools{flex-wrap:wrap!important}
+.mobile-editor-focused .wb-tools button{min-width:40px!important;min-height:44px!important}
+.mobile-editor-focused .wb-main{display:flex!important;flex-direction:column!important;flex:1;min-height:0!important;border:1px solid #dce9e9!important;overflow:hidden!important}
+.mobile-editor-focused .wb-board-heading{flex:none;flex-wrap:wrap;gap:5px!important}
+.mobile-editor-focused .wb-canvas{flex:1;min-height:0!important;max-height:none!important;overflow:auto!important;touch-action:none}
+.mobile-editor-focused .wb-canvas canvas{max-width:none!important;touch-action:none}
+.mobile-board-quick{display:flex!important;gap:4px;flex-wrap:wrap}
+.mobile-board-quick button{border:1px solid #c5dce0;background:white;border-radius:9px;padding:6px 10px;color:#12645f;font:700 13px system-ui;min-height:44px}
+.mobile-task-card-wrap{min-width:0}
+.mobile-task-card-wrap>.task-card{width:100%}
+.mobile-task-move{display:flex!important;align-items:center;gap:8px;background:#ffffffd9;border-radius:9px;padding:5px 8px;margin:5px 0 7px;font:650 13px system-ui;color:#243950}
+.mobile-task-move select{flex:1;min-width:0;min-height:44px;border:1px solid #cad9e7;border-radius:8px;background:white;color:#243950;padding:5px;font-size:16px!important}
+body.mobile-keyboard-open :is(dialog[open]:not(.mobile-workspace-sheet)){max-height:calc(var(--mobile-viewport-height,100dvh) - 16px)!important;top:var(--mobile-viewport-top,0px)!important;bottom:auto!important;margin:8px auto!important}
+body.mobile-keyboard-open:not(.mobile-editing){padding-bottom:18px!important}
+}
