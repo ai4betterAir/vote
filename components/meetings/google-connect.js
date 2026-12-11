@@ -8,7 +8,7 @@ function note(text='',error=false){message.textContent=text;message.hidden=!text
 function draw(){
  const linked=!!(token&&profile&&owner&&Date.now()<expires);
  status.dataset.linked=String(linked);
- label.textContent=linked?'Linked for this session':!owner?'Sign in to Usmate':busy?'Connecting…':'Not linked';
+ label.textContent=linked?'Linked for this session':!owner?'Sign in to Kypyn':busy?'Connecting…':'Not linked';
  email.textContent=linked?profile.email:'';email.hidden=!linked;
  connect.hidden=linked;disconnect.hidden=!linked;
  connect.disabled=!owner||!sdkReady||busy;
@@ -24,14 +24,14 @@ function loadSDK(){
 }
 async function verifyOwner(){
  const generation=++authGeneration;
- if(!db){owner=null;clearConnection();note('Sign in to Usmate before connecting Google.');return;}
+ if(!db){owner=null;clearConnection();note('Sign in to Kypyn before connecting Google.');return;}
  try{
   const {data,error}=await db.auth.getUser();
   if(generation!==authGeneration)return;
   const next=error?null:data.user?.id||null;
-  if(next!==owner){owner=next;clearConnection();note(next?'Connect your own Google account. No calendar access is requested yet.':'Sign in to Usmate before connecting Google.');}
+  if(next!==owner){owner=next;clearConnection();note(next?'Connect your own Google account. No calendar access is requested yet.':'Sign in to Kypyn before connecting Google.');}
   if(owner)loadSDK();draw();
- }catch{if(generation===authGeneration){owner=null;clearConnection();note('Unable to verify the Usmate account. Sign in again and refresh.',true);}}
+ }catch{if(generation===authGeneration){owner=null;clearConnection();note('Unable to verify the Kypyn account. Sign in again and refresh.',true);}}
 }
 function fail(text,current){if(current!==attempt)return;clearConnection();note(text,true);}
 function authError(code){
@@ -77,7 +77,7 @@ disconnect.addEventListener('click',()=>{
 });
 if(db){
  db.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'||!session||session.user?.id!==owner){authGeneration++;owner=null;clearConnection();note('Sign in to Usmate before connecting Google.');}
+  if(event==='SIGNED_OUT'||!session||session.user?.id!==owner){authGeneration++;owner=null;clearConnection();note('Sign in to Kypyn before connecting Google.');}
   if(session&&event!=='TOKEN_REFRESHED')setTimeout(verifyOwner,0);
  });
 }
