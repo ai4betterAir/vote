@@ -244,8 +244,8 @@ document.getElementById('docNewFolder').onclick=()=>{const f=prompt('Folder name
 document.getElementById('docMoveFolder').onchange=e=>updateActivePage({folder:e.target.value});
 document.getElementById('docSave').onclick=()=>{persist();showToast('Saved in browser. Connected folder synchronisation follows your storage settings.')};
 document.getElementById('docDownload').onclick=()=>{const p=activePage(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([p.content],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=(p.title||'Untitled document').replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
-document.getElementById('docShared').onclick=()=>{const b=document.querySelector('.kypy-share-trigger');if(b)b.click();else showToast('Sharing is not available in this session')};
-document.getElementById('docStorage').onclick=()=>{const b=document.querySelector('.kypy-storage-trigger');if(b)b.click();else showToast('Storage controls unavailable in this session')};
+document.getElementById('docShared').onclick=()=>{const b=document.querySelector('.kypy-share-trigger');if(b)b.click();else showToast('Sharing is unavailable. Check your account session and the sharing settings.')};
+document.getElementById('docStorage').onclick=()=>{const b=document.querySelector('.kypy-storage-trigger');if(b)b.click();else showToast('Storage controls could not open. Reload Documents and try again. Keep a backup of your work.')};
 document.getElementById('docFont').onchange=e=>elements.contentInput.style.fontFamily=e.target.value;
 document.getElementById('docSize').onchange=e=>elements.contentInput.style.fontSize=e.target.value+'px';
 document.querySelectorAll('[data-doc-edit]').forEach(b=>b.onclick=()=>{const t=elements.contentInput,k=b.dataset.docEdit;t.focus();if(k==='undo'||k==='redo'){document.execCommand(k);return}const a=t.selectionStart,z=t.selectionEnd,selected=t.value.slice(a,z),pair={heading:['## ',''],bold:['**','**'],italic:['*','*'],list:['- ','']}[k];t.setRangeText(pair[0]+selected+pair[1],a,z,'end');t.dispatchEvent(new Event('input',{bubbles:true}))});
