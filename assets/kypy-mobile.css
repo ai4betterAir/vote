@@ -1,0 +1,118 @@
+/* Mobile foundation; desktop layout retained. */
+.kypy-mobile-toggle,.mobile-chat-tabs{display:none!important}
+@media(max-width:760px){
+html{max-width:100%;-webkit-text-size-adjust:100%}body{max-width:100%;min-width:0!important;padding-top:8px!important}
+:where(main,section,aside,header,nav,form,article,.content,.event-content,.wb-content,.ref-content,.doc-main-area,.panel,.dash-panel){min-width:0}
+:where(img,video,iframe){max-width:100%}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=hidden]),select,textarea){max-width:100%;font-size:16px!important;min-width:0}
+:where(button,a,summary,input,select,textarea){touch-action:manipulation}
+:where(button,summary,[role=button]){min-height:44px}
+:where(dialog[open]){max-width:calc(100% - 20px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto;overscroll-behavior:contain;padding:16px!important}
+.kypy-mobile-header{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:7px!important;min-height:60px!important;padding:9px 10px!important;margin-top:0!important;border-radius:18px!important;overflow:visible!important;max-width:100%!important}
+.kypy-mobile-header :is(.brand,.wb-logo,.pin-brand,.surma-brand){flex:0 1 auto!important;width:auto!important;min-width:0!important;padding:0!important;border:0!important;margin:0!important}
+.kypy-mobile-header :is(.brand,.wb-logo,.pin-brand,.surma-brand) img{width:auto!important;max-width:125px!important;max-height:38px!important;object-fit:contain}
+.kypy-mobile-header :is(.auth,.nav-end,.pin-auth,.surma-auth){margin:0 0 0 auto!important;gap:5px!important;flex-wrap:wrap!important;padding:0!important;border:0!important;min-width:0!important;max-width:100%}
+.kypy-mobile-header :is(.auth,.pin-auth,.surma-auth) :is(a,button){font-size:12px!important;padding:8px 9px!important;min-height:44px!important}
+.kypy-mobile-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:44px;min-width:44px;border:1px solid #bdd7df;border-radius:11px;background:#fff;color:#17364e;font:700 14px/1.3 system-ui,sans-serif;padding:9px 12px;cursor:pointer}
+.kypy-mobile-header>.mobile-menu-toggle{order:2}
+.kypy-mobile-header>.kypy-mobile-nav{display:none!important}
+.kypy-mobile-header.mobile-nav-open>.kypy-mobile-nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;order:5!important;flex:1 1 100%!important;width:100%!important;padding:8px 0 0!important;border-top:1px solid #d9e6e9;position:static!important;overflow:visible!important}
+.kypy-mobile-header>.kypy-mobile-nav>a,.kypy-mobile-header>.kypy-mobile-nav>details>summary{width:100%!important;min-height:44px!important;justify-content:flex-start!important;padding:10px!important;font-size:15px!important}
+.kypy-mobile-header>.kypy-mobile-nav>details{position:static!important;width:100%!important}
+.kypy-mobile-header>.kypy-mobile-nav>details>:is(.menu,.wb-menu,.surma-menu){position:static!important;width:100%!important;min-width:0!important;max-width:100%!important;max-height:45vh!important;overflow:auto!important;box-shadow:none!important;margin:4px 0!important}
+.kypy-mobile-header>.kypy-mobile-nav>details:not([open])>:not(summary){display:none!important}
+.kypy-mobile-header :is(.right-menu,.end-menu){max-width:min(280px,85vw)!important;min-width:0!important}
+.kypy-mobile-header .nav-end summary{min-width:44px!important;min-height:44px!important}
+.kypy-mobile-sidebar{min-width:0!important;min-height:0!important;height:auto!important;padding:8px!important;align-self:start!important}
+.kypy-mobile-sidebar>.mobile-sidebar-toggle{width:100%;margin:0!important}
+.kypy-mobile-sidebar:not(.mobile-sidebar-open)>:not(.mobile-sidebar-toggle){display:none!important}
+.kypy-mobile-sidebar.mobile-sidebar-open>.mobile-sidebar-toggle{margin-bottom:10px!important}
+body[data-usmate-home]{padding:8px 10px 0!important}
+body[data-usmate-home] .hero{padding:14px 5px 0;gap:8px}
+body[data-usmate-home] .hero-copy{padding:0 0 8px}
+body[data-usmate-home] .hero h1{font-size:clamp(29px,7.2vw,42px);line-height:1.12}
+body[data-usmate-home] .hero p{font-size:16px;margin-bottom:15px}
+body[data-usmate-home] .hero .actions{gap:8px;flex-wrap:wrap}
+body[data-usmate-home] .hero .actions .btn{flex:1 1 125px;min-width:0;font-size:14px;padding:10px}
+body[data-usmate-home] .kypy-hero-visual{max-width:340px;width:100%}
+body[data-usmate-home] .heading{font-size:25px;margin:15px 0 10px}
+body[data-usmate-home] .panel-head h2{font-size:18px;white-space:normal;padding:6px 10px}
+body[data-usmate-home] .panel-head p{font-size:13px}
+body[data-usmate-home] .tile{min-height:128px;gap:8px}
+body[data-usmate-home] .tile-copy strong{font-size:16px;overflow-wrap:anywhere}
+body[data-usmate-home] .tile-copy>span{font-size:13px}
+body[data-usmate-home] .home-clock{font-size:13px;margin-bottom:10px}
+html[data-surface] body{padding-inline:10px!important;padding-bottom:max(20px,env(safe-area-inset-bottom))!important}
+html[data-surface] :is(.layout,.event-layout,.wb-layout){grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+html[data-surface] :is(.page-heading,.wb-title){padding:4px 0 0!important;gap:10px!important;margin-bottom:13px!important}
+html[data-surface] :is(.page-heading,.wb-title) h1{font-size:clamp(26px,6.4vw,35px)!important;overflow-wrap:anywhere}
+html[data-surface] :is(.page-heading,.wb-title) p{font-size:14px!important;line-height:1.4}
+html[data-surface] :is(.toolbar,.wb-toolbar,.event-toolbar){padding:0!important;gap:8px!important;margin-bottom:16px!important;flex-wrap:wrap}
+html[data-surface] :is(.toolbar,.event-toolbar,.wb-toolbar) :is(.search,.wb-search){flex:1 1 100%!important;min-width:0!important;width:100%!important;order:5}
+html[data-surface] :is(.toolbar,.event-toolbar,.wb-toolbar) :is(.primary,.btn){min-height:44px!important;white-space:normal!important}
+html[data-surface] .pills{flex-wrap:wrap;min-width:0}
+html[data-surface] :is(.sort,.zoom-label){min-width:0;flex-wrap:wrap}
+html[data-surface] :is(.panel-head,.panel-title,.calendar-head){flex-wrap:wrap;gap:6px!important}
+html[data-surface] .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important}
+html[data-surface] .calendar-grid button{min-width:0!important;width:100%!important;max-width:44px!important;min-height:40px!important;padding:2px!important}
+html[data-surface="my-to-do"] .task-row{min-height:54px}
+html[data-surface="my-to-do"] .task-name{min-width:0;overflow-wrap:anywhere}
+html[data-surface="archive"] .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+html[data-surface="archive"] #quickFileFolders{gap:9px}
+html[data-surface="archive"] .folder-card{padding:12px 10px;min-width:0}
+html[data-surface="archive"] .folder-title{font-size:15px;overflow-wrap:anywhere}
+html[data-surface="team-management"] .lane-cards{max-height:none}
+html[data-surface="team-management"] .task-top strong{white-space:normal;overflow-wrap:anywhere}
+html[data-surface="voting"] .poll-description{overflow-wrap:anywhere}
+html[data-surface="voting"] .latest-body{flex-wrap:wrap}
+html[data-surface="voting"] .result-bars{flex:1 1 100%;min-width:0}
+html[data-surface="voting"] .result-row{grid-template-columns:minmax(80px,1fr) minmax(35px,1fr) 62px}
+html[data-surface="whiteboard"] .wb-canvas{max-width:100%;overflow:auto;overscroll-behavior:contain;min-height:200px}
+html[data-surface="whiteboard"] .wb-tools{flex-wrap:wrap;min-width:0}
+html[data-surface="whiteboard"] .board-name{max-width:62%}
+html[data-surface="whiteboard"] .demo-avatars{flex-wrap:wrap}
+.mobile-chat-tabs{display:flex!important;gap:5px;margin:0 0 9px;background:#ffffffce;padding:5px;border-radius:13px}
+.mobile-chat-tabs button{flex:1;min-width:0;border:0;border-radius:9px;background:transparent;font:700 13px system-ui;color:#245d9d;min-height:44px;padding:6px}
+.mobile-chat-tabs button[aria-pressed=true]{background:#1968d4;color:#fff}
+#chatDashboard[data-mobile-panel=chats]>:not(.conversations),#chatDashboard[data-mobile-panel=thread]>:not(.conversation),#chatDashboard[data-mobile-panel=members]>:not(.members){display:none!important}
+#chatDashboard[data-mobile-panel]{grid-template-columns:minmax(0,1fr)!important}
+#chatDashboard[data-mobile-panel] .conversations{height:auto;max-height:65dvh;min-height:240px}
+#chatDashboard[data-mobile-panel] .conversation{height:clamp(330px,61dvh,700px)}
+#chatDashboard[data-mobile-panel] .members{height:auto;max-height:none}
+#chatDashboard .thread-actions button{min-width:36px!important;min-height:44px!important;padding:4px}
+#chatDashboard .thread-head{gap:6px}#chatDashboard .msg-inner{max-width:80%}#chatDashboard .conversation form{margin-inline:8px;padding-left:6px}
+html[data-kypy-v2] body>.navy-nav{margin-bottom:12px!important}
+html[data-kypy-v2=personal] #layout.pin-layout{padding-inline:0!important}
+html[data-kypy-v2=personal] #board:not(.list-view){grid-template-columns:minmax(0,1fr)!important}
+html[data-kypy-v2=personal] .paper{min-width:0!important;max-width:100%!important}
+html[data-kypy-v2=personal] .board-actions{margin-inline:0!important;padding-inline:0!important}
+html[data-kypy-v2=workspace] .doc-content-grid{grid-template-columns:minmax(0,1fr)!important}
+html[data-kypy-v2=workspace] .doc-reference-shell .workspace .topbar{flex-wrap:wrap}
+html[data-kypy-v2=workspace] .doc-toolbar{flex-wrap:wrap!important;max-width:100%}
+html[data-kypy-v2=workspace] .doc-reference-shell .workspace .editor-wrap{padding:14px!important;min-height:260px!important}
+html[data-kypy-v2=workspace] .doc-table-scroll{overflow-x:auto;max-width:100%}
+html[data-kypy-v2=meetings] .meeting-reference-grid{grid-template-columns:minmax(0,1fr)!important}
+html[data-kypy-v2=meetings] .calendar-panel #calendar{max-width:100%;overflow-x:auto}
+html[data-kypy-v2=meetings] .platform-shared-actions{display:flex;flex-wrap:wrap;gap:8px}
+html[data-kypy-v2=meetings] .platform-account-grid{grid-template-columns:minmax(0,1fr)!important}
+body[data-auth-mode] .auth-main{min-height:0!important;margin:0 auto!important;padding:8px 12px 20px!important;gap:6px}
+body[data-auth-mode] .auth-main>.auth-showcase{padding:8px 12px!important}
+body[data-auth-mode] .auth-main .animated-brand-symbol{width:62px!important;margin:0 auto 5px!important}
+body[data-auth-mode] .auth-main .brand-name-only{font-size:27px!important}
+body[data-auth-mode] .auth-main .showcase-bottom{margin:4px auto!important;font-size:12px!important}
+body[data-auth-mode] .auth-main>.auth-card{padding:20px 16px!important;min-height:0!important}
+body[data-auth-mode] .auth-card :is(input,select,button){min-height:44px}
+body[data-auth-mode] .auth-card .names{grid-template-columns:minmax(0,1fr)!important}
+body[data-auth-mode] .auth-main .auth-card h1{font-size:28px!important;margin-bottom:12px!important}
+body[data-auth-mode] .auth-card .auth-sub{margin-bottom:15px!important}
+body[data-auth-mode] .auth-card .password-wrap button{top:5px!important}
+.dash-main,.hub-grid,.hub-content{min-width:0!important;max-width:100%}
+.dash-main .hub-grid{grid-template-columns:minmax(0,1fr)!important}
+.dash-main .cal-wrap{max-width:100%;overflow-x:auto}
+.dash-main .dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.dash-main .dash-metric{min-width:0;overflow-wrap:anywhere}
+.dash-main .hub-actions,.dash-main .dash-row,.hub-tabs{flex-wrap:wrap}
+.dash-main .hub-form :is(input,select,textarea){width:100%}
+.dash-main .dash-notice p{min-width:0}
+}
+@media(max-width:380px){.kypy-mobile-header :is(.brand,.wb-logo,.pin-brand,.surma-brand) img{max-width:100px!important}.kypy-mobile-header .auth .btn{padding-inline:6px!important}html[data-surface="archive"] #quickFileFolders{grid-template-columns:minmax(0,1fr)!important}html[data-surface="chatmates"] .thread-copy h2{font-size:14px}}
