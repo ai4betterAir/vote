@@ -1,0 +1,6 @@
+/* Kypyn shared accessible loading indicator. Only shown for real pending work. */
+.kypyn-loading{display:flex;align-items:center;gap:9px;min-height:28px;color:inherit;font-size:14px;line-height:1.5}
+.kypyn-loading[hidden]{display:none!important}
+.kypyn-loading::before{content:"";display:inline-block;flex:0 0 16px;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:kypyn-spin .8s linear infinite}
+@keyframes kypyn-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.kypyn-loading::before{animation:none;border-right-color:currentColor;border-radius:3px}}
