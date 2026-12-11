@@ -15,8 +15,13 @@ const starterPage = () => ({
 const defaultState = () => {
   const page = starterPage();
   if (new URLSearchParams(location.search).has("demo")) {
-    page.title = "2025 Community Engagement Report";
-    page.content = "Prepared by Dr Masrur Ahmed · Demo document\n\nExecutive summary\nIn this example, community programmes reached 12,640 participants across 38 programmes, with 92% satisfaction. Participation grew 24% year on year.\n\nKey takeaways\nExpand volunteer training, review feedback with coordinators and agree next quarter’s programme schedule.";
+    const samples=[
+      ["Website launch plan","Projects","Prepared by Alex Morgan · Horizon Studio · Demo\n\nObjective: Help new members find their first project within two minutes.\n\nMilestones\n1. Review the design with Sam.\n2. Test signup on mobile.\n3. Publish the welcome guide."],
+      ["Meeting notes","Meetings","Sample project check-in\n\nPriya will confirm catering. Alex will share the volunteer roster. Sam will prepare the welcome slides.\n\nNext action: Review the accessibility checklist."],
+      ["Volunteer handbook","Resources","Community day · Demo\n\nArrive 30 minutes early. Check in at the main entrance and collect your name tag. Jordan will brief the volunteers."]];
+    const pages=samples.map(([title,folder,content],i)=>({id:makeId(),title,folder,content,pinned:i===0,createdAt:now(),updatedAt:now()}));
+    return {pages,activeId:pages[0].id,theme:"light"};
+
   }
   return { pages: [page], activeId: page.id, theme: "light" };
 };
