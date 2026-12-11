@@ -1,6 +1,6 @@
-# SEEDLIN
+# Kypyn
 
-SEEDLIN is an original, local-first workspace for collecting notes and turning ideas into organized pages.
+Kypyn is an original, local-first workspace for collecting notes and turning ideas into organized pages.
 
 This repository was started as a clean-room implementation. It does not contain source code, visual assets, documentation, or branding copied from AppFlowy or any other workspace product. Similarities are limited to general productivity-software concepts such as pages, search, and local persistence.
 
@@ -32,7 +32,7 @@ Workspace data stays in the browser's `localStorage`. Export regularly if the co
 
 ## Clean-room contribution policy
 
-Contributors must submit original work or material they have the right to license. Do not paste source code, UI assets, documentation, or proprietary prompts from another product. General feature ideas may be implemented independently with SEEDLIN's own structure, wording, and design.
+Contributors must submit original work or material they have the right to license. Do not paste source code, UI assets, documentation, or proprietary prompts from another product. General feature ideas may be implemented independently with Kypyn's own structure, wording, and design.
 
 ## License
 
