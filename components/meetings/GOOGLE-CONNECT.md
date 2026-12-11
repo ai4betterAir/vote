@@ -8,12 +8,12 @@ Google Cloud prerequisites:
 - Scopes: openid, email, profile. Calendar API and calendar scopes are separate future work.
 
 Acceptance checks:
-1. Signed-out SURMA user cannot connect; signed-in verified SURMA user can.
+1. Signed-out Kypyn user cannot connect; signed-in verified Kypyn user can.
 2. Connect opens Google account selection/consent, then verified email appears.
 3. Cancel/deny/popup block reports an actionable error; retry works.
-4. Disconnect clears memory and requests Google revocation. Sign out, switch SURMA account, navigate away or expire clears memory.
+4. Disconnect clears memory and requests Google revocation. Sign out, switch Kypyn account, navigate away or expire clears memory.
 5. No access token or email in localStorage/sessionStorage, URL, logs, or Supabase.
-6. A second SURMA user must independently consent; no token is inherited.
+6. A second Kypyn user must independently consent; no token is inherited.
 7. Teams/Zoom and local invitations remain unchanged.
 
 Current limitation: page-session authorisation, no persistent link, meeting creation, calendar sync or background access. Test with real Google account before enabling additional scopes. 
