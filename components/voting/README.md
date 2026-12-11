@@ -4,11 +4,11 @@ If Supabase reports this error, first copy and execute the complete **[00_FIX_MA
 
 Next execute **[schema.sql](schema.sql)**, then **[mates-schema.sql](mates-schema.sql)**, checking that each finishes without an error. Finally execute the **private voter setup SQL locally in Supabase SQL Editor** to insert the nine members with hashed four-digit verifiers. Do not share the private SQL publicly. If the full MATES schema errors, stop and report the exact message before proceeding.
 
-# OpenPoll — flexible polling website
+# Kypyn Polls & Decisions — flexible polling website
 
 Public website: https://ai4betterair.github.io/vote/
 
-OpenPoll is a general-purpose poll creator hosted on GitHub Pages. Polls can be about MATES EC Committee elections, other committees, events, preferences or surveys. No organisation logo or name is hard-coded.
+Kypyn Polls & Decisions is a general-purpose poll creator hosted on GitHub Pages. Polls can be about MATES EC Committee elections, other committees, events, preferences or surveys. No organisation logo or name is hard-coded.
 
 ## Features
 - General-purpose homepage with **Create Poll**.
@@ -77,7 +77,7 @@ Choose **Create Poll → Import JSON**, paste the following and click **Apply JS
 
 ## MATES EC Committee — dedicated name-and-phone-check ballot
 
-The site has an optional MATES election mode at **https://ai4betterair.github.io/vote/mates.html** while the general-purpose OpenPoll homepage remains available.
+The site has an optional MATES election mode at **https://ai4betterair.github.io/vote/mates.html** while the general-purpose Kypyn Polls & Decisions homepage remains available.
 
 The five positions are **President**, **Secretary**, **Vice President**, **Joint Secretary**, and **Treasurer**. The candidate and voter roster comprises nine first names: Masrur, AbdulAhad, Akter, Rubel, Anwar, Numan, Sakil, Shamim, and Turab. Every verified voter sees the other eight members only; self-voting is prohibited by the database, not just the interface.
 
@@ -86,7 +86,7 @@ The five positions are **President**, **Secretary**, **Vice President**, **Joint
 1. Complete general Supabase setup above (including administrator email authorisation), then execute **[mates-schema.sql](mates-schema.sql)** in Supabase SQL Editor.
 2. Run the separately provided **PRIVATE MATES voter setup SQL** in Supabase SQL Editor. **Never commit that private file** or its four-digit checks to this public repository.
 3. Set the **same Supabase Project URL and publishable/anon key** in `mates.html` as you set in `index.html` (two files).
-4. Visit `mates.html`, use **Admin: Create election** and set start and end times. Only a signed-in authorised `poll_admins` user can publish it. Note that admin sign-in uses the general OpenPoll homepage.
+4. Visit `mates.html`, use **Admin: Create election** and set start and end times. Only a signed-in authorised `poll_admins` user can publish it. Note that admin sign-in uses the general Kypyn Polls & Decisions homepage.
 5. The published election has a **Copy voting link** button. Share that link directly with the nine eligible members. Each selects their first name and enters the final four digits of their registered phone number to unlock their ballot.
 
 A four-digit phone suffix is **knowledge-based verification**, not a real SMS/phone ownership check. The SQL protects stored checks with salted password hashes, limits wrong attempts per member (five attempts, one-hour lock), provides short-lived session tokens, enforces one ballot per voter, and rejects self-votes. However, four digits can still be guessed or known by others. For higher-stakes elections, require SMS OTP or an independently validated identity check.
