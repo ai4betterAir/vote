@@ -1,6 +1,6 @@
 # Calendar and task integration requirements
 
-The SEEDLIN workspace currently saves pages to browser localStorage and supports JSON backups. Its prototype has no calendar database, workspace sync service or provider connections. The supplied comparison describes another baseline. The following requirements apply to SEEDLIN and are pending implementation.
+The Kypyn workspace currently saves pages to browser localStorage and supports JSON backups. Its prototype has no calendar database, workspace sync service or provider connections. The supplied comparison describes another baseline. The following requirements apply to Kypyn and are pending implementation.
 
 | Capability | Acceptance criteria |
 | --- | --- |
