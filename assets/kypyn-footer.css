@@ -1,0 +1,18 @@
+/* Shared Kypyn site footer; component-level toolbars remain untouched. */
+body > footer.kypyn-site-footer {
+ box-sizing:border-box; display:flex; flex-direction:row; flex-wrap:wrap; align-items:center;
+ justify-content:space-between; gap:14px 24px; width:100%; max-width:none;
+ margin:22px auto 0; padding:18px clamp(16px,3vw,42px);
+ background:#fff; color:#18332b; border:1px solid #dce9e2; border-radius:14px;
+ font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; text-align:left; position:relative;
+}
+.kypyn-site-footer .kypyn-footer-brand {display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;text-decoration:none;color:inherit}
+.kypyn-site-footer .kypyn-footer-brand img {display:block;width:142px;height:auto;max-height:56px;object-fit:contain}
+.kypyn-site-footer .kypyn-footer-tagline {font-weight:650;color:#176b49;white-space:normal}
+.kypyn-site-footer nav.kypyn-footer-links {display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;position:static;overflow:visible;background:transparent;border:0;box-shadow:none;margin:0;padding:0;width:auto;min-width:0;max-width:100%}
+.kypyn-site-footer .kypyn-footer-links a {display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:#224c40;text-decoration:none;font:inherit;font-weight:600;white-space:normal}
+.kypyn-site-footer .kypyn-footer-links a:hover {text-decoration:underline}
+.kypyn-site-footer a:focus-visible {outline:2px solid #177c58;outline-offset:3px}
+.kypyn-site-footer .kypyn-footer-note {flex:1 0 100%;display:block;margin:0;padding:8px 0 0;border-top:1px solid #e5eee8;font-size:12px;color:#52685d;white-space:normal}
+@media(max-width:760px){body > footer.kypyn-site-footer{align-items:flex-start;gap:8px;padding:14px;margin-top:16px}.kypyn-site-footer .kypyn-footer-brand{gap:8px}.kypyn-site-footer .kypyn-footer-brand img{width:110px}.kypyn-site-footer .kypyn-footer-links{flex-basis:100%;gap:2px 12px}}
+@media print{body > footer.kypyn-site-footer{display:none!important}}
