@@ -1,6 +1,6 @@
-# SEEDLIN
+# Kypyn
 
-## [Open the live SEEDLIN website →](https://ai4betterair.github.io/vote/index.html)
+## [Open the live Kypyn website →](https://kypyn.fyi/)
 
 ### Components
 
