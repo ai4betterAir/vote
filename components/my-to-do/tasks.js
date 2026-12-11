@@ -20,33 +20,21 @@
   const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
   const button=(txt,fn,cls)=>{const b=node('button',txt,cls);b.type='button';b.onclick=fn;return b;};
   let editing=null, filter='Today', project='', selectedDate='', view='grid', month=new Date();month.setDate(1);
-  const demoProjects=['Website Redesign','Team Events','Product Launch'];
+  const demoProjects=['Website launch','Community day','Member onboarding'];
   const defaultCategories=['Personal','Work','Project','Learning','Health','Other'];
   const palette=[['#ebe1fa','#7032bc','#8c59e8'],['#dff5e8','#11794c','#21bd67'],['#e1edfc','#195cae','#347ee7'],['#e2f3fa','#126e8b','#2ea9c6'],['#fff0d8','#966609','#e8ae31']];
   function color(c){const fixed={'Website Redesign':0,'Team Events':1,'Product Launch':2,'Product':0,'Planning':2,'Team':1,'Communication':2,'Documents':3,'Workspace':2};return palette[fixed[c] ?? [...c].reduce((a,x)=>a+x.charCodeAt(0),0)%palette.length];}
   function seed(){
     // Dates are relative to the first demo visit; all statistics are calculated.
     const rows=[
-      ['Finalise project plan for website redesign','Website Redesign',0,'16:00','High','todo'],
-      ['Prepare for team sync meeting','Team',0,'17:00','Medium','doing'],
-      ['Review and reply to important emails','Communication',0,'17:30','Low','done'],
-      ['Update event checklist in EventMate','Team Events',0,'18:00','High','todo'],
-      ['Sync project documents to workspace','Documents',0,'18:30','Low','done'],
-      ['Draft product update notes','Product',4,'','High','todo'],
-      ["Plan next month’s goals",'Planning',6,'','Medium','todo'],
-      ['Design homepage banner','Website Redesign',1,'','High','doing'],
-      ['Collect feedback from team','Team',2,'','Medium','doing'],
-      ['Set up project workspace','Workspace',-2,'','Low','done'],
-      ['Share meeting agenda','Team',-1,'','Low','done'],
-      ['Review homepage layout','Website Redesign',-3,'','Medium','done'],
-      ['Confirm event venue','Team Events',-4,'','Medium','done'],
-      ['Review launch assets','Product Launch',-5,'','Low','done'],
-      ['Publish project notes','Website Redesign',-6,'','Low','done'],
-      ['Update project milestones','Website Redesign',-2,'','Low','done'],
-      ['Check event registrations','Team Events',-3,'','Low','done'],
-      ['Prepare launch checklist','Product Launch',-4,'','Low','done'],
-      ['Confirm team availability','Team Events',-5,'','Low','done'],
-      ['Review outstanding design feedback','Website Redesign',-1,'','Medium','todo']
+      ['Review homepage copy','Website launch',0,'','High','doing'],
+      ['Send venue checklist','Community day',0,'','High','todo'],
+      ['Prepare progress slides','Website launch',1,'','Medium','todo'],
+      ['Book meeting room','Website launch',0,'','Low','done'],
+      ['Approve colour palette','Website launch',-1,'','Medium','done'],
+      ['Print welcome signs','Community day',2,'','Medium','todo'],
+      ['Confirm accessibility checklist','Website launch',-1,'','High','todo'],
+      ['Publish welcome guide','Member onboarding',4,'','Medium','todo']
     ];
     return rows.map(([name,c,n,time,p,s],i)=>({id:`reference-task-${i}`,task:true,title:name,text:name,details:'',category:c,date:offset(n),time,priority:p,stage:s,done:s==='done',...(s==='done'?{completedAt:new Date(`${offset(n)}T12:00:00`).toISOString()}:{}),lead:0,alarmAt:null}));
   }
