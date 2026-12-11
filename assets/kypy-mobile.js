@@ -1,8 +1,8 @@
 (()=>{"use strict";
 const mq=matchMedia("(max-width:760px)");
 function toggle(target,label,cls){const b=document.createElement("button");b.type="button";b.className="kypy-mobile-toggle "+cls;b.setAttribute("aria-expanded","false");if(!target.id)target.id="kypy-mobile-"+cls;b.setAttribute("aria-controls",target.id);b.textContent=label+" ▾";return b}
-const header=document.querySelector("body > .topbar,body > .wb-nav,body > .navy-nav");
-const nav=header?.querySelector(".main-nav,.nav,.surma-links,.pin-links")||header?.querySelector("nav");
+const header=document.querySelector("body > .topbar,body > .wb-nav,body > .navy-nav,body > .connect-top");
+const nav=header?.querySelector(".main-nav,.nav,.surma-links,.pin-links,.connect-top-links")||header?.querySelector("nav");
 if(header&&nav){const b=toggle(nav,"Menu","mobile-menu-toggle");header.classList.add("kypy-mobile-header");nav.classList.add("kypy-mobile-nav");header.append(b);const set=open=>{header.classList.toggle("mobile-nav-open",open);b.setAttribute("aria-expanded",String(open));if(!open)nav.querySelectorAll("details[open]").forEach(d=>d.open=false)};b.onclick=()=>set(b.getAttribute("aria-expanded")!=="true");document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mq.matches&&b.getAttribute("aria-expanded")==="true"){set(false);b.focus()}});document.addEventListener("click",e=>{if(mq.matches&&!header.contains(e.target))set(false)});mq.addEventListener("change",()=>set(false))}
 const side=document.querySelector(".layout > aside.sidebar,.wb-layout > .wb-sidebar,.event-layout > .sidebar,.pin-layout > .board-sidebar,.doc-reference-shell > .doc-navigation,.meeting-shell > .meeting-nav");
 if(side){const b=toggle(side,"Workspace filters & navigation","mobile-sidebar-toggle");side.classList.add("kypy-mobile-sidebar");side.prepend(b);const set=open=>{side.classList.toggle("mobile-sidebar-open",open);b.setAttribute("aria-expanded",String(open))};b.onclick=()=>set(b.getAttribute("aria-expanded")!=="true");mq.addEventListener("change",()=>set(false))}
@@ -38,7 +38,8 @@ vv?.addEventListener("resize",viewport);vv?.addEventListener("scroll",viewport);
 
 // Group workspace entry points without changing the original local-data routes.
 function consolidateMenus(){
- for(const menu of document.querySelectorAll(".menu,.surma-menu,.wb-menu,.connect-dropdown")){
+ for(const menu of document.querySelectorAll('[aria-label="Main navigation"] details > :is(.menu,.surma-menu,.wb-menu,.connect-dropdown)')){
+  if(![...menu.querySelectorAll("a[href]")].some(a=>new URL(a.href,location.href).pathname.endsWith("/components/personal/")))continue;
   const links=[...menu.querySelectorAll("a[href]")];let seenDocs=false,seenConnect=false;
   for(const a of links){const u=new URL(a.href,location.href),match=u.pathname.match(/\/components\/([^/]+)\/?$/),key=match?.[1];if(!key)continue;
    if(["workspace","archive"].includes(key)){if(seenDocs){a.remove();continue}seenDocs=true;a.textContent="Docs & Files";a.href=route("components/workspace/","docs");a.dataset.demoRoute="docs";}
@@ -49,7 +50,7 @@ function consolidateMenus(){
 consolidateMenus();
 if(["workspace","archive"].includes(surface)){
  const content=document.querySelector(".doc-main-area,.layout>.content");
- if(content){const tabs=document.createElement("nav");tabs.className="kypy-docs-tabs";tabs.setAttribute("aria-label","Docs and files");for(const [key,label,path,sample] of [["workspace","Documents","components/workspace/","docs"],["archive","My Files","components/archive/","files"]]){const a=document.createElement("a");a.textContent=label;a.href=route(path,sample);if(key===surface)a.setAttribute("aria-current","page");tabs.append(a)}content.prepend(tabs)}
+ if(content&&!content.querySelector(".kypy-docs-tabs")){const tabs=document.createElement("nav");tabs.className="kypy-docs-tabs";tabs.setAttribute("aria-label","Docs and files");for(const [key,label,path,sample] of [["workspace","Documents","components/workspace/","docs"],["archive","My Files","components/archive/","files"]]){const a=document.createElement("a");a.textContent=label;a.href=route(path,sample);if(key===surface)a.setAttribute("aria-current","page");tabs.append(a)}content.prepend(tabs)}
 }
 
 })();
