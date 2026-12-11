@@ -5,7 +5,7 @@ const profiles=[
  {name:'Small Android 320',engine:chromium,options:{viewport:{width:320,height:640},isMobile:true,hasTouch:true,deviceScaleFactor:2}},
  {name:'iPhone SE',engine:webkit,options:{...devices['iPhone SE']}},
  {name:'iPhone 13',engine:webkit,options:{...devices['iPhone 13']}},
- {name:'Samsung Galaxy S9+',engine:chromium,options:{...devices['Galaxy S9+']}},
+ {name:'Samsung Galaxy S9+',engine:chromium,options:{...(devices['Galaxy S9+'] || {viewport:{width:360,height:740},isMobile:true,hasTouch:true,deviceScaleFactor:3})}},
  {name:'Android 412',engine:chromium,options:{viewport:{width:412,height:915},isMobile:true,hasTouch:true,deviceScaleFactor:2}}
 ];
 const routes=['','kypy-signin.html','kypy-signup.html','demo.html#home','components/personal/','components/workspace/','components/whiteboard/?demo=1','components/my-to-do/?demo=1','components/archive/?demo=1','components/team-management/?demo=1','components/event-management/?demo=1','components/voting/?demo=1','components/meetings/','components/chatmates/?demo=1','calendar.html','profile.html','settings.html','cloud.html','dashboard.html'];
