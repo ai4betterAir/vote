@@ -161,3 +161,5 @@ body.mobile-editing .kypy-bottom-nav,body.mobile-keyboard-open .kypy-bottom-nav{
 body.mobile-keyboard-open :is(dialog[open]:not(.mobile-workspace-sheet)){max-height:calc(var(--mobile-viewport-height,100dvh) - 16px)!important;top:var(--mobile-viewport-top,0px)!important;bottom:auto!important;margin:8px auto!important}
 body.mobile-keyboard-open:not(.mobile-editing){padding-bottom:18px!important}
 }
+
+@media(min-width:761px){.mobile-task-card-wrap{display:contents}}
