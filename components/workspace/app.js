@@ -83,7 +83,7 @@ function renderList() {
   if (!pages.length) {
     const empty = document.createElement("div");
     empty.className = "empty-list";
-    empty.textContent = "No ideas found";
+    empty.textContent = "No documents to display. Create a new document or adjust your search or folder filter."; const create = document.createElement("button"); create.type = "button"; create.textContent = "＋ New Document"; create.addEventListener("click", () => document.getElementById("docNew").click()); empty.append(document.createElement("br"), create);
     elements.pageList.append(empty);
     return;
   }
