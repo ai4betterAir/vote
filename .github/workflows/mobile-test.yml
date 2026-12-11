@@ -1,0 +1,36 @@
+name: KYPY mobile smoke tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - 'assets/kypy-mobile.*'
+      - 'components/**'
+      - 'tests/mobile-smoke.mjs'
+      - '.github/workflows/mobile-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Build local authentication SDK
+        run: |
+          mkdir -p assets/vendor
+          npm install --prefix /tmp/kypy-sdk --no-audit --no-fund --save-exact @supabase/supabase-js@2.120.0 esbuild@0.25.12
+          printf 'export { createClient } from "@supabase/supabase-js";\n' > /tmp/kypy-sdk/entry.mjs
+          /tmp/kypy-sdk/node_modules/.bin/esbuild /tmp/kypy-sdk/entry.mjs --bundle --platform=browser --format=esm --minify --outfile=assets/vendor/supabase.mjs
+      - name: Run phone viewport tests
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/kypy-server.log 2>&1 &
+          node tests/mobile-smoke.mjs
