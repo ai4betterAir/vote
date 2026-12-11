@@ -147,12 +147,12 @@ function deletePage() {
     showToast("Page cleared");
     return;
   }
-  if (!confirm(`Delete “${page.title || "Untitled idea"}”?`)) return;
+  if (!confirm(`Delete “${page.title || "Untitled document"}” from this browser? Export a backup first if you need to keep it.`)) return;
   state.pages = state.pages.filter((item) => item.id !== page.id);
   state.activeId = state.pages[0].id;
   renderEditor();
   queueSave();
-  showToast("Page deleted");
+  showToast("Document deleted");
 }
 
 function exportWorkspace() {
@@ -184,7 +184,7 @@ async function importWorkspace(file) {
     persist();
     showToast("Workspace imported");
   } catch (_) {
-    showToast("That file is not a valid Kypyn export");
+    showToast("Select a valid Kypyn document backup in JSON format.");
   } finally {
     elements.importInput.value = "";
   }
