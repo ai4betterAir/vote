@@ -163,3 +163,9 @@ body.mobile-keyboard-open:not(.mobile-editing){padding-bottom:18px!important}
 }
 
 @media(min-width:761px){.mobile-task-card-wrap{display:contents}}
+
+/* Shared current-workspace indicators. */
+[aria-label="Main navigation"] summary.kypyn-workspace-active{color:#125c50;background:#e1f5ec;}
+[aria-label="Main navigation"] [aria-current="page"]{font-weight:750;text-decoration:underline;text-underline-offset:4px;}
+.mobile-sheet-grid a[aria-current="page"]{outline:2px solid #176b49;outline-offset:-2px;background:#e7f6ef;}
+.mobile-sheet-grid a:focus-visible,[aria-label="Main navigation"] :is(a,summary):focus-visible{outline:3px solid #176b49;outline-offset:2px;}
