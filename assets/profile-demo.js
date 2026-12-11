@@ -3,12 +3,13 @@
   const page = document.currentScript.dataset.page;
   document.body.classList.add('sample-' + page);
   const bar = document.querySelector('.seed-nav');
+  if (!bar) return;
   bar.querySelectorAll('a').forEach(link => { if (!link.href.endsWith('/index.html')) link.search = '?demo=1'; });
   const profile = document.createElement('section');
   profile.className = 'demo-profile';
   const normal = new URL(location.href);
   normal.searchParams.delete('demo');
-  profile.innerHTML = '<strong>Dr Masrur Ahmed</strong><span>Demo workspace · changes saved on this device</span><a>Open regular workspace ↗</a>';
+  profile.innerHTML = '<strong>Alex Morgan</strong><span>Fictional demo account · Horizon Studio · changes saved on this device</span><a>Open regular workspace ↗</a>';
   profile.querySelector('a').href = normal;
   bar.after(profile);
   const examples = {
@@ -79,5 +80,5 @@
   if (page === 'election') for (const position of ['President','General Secretary','Vice President','Joint Secretary','Treasurer']) select(position,['Select a candidate','Candidate A','Candidate B','Candidate C']);
   const save=document.createElement('button');save.textContent='Save my changes';form.append(save);
   const status=document.createElement('output');status.setAttribute('aria-live','polite');form.append(status);
-  form.addEventListener('submit',event=>{event.preventDefault();const next=Object.fromEntries(new FormData(form));try{localStorage.setItem(key,JSON.stringify(next));values=next;form.dispatchEvent(new Event('demo-saved'));status.textContent='Saved for Dr Masrur Ahmed';}catch{status.textContent='This browser could not save your changes.'}});
+  form.addEventListener('submit',event=>{event.preventDefault();const next=Object.fromEntries(new FormData(form));try{localStorage.setItem(key,JSON.stringify(next));values=next;form.dispatchEvent(new Event('demo-saved'));status.textContent='Saved for Alex Morgan';}catch{status.textContent='This browser could not save your changes.'}});
 })();
