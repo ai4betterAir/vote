@@ -1,4 +1,8 @@
 (()=>{"use strict";
+// Optional activity collector is separately consent-gated and never blocks the mobile interface.
+const mobileScriptUrl=document.currentScript?.src;
+if(mobileScriptUrl){const url=new URL("kypyn-activity.js?v=1",mobileScriptUrl);void import(url.href).catch(()=>{});}
+
 const mq=matchMedia("(max-width:760px)");
 function toggle(target,label,cls){const b=document.createElement("button");b.type="button";b.className="kypy-mobile-toggle "+cls;b.setAttribute("aria-expanded","false");if(!target.id)target.id="kypy-mobile-"+cls;b.setAttribute("aria-controls",target.id);b.textContent=label+" ▾";return b}
 const header=document.querySelector("body > .topbar,body > .wb-nav,body > .navy-nav,body > .connect-top");
