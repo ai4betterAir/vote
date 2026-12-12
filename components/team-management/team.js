@@ -1,3 +1,5 @@
+
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("../../demo.html#projects",location.href).href);}else{
 'use strict';
 const el = id => document.getElementById(id);
 let activeRepo;
@@ -74,3 +76,5 @@ el('channel').addEventListener('change', render);
 const params = new URLSearchParams(location.search);
 if ([...el('channel').options].some(option => option.value === params.get('channel'))) el('channel').value = params.get('channel');
 if (params.has('repo')) connect(params.get('repo'));
+
+}
