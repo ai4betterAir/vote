@@ -156,7 +156,7 @@ function addPaper(item, legacyOrder = 0) {
     pin.setAttribute('aria-pressed', String(paper.pinned));
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
-    status.textContent = clean ? '✓ Saved' : 'Unsaved';
+    status.textContent = clean ? (window.kypynNativeStorage?'✓ In working copy':'✓ Saved') : 'Unsaved';
     commit.disabled = clean || !(input.value.trim() || title.value.trim());
     convert.disabled = !clean;
     convert.hidden = !clean;
@@ -203,7 +203,7 @@ function addPaper(item, legacyOrder = 0) {
         current.task = true;
         if (!current.text.trim()) current.text = current.title;
       }
-    })) { card.remove(); papers.delete(id); location.assign('../my-to-do/' + location.search); }
+    })) { card.remove(); papers.delete(id); if(window.kypynNativeFlush){void window.kypynNativeFlush().then(ok=>{if(ok)location.assign('../my-to-do/cloud.html');});}else location.assign('../my-to-do/' + location.search); }
   };
   el('#board').append(card);
   if (!item) openedId = id;
