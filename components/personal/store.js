@@ -1,4 +1,4 @@
-const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:localStorage;
+const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:(window.kypynNativeStorage||localStorage);
 const key = (new URLSearchParams(location.search).has("demo") ? 'seedlin.masrur.personal.v1' : 'seedlin.personal.v1');
 const el = selector => document.querySelector(selector);
 function read() {
