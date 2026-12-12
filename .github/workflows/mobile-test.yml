@@ -14,6 +14,8 @@ on:
       - 'tests/password-recovery.mjs'
       - 'tests/sessions.mjs'
       - 'tests/workspace-roles.mjs'
+      - 'tests/master-admin.mjs'
+      - 'assets/kypyn-master-admin.js'
       - 'assets/infy-dashboard.js'
       - 'assets/kypyn-auth-client.js'
       - 'tests/demo-isolation.mjs'
@@ -82,3 +84,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/workspace-roles.mjs
+
+      - name: Run Master Admin regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/master-admin.mjs
