@@ -6,7 +6,7 @@ Status: database installed and tested with rollback-only synthetic accounts; clo
 
 - Additive migration `20261212182423_kypyn_6_private_cloud_records.sql` installs the account-owned `surma_private_items` table in the existing shared project.
 - All CRUD policies require the actual verified account and an active Auth session. No Master Admin override is provided for these personal records. Ownership and source keys cannot be reassigned by clients. Server-managed revision and timestamp are updated by trigger.
-- Cloud Workspace at `cloud.html` supports notes, tasks, text documents and meeting schedules, pagination, manual refresh across devices, and explicit reviewed local import. A stale revision does not overwrite a newer revision through the editor; unsaved text remains available for manual copying. Stable source keys prevent duplicate imports.
+- Cloud Workspace at `cloud.html` supports notes, tasks, text documents and meeting schedules, pagination, manual refresh and automatic 30-second list refresh when idle across devices, and explicit reviewed local import. A stale revision is rejected by the server-side compare-and-swap update/delete API; direct browser updates and deletes are revoked. unsaved text remains available for manual copying. Stable source keys prevent duplicate imports.
 - Account changes and sign-out clear cloud lists, edit forms and pending import previews. Demo mode remains separate.
 
 ## Verified database acceptance
@@ -16,11 +16,18 @@ Two synthetic verified accounts independently accessed their own records. Cross-
 ## Limits / remaining Phase 6 work
 
 - This is a separate cloud text editor, not automatic synchronization of the original tools. Local browser data and connected folders remain shared on a browser profile. No automatic migration, merge, deletion or account reassignment of local records.
-- Whiteboards, attachments, binary files, team/event/chat records, calendar/dashboard integration, offline editing and conflict-resolution workflows remain separate work. Never upload meeting passcodes or tokens; review imported free text.
+- Native whiteboard sync, team/event/chat records, calendar/dashboard integration, offline editing and conflict-resolution workflows remain separate work. Never upload meeting passcodes or tokens; review imported free text.
 - Existing browser records may belong to another person. Import only with explicit permission. Do not use a shared browser for confidential legacy records.
 - Actual provider backup and restore-drill verification remain outstanding. Migration was additive and did not alter existing data or legacy voting policies; do not drop the table for rollback.
-- The current UI is designed for manual refresh, not realtime or offline synchronization. No full-site account isolation claim is made.
+- The current UI refreshes record lists periodically when idle, not realtime or offline synchronization. No full-site account isolation claim is made.
 
 ## Rollback
 
 Set `ENABLED=false` in `assets/surma-cloud-config.js` and redeploy; keep cloud data intact. Confirm the user's ownership before any later import or recovery operation.
+
+## Phase 6 continuation
+
+- Migration `20261212183120_kypyn_6_private_files_revision_api.sql` creates private Storage bucket `kypyn-private-files`, with per-user UUID prefixes, verified active session checks, a 10 MiB object limit and no public download or browser overwrite policy. User-controlled upload, download and confirmed delete are available in Cloud Workspace. File names are normalized to a safe subset. Original files are not automatically uploaded or deleted.
+- Storage metadata policy tests passed for owner read, cross-account read/insert denial and invalid session denial. SQL deletion is intentionally blocked by the provider; actual object byte upload/download/delete and two-account Storage API tests still require real authenticated test accounts. No actual user files were accessed. No malware scanning or account-total quota has been implemented.
+- Native Pinboard, My To-Do and Documents now link to their respective filtered cloud views; My Files and WeavlyBoard link to private file storage. These are separate cloud views, not native synchronization. All legacy local data and connected folders remain unchanged and are not fully account-isolated.
+- No background sync of unsaved editor text, offline queue or automatic merge is implemented. Realtime, native component adapters, local migration decisions, full account isolation, backup verification and end-to-end live testing remain release gates.
