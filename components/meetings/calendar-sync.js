@@ -1,4 +1,5 @@
 import {accountClient as db} from '../../assets/surma-account-nav.js?v=google-link-1';
+if(!new URLSearchParams(location.search).has('demo')){
 const key="sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX",endpoint='https://icdbowlocgwbksstritz.supabase.co/functions/v1/meeting-oauth';
 const button=document.getElementById('syncCalendars'),status=document.getElementById('calendarSyncStatus');
 const providers=['google','zoom'],names={google:'Google Meet',zoom:'Zoom'};
@@ -17,3 +18,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.getElementById('googleDisconnect')?.addEventListener('click',()=>{cache.google=[];publish();});
 document.getElementById('zoomDisconnect')?.addEventListener('click',()=>{cache.zoom=[];publish();});
 verify();
+
+}
