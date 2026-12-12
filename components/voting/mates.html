@@ -297,7 +297,9 @@ Treasurer / কোষাধ্যক্ষ</textarea><p class="muted small">Engl
 <section id="preview" class="panel"><span class="tag">Ballot layout preview</span><h2 style="margin-top:16px">Select your name</h2><p class="muted">These nine first names will be used for identification and candidate choices.</p><div class="field"><label for="previewName">Your name</label><select id="previewName"></select></div><div class="field"><label for="previewLast">Last four digits of your registered mobile number</label><input id="previewLast" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off" disabled></div><div class="notice">Preview only. Phone verification and ballot submission are disabled until the database is configured.</div><div id="previewQuestions"></div></section>
 </main><footer class="kypyn-site-footer"><a class="kypyn-footer-brand" href="../../index.html" aria-label="Kypyn home"><img src="../../assets/brand/kypy-wordmark.svg?v=5" alt="Kypyn"><span class="kypyn-footer-tagline">Work · Connect · Collaborate</span></a><nav class="kypyn-footer-links" aria-label="Footer navigation"><a href="../../index.html">Home</a><a href="../../dashboard.html">My Dashboard</a><a href="../../privacy.html">Privacy</a><a href="../../terms.html">Terms</a><a href="../../contact.html">Contact &amp; Support</a><a href="../../index.html#about">About local data</a></nav><small class="kypyn-footer-note">Election organised by MATES Foundation · Voting platform: Kypyn</small></footer>
 <script type="module">
-import {createClient} from '../../assets/vendor/supabase.mjs';
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL('../../demo.html#polls',location.href).href);}else{
+
+const {createClient}=await import('../../assets/vendor/supabase.mjs');
 const config={url:'https://icdbowlocgwbksstritz.supabase.co',anonKey:'sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX'};
 const db=config.url.startsWith('https://')&&!config.url.includes('HERE')&&!config.anonKey.includes('HERE')?createClient(config.url,config.anonKey):null;
 const fallback=['Masrur','AbdulAhad','Akter','Rubel','Anwar','Numan','Sakil','Shamim','Turab'];
@@ -714,4 +716,6 @@ setInterval(()=>{
    refreshTurnout();
  }else if(elections.length){showLandingParticipation()}
 },15000);
+
+}
 </script><script src="../../assets/profile-demo.js" data-page="election"></script></body></html>
