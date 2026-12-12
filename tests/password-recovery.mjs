@@ -27,7 +27,7 @@ export function createClient(){
 const heading=name=>page.getByRole('heading',{name,exact:true});
 const update=()=>page.getByRole('button',{name:'Update password',exact:true});
 const ready=()=>page.waitForFunction(()=>!document.querySelector('#authForm button[type=submit]').disabled);
-async function openRecovery(extra=''){await page.goto(base+'kypy-signin.html'+extra+'#type=recovery&access_token=synthetic-recovery');await heading('Set a new password').waitFor();await ready();}
+async function openRecovery(extra=''){await page.goto(base+'privacy.html');await page.goto(base+'kypy-signin.html'+extra+'#type=recovery&access_token=synthetic-recovery');await heading('Set a new password').waitFor();await ready();}
 async function fillPasswords(a='Synthetic-password-2026',b=a){await page.locator('#newPassword').fill(a);await page.locator('#confirmNew').fill(b)}
 try{
  await page.goto(base+'kypy-signin.html?forgot=1');await heading('Reset your password').waitFor();await ready();
@@ -36,8 +36,8 @@ try{
  assert.deepEqual(await page.evaluate(()=>authCalls[0]),{method:'reset',email:'test@example.invalid',options:{redirectTo:base+'kypy-signin.html'}});
  await page.goto(base+'kypy-signin.html?mode=recovery&ordinary=1');await heading('Reset your password').waitFor();
  assert.equal(await update().count(),0);
- await page.goto(base+'kypy-signin.html#type=recovery&error_code=otp_expired');await heading('Reset your password').waitFor();assert.ok(!page.url().includes('error_code'));
- await openRecovery();assert.ok(!page.url().includes('access_token'));
+ await page.goto(base+'privacy.html');await page.goto(base+'kypy-signin.html#type=recovery&error_code=otp_expired');await heading('Reset your password').waitFor();await page.waitForURL(u=>!u.hash.includes('error_code'));
+ await openRecovery();await page.waitForURL(u=>!u.hash.includes('access_token'));
  await fillPasswords('Synthetic-password-2026','Different-password-2026');await update().click();await page.getByText('Passwords do not match.',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>authCalls.length),0);
  await fillPasswords();await page.evaluate(()=>changeAccount());await update().click();await heading('Reset your password').waitFor();assert.equal(await page.evaluate(()=>authCalls.length),0);
  await openRecovery();await fillPasswords();await update().click();await page.getByText('Password updated successfully. Sign in again on your devices.',{exact:true}).waitFor();
