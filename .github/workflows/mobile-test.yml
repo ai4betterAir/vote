@@ -13,6 +13,8 @@ on:
       - 'tests/registration.mjs'
       - 'tests/password-recovery.mjs'
       - 'tests/sessions.mjs'
+      - 'tests/workspace-roles.mjs'
+      - 'assets/infy-dashboard.js'
       - 'assets/kypyn-auth-client.js'
       - 'tests/demo-isolation.mjs'
       - 'components/**'
@@ -74,3 +76,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/sessions.mjs
+
+      - name: Run dashboard role regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/workspace-roles.mjs
