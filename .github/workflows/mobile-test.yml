@@ -18,6 +18,8 @@ on:
       - 'tests/activity-privacy.mjs'
       - 'tests/cloud-records.mjs'
       - 'tests/cloud-files.mjs'
+      - 'tests/native-cloud-notes-tasks.mjs'
+      - 'assets/kypyn-native-notes-tasks.js'
       - 'assets/kypyn-cloud-files.js'
       - 'assets/surma-cloud*.js'
       - 'assets/kypyn-activity.js'
@@ -114,3 +116,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/cloud-files.mjs
+
+      - name: Run native cloud notes and tasks regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/native-cloud-notes-tasks.mjs
