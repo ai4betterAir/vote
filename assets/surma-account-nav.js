@@ -1,6 +1,7 @@
-import {createClient} from './vendor/supabase.mjs';
+
 export let accountClient=null;
 if(!new URLSearchParams(location.search).has('demo')){
+ const {createClient}=await import('./vendor/supabase.mjs');
  const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
  accountClient=db;
  const signin=document.querySelector('[data-account-signin]'),signup=document.querySelector('[data-account-signup]');
