@@ -76,9 +76,10 @@ window.addEventListener('pagehide',()=>{if(dirty)saveBoard()});window.addEventLi
 get('boardTitle').value=currentBoard().title;renderBoards();saveBoard();mode('select');
 
 if(demoMode){get('demoAvatars').hidden=false;get('demoLink').textContent='Exit demo';get('demoLink').href=location.pathname;const map={'personal':'pins','whiteboard':'board','my-to-do':'tasks','workspace':'docs','archive':'files','team-management':'projects','event-management':'events','voting':'polls','meetings':'meet','chatmates':'chat'};document.querySelectorAll('.wb-nav nav a,.wb-logo').forEach(a=>{const u=new URL(a.href),p=u.pathname.match(/\/components\/([^/]+)/)?.[1];if(p==='whiteboard')a.href='?demo=1';else if(p)a.href='../../demo.html#'+(a.textContent.trim()==='Reports'?'reports':map[p]||'home');else a.href='../../demo.html#home';});document.querySelectorAll('.end-menu a[data-account-signin],.end-menu a[data-account-signup],.end-menu a[href="../../settings.html"],#storageMenu,#attachmentMenu').forEach(a=>a.hidden=true);}
-get('attachmentMenu').onclick=()=>get('wbAttachmentInput').click();
+get('attachmentMenu').onclick=()=>{if(demoMode){status('Demo only — attachments are illustrative.');return;}get('wbAttachmentInput').click();};
 get('storageMenu').onclick=()=>{const b=document.querySelector('.kypy-storage-trigger');if(b)b.click();else status('Storage unavailable.');};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){if(e.key.toLowerCase()==='z'){e.preventDefault();get(e.shiftKey?'redo':'undo').click();}if(e.key.toLowerCase()==='s'){e.preventDefault();saveBoard();}}});
 document.querySelectorAll('.wb-nav details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.wb-nav details[open]').forEach(o=>{if(o!==d)o.open=false})}));
+if(demoMode)renderAttachments();
 redraw();
 })();
