@@ -10,10 +10,10 @@ export function createClient(){
  const user=()=>id?{id,email:'synthetic@example.invalid',email_confirmed_at:'2026-12-12',is_anonymous:false,user_metadata:{role:'master_admin'}}:null;
  window.setAdminAccount=value=>{id=value==='master'?master:value==='member'?member:null;listeners.forEach(fn=>fn(id?'SIGNED_IN':'SIGNED_OUT',id?{user:user()}:null))};
  window.masterFixture=master;window.memberFixture=member;
- return {auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
+ return {rpc:async(name,args)=>({data:id===master&&args.p_lookup==='synthetic-member@example.invalid'?[{user_id:member,email:'synthetic-member@example.invalid',verified:true}]:[],error:null}),auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
  let filters={},mode='select',payload,first=0,last=100;
  const run=()=>{if(table==='kypyn_platform_admins')return {data:id===master?[{user_id:master}]:[],error:null};if(id!==master)return {data:null,error:{message:'denied'}};
- const rows=table==='kypyn_workspaces'?work:members;
+ const rows=table==='kypyn_workspaces'?work:table==='kypyn_admin_audit'?[{id:1,occurred_at:'2026-12-12T00:00:00Z',actor_user_id:master,action:'kypyn_workspaces:insert'}]:members;
  const matches=r=>Object.entries(filters).every(([k,v])=>r[k]===v);
  if(mode==='insert'){const row=table==='kypyn_workspaces'?{id:'33333333-3333-4333-8333-333333333333',...payload}:{...payload};rows.push(row);return {data:[row],error:null};}
  if(mode==='update'){const selected=rows.filter(matches);selected.forEach(r=>Object.assign(r,payload));return {data:selected,error:null};}
@@ -37,7 +37,10 @@ try{
  await page.locator('#renameName').fill('Renamed Workspace');
  await page.getByRole('button',{name:'Rename selected workspace'}).click();
  await page.getByText('Workspace renamed.',{exact:true}).waitFor();
- await page.locator('#memberId').fill(await page.evaluate(()=>memberFixture));
+ await page.locator('#accountLookup').fill('synthetic-member@example.invalid');
+ await page.getByRole('button',{name:'Find account',exact:true}).click();
+ await page.getByRole('button',{name:'Use for membership'}).click();
+ assert.equal(await page.locator('#memberId').inputValue(),await page.evaluate(()=>memberFixture));
  await page.getByRole('button',{name:'Add membership'}).click();
  await page.getByText('Membership added.',{exact:true}).waitFor();
  page.on('dialog',d=>d.accept());
@@ -45,9 +48,13 @@ try{
  await page.getByText('Membership updated.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Remove membership'}).click();
  await page.getByText('Membership removed.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Refresh audit log'}).click();
+ await page.locator('#auditResults').getByText('Workspace created',{exact:true}).waitFor();
  await page.evaluate(()=>setAdminAccount('member'));
  await page.locator('#adminContent').waitFor({state:'hidden'});
  assert.equal(await page.locator('#members li').count(),0);
+ assert.equal(await page.locator('#auditResults li').count(),0);
+ assert.equal(await page.locator('#accountResults li').count(),0);
  await page.goto('http://127.0.0.1:8080/master-admin.html?demo=1');
  await page.getByText('Administrative tools are unavailable in demo mode.',{exact:true}).waitFor();
  assert.equal(await page.locator('#adminContent').isVisible(),false);
