@@ -6,6 +6,9 @@ on:
       - '**.html'
       - 'assets/kypy-mobile.*'
       - 'assets/kypyn-demo-guard.js'
+      - 'assets/kypyn-demo-tour.js'
+      - 'assets/surma-account-nav.js'
+      - 'tests/demo-tour.mjs'
       - 'tests/demo-isolation.mjs'
       - 'components/**'
       - 'tests/mobile-smoke.mjs'
@@ -42,3 +45,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/demo-isolation.mjs
+
+      - name: Run guided demo onboarding regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/demo-tour.mjs
