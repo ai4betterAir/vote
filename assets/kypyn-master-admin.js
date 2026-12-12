@@ -5,7 +5,7 @@ const PAGE=50;
 let db,userId=null,generation=0,workPage=0,memberPage=0,selected=null,workspaces=[],busy=false,hasMoreWork=false,hasMoreMembers=false;
 function fail(message){generation++;userId=null;selected=null;workspaces=[];busy=false;panel.hidden=true;gate.hidden=false;$('gateStatus').textContent=message;$('adminIdentity').textContent='';$('workspaceSelect').replaceChildren();$('members').replaceChildren();$('memberSummary').textContent='';$('pageLabel').textContent='';status.textContent='';clearDirectory();for(const form of panel.querySelectorAll('form'))form.reset();}
 function active(g,id){return g===generation&&id===userId&&!!id;}
-function controls(){for(const el of panel.querySelectorAll('button,input,select'))el.disabled=busy;
+function controls(){for(const el of panel.querySelectorAll('button,input,select'))el.disabled=busy;syncExport();
  for(const id of ['renameForm','assignForm'])for(const el of $(id).querySelectorAll('button,input,select'))el.disabled=busy||!selected;
  $('previous').disabled=busy||workPage===0;$('nextPage').disabled=busy||!hasMoreWork;
  $('previousMembers').disabled=busy||!selected||memberPage===0;$('nextMembers').disabled=busy||!selected||!hasMoreMembers;}
@@ -93,7 +93,7 @@ function clearAnalytics(){clearActivity();
  if($('analyticsTrend'))$('analyticsTrend').replaceChildren();
  if($('analyticsStatus'))$('analyticsStatus').textContent='';
 }
-function clearDirectory(){clearAnalytics();
+function clearDirectory(){clearRangeReport();clearAnalytics();
  if($('accountResults'))$('accountResults').replaceChildren();
  if($('accountSearchStatus'))$('accountSearchStatus').textContent='';
  if($('auditResults'))$('auditResults').replaceChildren();
@@ -169,6 +169,48 @@ if($('activityReportForm'))$('activityReportForm').onsubmit=e=>{
  $('activityStatus').textContent='Sydney dates '+m.start+' to '+m.end+' · opt-in accounts only; current period incomplete. No guest or raw page-hit counts.';
  });
 };
+
+let rangeReport=null;
+function clearRangeReport(){rangeReport=null;for(const id of ['rangeMetrics','rangeCountries','rangeTrend','rangeComponents','rangeViewports'])$(id)?.replaceChildren();if($('rangeStatus'))$('rangeStatus').textContent='';if($('exportRange'))$('exportRange').disabled=true;}
+function syncExport(){if($('exportRange'))$('exportRange').disabled=busy||!userId||!rangeReport;}
+function rangeCountry(code){if(code==='Unknown')return code;try{return new Intl.DisplayNames(['en-AU'],{type:'region',fallback:'none'}).of(code)||code;}catch{return code;}}
+function rangeRow(list,parts){const li=document.createElement('li');li.textContent=parts.join(' · ');$(list).append(li);}
+function csvCell(value){let s=value===null||value===undefined?'':String(value);if(/^[\s]*[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+if($('rangeReportForm')){
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const parts=Object.fromEntries(today.map(p=>[p.type,p.value]));const end=parts.year+'-'+parts.month+'-'+parts.day;
+ const startDate=new Date(end+'T00:00:00Z');startDate.setUTCDate(startDate.getUTCDate()-29);
+ $('rangeStart').value=startDate.toISOString().slice(0,10);$('rangeEnd').value=end;$('rangeStart').max=end;$('rangeEnd').max=end;
+ for(const id of ['rangeStart','rangeEnd'])$(id).addEventListener('input',clearRangeReport);
+ $('rangeReportForm').onsubmit=e=>{
+ e.preventDefault();if(busy||!userId)return;const start=$('rangeStart').value,end=$('rangeEnd').value;
+ clearRangeReport();const span=(Date.parse(end)-Date.parse(start))/86400000;
+ if(!Number.isFinite(span)||span<0||span>365||end>$('rangeEnd').max){$('rangeStatus').textContent='Select a valid range of up to 366 days, ending today or earlier.';return;}
+ $('rangeStatus').textContent='Loading aggregate report…';
+ browse(async(g,id)=>{
+ const m=ok(await db.rpc('kypyn_admin_range_report',{p_start:start,p_end:end}));if(!active(g,id))return;
+ if(!m||m.start!==start||m.end!==end||!['countries','trend','components','viewports'].every(k=>Array.isArray(m[k])))throw Error('Invalid report');
+ for(const [k,label] of [['registered','Registrations'],['verified','Currently verified'],['participants','Opted-in participants'],['user_days','Account-days']]){
+ const item=document.createElement('div'),n=document.createElement('span'),v=document.createElement('strong');item.className='analytics-metric';n.textContent=label;v.textContent=m[k]===null?'N/A':String(m[k]);item.append(n,v);$('rangeMetrics').append(item);}
+ for(const row of m.countries)rangeRow('rangeCountries',[rangeCountry(row.code),row.registered+' registered',row.verified+' verified']);
+ for(const row of m.trend)rangeRow('rangeTrend',[row.date,row.registrations+' registrations',row.participants===null?'Activity unavailable':row.participants+' participants']);
+ for(const [list,rows] of [['rangeComponents',m.components],['rangeViewports',m.viewports]])for(const row of rows)rangeRow(list,[row.label,row.count+' account-days']);
+ $('rangeStatus').textContent='Sydney dates '+m.start+' to '+m.end+'. '+(m.activity_start?'Activity coverage: '+m.activity_start+' to '+m.activity_end+'.':'Activity unavailable for this range.')+' Country is self-reported, not visitor location.';
+ rangeReport=m;
+ });
+ };
+ $('exportRange').onclick=()=>{
+ if(!rangeReport||busy||!userId)return;
+ browse(async(g,id)=>{
+ const m=rangeReport;if(!active(g,id)||!m)return;
+ const rows=[['section','label','registered','verified','participants','account_days','notes'],['summary','Selected range',m.registered,m.verified,m.participants,m.user_days,m.start+' to '+m.end+' Australia/Sydney'],['coverage','Activity coverage','','','','',m.activity_start?m.activity_start+' to '+m.activity_end:'Not available']];
+ for(const row of m.countries)rows.push(['country',row.code,row.registered,row.verified,'','','Self-reported account country']);
+ for(const row of m.trend)rows.push(['daily',row.date,row.registrations,'',row.participants,'',row.participants===null?'Activity unavailable':'Opted-in only']);
+ for(const [group,items] of [['component',m.components],['viewport',m.viewports]])for(const row of items)rows.push([group,row.label,'','','',row.count,'Opted-in only']);
+ const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kypyn-report-'+m.start+'_'+m.end+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ };
+}
+
 $('retry').onclick=verify;$('refresh').onclick=verify;
 try{
  if(new URLSearchParams(location.search).has('demo')){fail('Administrative tools are unavailable in demo mode.');}
