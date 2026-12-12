@@ -1,0 +1,34 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8080/';
+const browser=await chromium.launch();
+const context=await browser.newContext({viewport:{width:390,height:844}});
+await context.route('https://**/*',r=>r.abort());
+const page=await context.newPage();
+try{
+ await page.goto(base+'demo.html#home');
+ await page.getByRole('button',{name:'Start guided tour',exact:true}).click();
+ const dialog=page.locator('#kypynTourDialog');
+ await dialog.getByRole('heading',{name:'Welcome to Kypyn'}).waitFor();
+ assert.equal(await dialog.locator('progress').getAttribute('value'),'1');
+ await dialog.getByRole('button',{name:'Next step'}).click();
+ await dialog.getByRole('heading',{name:'Capture ideas'}).waitFor();
+ await dialog.getByRole('link',{name:'Open Pinboard'}).click();
+ await page.waitForURL('**/components/personal/?demo=1');
+ await page.getByRole('link',{name:'Resume guided tour'}).click();
+ await dialog.getByRole('heading',{name:'Capture ideas'}).waitFor();
+ await dialog.getByRole('button',{name:'Skip / resume later'}).click();
+ assert.ok(!(await dialog.isVisible()));
+ await page.getByRole('button',{name:'Resume guided tour'}).click();
+ await dialog.getByRole('heading',{name:'Capture ideas'}).waitFor();
+ for(let i=1;i<9;i++)await dialog.getByRole('button',{name:'Next step'}).click();
+ await dialog.getByRole('heading',{name:'Review your schedule'}).waitFor();
+ await dialog.getByRole('button',{name:'Finish tour'}).click();
+ await page.getByText('Guided tour completed',{exact:true}).waitFor();
+ await page.reload();
+ await page.getByRole('button',{name:'Restart tour'}).click();
+ await dialog.getByRole('heading',{name:'Welcome to Kypyn'}).waitFor();
+ const dims=await dialog.evaluate(d=>({width:d.clientWidth,scroll:d.scrollWidth}));
+ assert.ok(dims.scroll<=dims.width+3,'Tour overflows horizontally');
+ console.log('PASS guided tour start, component navigation, resume, skip, completion, restart and mobile layout');
+}finally{await context.close();await browser.close();}
