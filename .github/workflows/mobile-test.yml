@@ -16,6 +16,8 @@ on:
       - 'tests/workspace-roles.mjs'
       - 'tests/master-admin.mjs'
       - 'tests/activity-privacy.mjs'
+      - 'tests/cloud-records.mjs'
+      - 'assets/surma-cloud*.js'
       - 'assets/kypyn-activity.js'
       - 'assets/kypyn-master-admin.js'
       - 'assets/infy-dashboard.js'
@@ -98,3 +100,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/activity-privacy.mjs
+
+      - name: Run private cloud record regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/cloud-records.mjs
