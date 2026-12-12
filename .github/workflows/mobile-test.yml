@@ -20,6 +20,9 @@ on:
       - 'tests/cloud-files.mjs'
       - 'tests/native-cloud-notes-tasks.mjs'
       - 'tests/native-cloud-documents.mjs'
+      - 'tests/native-cloud-boards-migration.mjs'
+      - 'assets/kypyn-native-boards.js'
+      - 'assets/kypyn-reviewed-import.js'
       - 'assets/kypyn-native-documents.js'
       - 'assets/kypyn-native-agenda.js'
       - 'assets/kypyn-native-notes-tasks.js'
@@ -131,3 +134,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/native-cloud-documents.mjs
+
+      - name: Run native cloud boards and migration regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/native-cloud-boards-migration.mjs
