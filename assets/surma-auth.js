@@ -1,4 +1,7 @@
-import {createClient} from './vendor/supabase.mjs';
+
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("demo.html#profile",location.href).href);}else{
+const {createClient}=await import('./vendor/supabase.mjs');
+
 // Read callback parameters before Supabase consumes them.
 const $=id=>document.getElementById(id);
 const mode=document.body.dataset.authMode,params=new URLSearchParams(location.search),fragment=new URLSearchParams(location.hash.slice(1));
@@ -62,3 +65,5 @@ try{
  else if(params.get('forgot')==='1'){showForgot();}
 }catch{if(recovery||callbackError)failedRecovery();else message('Could not verify your account session. You can try signing in again.','error');}
 finally{initializing=false;const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=false;if(recoveryEventSession&&!recoveryReady&&!callbackError)setTimeout(()=>verifyRecovery(recoveryEventSession),0);}
+
+}
