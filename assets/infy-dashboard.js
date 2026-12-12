@@ -33,6 +33,7 @@ async function loadRoles(userId,request){
   const roles=new Map(own.data.map(m=>[m.workspace_id,m.role]));
   const admin=own.data.some(m=>m.role==='workspace_admin');
   roleStatus.textContent=(master?'Master Admin':admin?'Workspace Admin (assigned workspaces only)':'Member')+' · Server verified. Showing up to 100 workspaces.';
+  if(master){const li=document.createElement('li'),link=document.createElement('a');link.className='dash-btn';link.href='master-admin.html';link.textContent='Open Master Admin';li.append(link);roleList.append(li);}
   for(const w of workspaces.data){
    const assigned=roles.get(w.id);
    if(!master&&assigned!=='workspace_admin'&&assigned!=='member')continue;
