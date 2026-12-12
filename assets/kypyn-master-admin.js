@@ -87,7 +87,12 @@ $('previousMembers').onclick=()=>{if(memberPage>0)browse(async(g,id)=>{memberPag
 $('nextMembers').onclick=()=>{if(hasMoreMembers)browse(async(g,id)=>{memberPage++;await loadMembers(g,id)});};
 
 // Directory and audit data are intentionally kept only in the current document.
-function clearDirectory(){
+function clearAnalytics(){
+ if($('analyticsMetrics'))$('analyticsMetrics').replaceChildren();
+ if($('analyticsTrend'))$('analyticsTrend').replaceChildren();
+ if($('analyticsStatus'))$('analyticsStatus').textContent='';
+}
+function clearDirectory(){clearAnalytics();
  if($('accountResults'))$('accountResults').replaceChildren();
  if($('accountSearchStatus'))$('accountSearchStatus').textContent='';
  if($('auditResults'))$('auditResults').replaceChildren();
@@ -124,6 +129,30 @@ if($('loadAudit'))$('loadAudit').onclick=()=>{
    refs.textContent=[row.workspace_id?'Workspace: '+row.workspace_id:'',row.target_user_id?'Target: '+row.target_user_id:'',row.previous_role||row.new_role?(row.previous_role||'None')+' → '+(row.new_role||'None'):''].filter(Boolean).join(' · ');
    li.append(label,detail,refs);$('auditResults').append(li);
   }
+ });
+};
+
+
+const metricLabels=[['registered_accounts','Registered accounts'],['verified_accounts','Verified accounts'],['signed_in_24h','Signed in · last 24 hours'],['signed_in_7d','Signed in · last 7 days'],['signed_in_30d','Signed in · last 30 days'],['workspaces','Registered workspaces'],['memberships','Memberships'],['unique_workspace_members','Unique workspace members'],['workspace_admins','Workspace administrators'],['master_admins','Master administrators']];
+if($('analyticsForm'))$('analyticsForm').onsubmit=e=>{
+ e.preventDefault();const period=$('analyticsPeriod').value;
+ clearAnalytics();$('analyticsStatus').textContent='Checking analytics access…';
+ browse(async(g,id)=>{
+ const m=ok(await db.rpc('kypyn_admin_metrics',{p_period:period}));
+ if(!active(g,id))return;
+ if(!m||m.period!==period||!Array.isArray(m.registration_trend)||metricLabels.some(([k])=>!Number.isSafeInteger(m[k])||m[k]<0))throw Error('Invalid analytics');
+ for(const [key,label] of metricLabels){
+ const item=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong');
+ item.className='analytics-metric';name.textContent=label;value.textContent=m[key].toLocaleString('en-AU');item.append(name,value);$('analyticsMetrics').append(item);
+ }
+ const rows=m.registration_trend;
+ const max=Math.max(1,...rows.map(r=>Number(r.count)||0));
+ for(const row of rows){
+ const li=document.createElement('li'),date=document.createElement('span'),meter=document.createElement('meter'),count=document.createElement('strong');
+ date.textContent=row.start;meter.min=0;meter.max=max;meter.value=row.count;meter.setAttribute('aria-label','Registrations for period starting '+row.start);count.textContent=String(row.count);
+ li.append(date,meter,count);$('analyticsTrend').append(li);
+ }
+ $('analyticsStatus').textContent='Updated '+new Date(m.as_of).toLocaleString('en-AU',{timeZone:'Australia/Sydney'})+' · Sydney time · Current period is incomplete.';
  });
 };
 
