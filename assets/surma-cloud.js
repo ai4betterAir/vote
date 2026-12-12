@@ -1,7 +1,11 @@
-import {createClient} from './vendor/supabase.mjs';
-const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 import {ENABLED} from './surma-cloud-config.js';
 import {cleanDetails,validRecord,importCandidates} from './surma-cloud-data.js';
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("demo.html#home",location.href).href);}else{
+const {createClient}=await import('./vendor/supabase.mjs');
+
+const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
+
+
 const $=id=>document.getElementById(id),table='surma_private_items';
 let owner=null,epoch=0,rows=[],editing=null,candidates=[],busy=false,offset=0;
 const say=t=>$('cloudStatus').textContent=t;
@@ -31,3 +35,5 @@ $('importSelected').onclick=()=>{const selected=[...$('importList').querySelecto
 $('retry').onclick=start;
 if(ENABLED)db.auth.onAuthStateChange((event,session)=>{if(!session){++epoch;clear();loading(false);say('Signed out.');}else if(session.user?.id!==owner&&event==='SIGNED_IN'){++epoch;clear();setTimeout(start,0);}});
 fields();start();
+
+}
