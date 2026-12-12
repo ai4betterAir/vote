@@ -1,4 +1,5 @@
 import {accountClient as db} from '../../assets/surma-account-nav.js?v=google-link-1';
+if(!new URLSearchParams(location.search).has('demo')){
 const endpoint='https://icdbowlocgwbksstritz.supabase.co/functions/v1/meeting-oauth';
 const apikey="sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX";
 const providers=['google','zoom'], names={google:'Google',zoom:'Zoom'};
@@ -120,3 +121,5 @@ if(db)db.auth.onAuthStateChange((event,session)=>{
 window.addEventListener('pageshow',e=>{if(e.persisted)verify();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verify();});
 verify();
+
+}
