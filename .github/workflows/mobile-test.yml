@@ -11,6 +11,7 @@ on:
       - 'tests/demo-tour.mjs'
       - 'assets/surma-auth.js'
       - 'tests/registration.mjs'
+      - 'tests/password-recovery.mjs'
       - 'tests/demo-isolation.mjs'
       - 'components/**'
       - 'tests/mobile-smoke.mjs'
@@ -59,3 +60,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/registration.mjs
+
+      - name: Run password recovery regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/password-recovery.mjs
