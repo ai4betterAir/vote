@@ -1,3 +1,4 @@
+const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:localStorage;
 const STORAGE_KEY = (new URLSearchParams(location.search).has("demo") ? "seedlin.masrur.documents.v1" : "seedlin.workspace.v1");
 
 const now = () => new Date().toISOString();
@@ -28,7 +29,7 @@ const defaultState = () => {
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const saved = JSON.parse(kypynDataStore.getItem(STORAGE_KEY));
     if (saved && Array.isArray(saved.pages) && saved.pages.length) { for (const page of saved.pages) { if (/^Welcome to (?:SEEDLIN|SURMA|Usmate|InfyMates)$/i.test(page.title) && typeof page.content === "string" && page.content.startsWith("This is your private patch of digital soil.")) page.title = "Welcome to Kypyn"; } return saved; }
   } catch (_) {
     // A malformed local value should not prevent the app from opening.
@@ -55,7 +56,7 @@ function activePage() {
 }
 
 function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  kypynDataStore.setItem(STORAGE_KEY, JSON.stringify(state));
   elements.saveStatus.textContent = "Saved locally";
 }
 
