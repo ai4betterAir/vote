@@ -1,4 +1,4 @@
-const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:localStorage;
+const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:(window.kypynNativeStorage||localStorage);
 /* KYPY My To-Do. Compatible with existing Pinboard task records.
    Demo records are intentionally isolated from the real workspace. */
 'use strict';
