@@ -1,9 +1,8 @@
+import {getAuthClient,isVerifiedMember} from './kypyn-auth-client.js';
 import {ENABLED} from './surma-cloud-config.js';
 import {cleanDetails,validRecord,importCandidates} from './surma-cloud-data.js';
 if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("demo.html#home",location.href).href);}else{
-const {createClient}=await import('./vendor/supabase.mjs');
-
-const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
+const db=await getAuthClient();
 
 
 const $=id=>document.getElementById(id),table='surma_private_items';
