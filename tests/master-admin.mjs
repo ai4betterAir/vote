@@ -1,0 +1,55 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch();
+const context=await browser.newContext();
+await context.route('https://**/*',r=>r.abort());
+await context.route('**/assets/vendor/supabase.mjs',r=>r.fulfill({contentType:'application/javascript',body:`
+export function createClient(){
+ const master='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222';
+ let id=member,listeners=[],work=[],members=[];
+ const user=()=>id?{id,email:'synthetic@example.invalid',email_confirmed_at:'2026-12-12',is_anonymous:false,user_metadata:{role:'master_admin'}}:null;
+ window.setAdminAccount=value=>{id=value==='master'?master:value==='member'?member:null;listeners.forEach(fn=>fn(id?'SIGNED_IN':'SIGNED_OUT',id?{user:user()}:null))};
+ window.masterFixture=master;window.memberFixture=member;
+ return {auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
+ let filters={},mode='select',payload,first=0,last=100;
+ const run=()=>{if(table==='kypyn_platform_admins')return {data:id===master?[{user_id:master}]:[],error:null};if(id!==master)return {data:null,error:{message:'denied'}};
+ const rows=table==='kypyn_workspaces'?work:members;
+ const matches=r=>Object.entries(filters).every(([k,v])=>r[k]===v);
+ if(mode==='insert'){const row=table==='kypyn_workspaces'?{id:'33333333-3333-4333-8333-333333333333',...payload}:{...payload};rows.push(row);return {data:[row],error:null};}
+ if(mode==='update'){const selected=rows.filter(matches);selected.forEach(r=>Object.assign(r,payload));return {data:selected,error:null};}
+ if(mode==='delete'){const selected=rows.filter(matches);for(const row of selected)rows.splice(rows.indexOf(row),1);return {data:selected,error:null};}
+ return {data:rows.filter(matches).slice(first,last+1),error:null}};
+ const one=()=>{const result=run();return Promise.resolve({...result,data:result.data?.[0]||null})};
+ const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},range(a,b){first=a;last=b;return q},insert(p){mode='insert';payload=p;return q},update(p){mode='update';payload=p;return q},delete(){mode='delete';return q},single:one,maybeSingle:one,then(resolve,reject){return Promise.resolve(run()).then(resolve,reject)}};return q;
+ }};
+}
+`}));
+try{
+ const page=await context.newPage();
+ await page.goto('http://127.0.0.1:8080/master-admin.html');
+ await page.getByText('Master Admin access is required.',{exact:false}).waitFor();
+ assert.equal(await page.locator('#adminContent').isVisible(),false);
+ await page.evaluate(()=>setAdminAccount('master'));
+ await page.locator('#adminContent').waitFor();
+ await page.locator('#newName').fill('Synthetic Workspace');
+ await page.getByRole('button',{name:'Create workspace',exact:true}).click();
+ await page.getByText('Workspace created.',{exact:true}).waitFor();
+ await page.locator('#renameName').fill('Renamed Workspace');
+ await page.getByRole('button',{name:'Rename selected workspace'}).click();
+ await page.getByText('Workspace renamed.',{exact:true}).waitFor();
+ await page.locator('#memberId').fill(await page.evaluate(()=>memberFixture));
+ await page.getByRole('button',{name:'Add membership'}).click();
+ await page.getByText('Membership added.',{exact:true}).waitFor();
+ page.on('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Make Workspace Admin'}).click();
+ await page.getByText('Membership updated.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Remove membership'}).click();
+ await page.getByText('Membership removed.',{exact:true}).waitFor();
+ await page.evaluate(()=>setAdminAccount('member'));
+ await page.locator('#adminContent').waitFor({state:'hidden'});
+ assert.equal(await page.locator('#members li').count(),0);
+ await page.goto('http://127.0.0.1:8080/master-admin.html?demo=1');
+ await page.getByText('Administrative tools are unavailable in demo mode.',{exact:true}).waitFor();
+ assert.equal(await page.locator('#adminContent').isVisible(),false);
+ console.log('PASS direct-link denial, verified admin, workspace CRUD without delete, membership management, account switch and demo isolation');
+}finally{await context.close();await browser.close();}
