@@ -12,6 +12,8 @@ on:
       - 'assets/surma-auth.js'
       - 'tests/registration.mjs'
       - 'tests/password-recovery.mjs'
+      - 'tests/sessions.mjs'
+      - 'assets/kypyn-auth-client.js'
       - 'tests/demo-isolation.mjs'
       - 'components/**'
       - 'tests/mobile-smoke.mjs'
@@ -66,3 +68,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/password-recovery.mjs
+
+      - name: Run persistent session regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/sessions.mjs
