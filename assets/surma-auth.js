@@ -15,7 +15,7 @@ if(recovery){try{pollReturn=pollReturn||sessionStorage.getItem('kypy.recovery.ne
 const destination=new URL(pollReturn?'components/voting/':'dashboard.html',location.href).href;
 const returnPage=new URL('kypy-signin.html',location.href);if(pollReturn)returnPage.searchParams.set('next','polls');
 const recoveryPage=new URL('kypy-signin.html',location.href);
-const confirmationPage=new URL(returnPage.href);confirmationPage.searchParams.set('flow','signup');
+const confirmationPage=new URL(returnPage.href); // Preserve the existing hosted redirect allow-list.
 const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 const form=$('authForm'),status=$('authStatus');
 let busy=false,recoveryReady=false,initializing=true,recoveryEventSession=null,checkingRecovery=false;
@@ -62,7 +62,7 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 try{
  const session=check(await db.auth.getSession()).session;
- if(callbackError){if(confirmation){showConfirmation('',true);history.replaceState(null,'',returnPage.href);}else failedRecovery();}
+ if(callbackError){if(recovery)failedRecovery();else if(confirmation){showConfirmation('',true);history.replaceState(null,'',returnPage.href);}else{message('This email link is invalid, expired or already used. Sign in, resend confirmation, or request password recovery as appropriate.','error');history.replaceState(null,'',returnPage.href);}}
  else if(recoveryEventSession){await verifyRecovery(recoveryEventSession);}
  else if(recovery){
   // Never treat a query parameter or an unrelated saved session as proof of recovery.
