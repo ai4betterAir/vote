@@ -1,6 +1,9 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 import {summarize,dateKey} from './surma-dashboard-data.js';
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("demo.html#home",location.href).href);}else{
+const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+
+const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
+
 const $=id=>document.getElementById(id);
 let verifiedUser=null,showLocal=false,revision=0;
 const readArray=key=>{const raw=localStorage.getItem(key);if(raw===null)return [];const data=JSON.parse(raw);if(!Array.isArray(data))throw Error('Invalid local data');return data;};
@@ -28,3 +31,5 @@ window.addEventListener('storage',e=>{if(e.key===null||['seedlin.personal.v1','s
 window.addEventListener('focus',()=>{verify();render();});
 $('dashDate').textContent=new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 verify();
+
+}
