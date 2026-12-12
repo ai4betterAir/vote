@@ -25,7 +25,9 @@ try{
  await status.getByText('Private cloud mode',{exact:false}).waitFor();
  await page.locator('#titleInput').fill('Native document');await page.locator('#contentInput').fill('Account A text');
  await status.getByText('Saved to cloud',{exact:false}).waitFor();
+ await page.waitForFunction(()=>{const x=JSON.parse(localStorage.getItem('synthetic.docs.11111111-1111-4111-8111-111111111111')||'null');return x?.payload?.pages?.some(p=>p.title==='Native document'&&p.content==='Account A text');});
  await page.reload();await status.getByText('Private cloud mode',{exact:false}).waitFor();
+ await page.waitForFunction(()=>document.getElementById('contentInput')?.value==='Account A text');
  assert.equal(await page.locator('#contentInput').inputValue(),'Account A text');
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('seedlin.workspace.v1')).pages[0].title),'Legacy local doc');
  await page.evaluate(()=>docConflict());await page.locator('#contentInput').fill('Conflict copy');
