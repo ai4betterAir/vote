@@ -93,7 +93,7 @@ function clearAnalytics(){clearActivity();
  if($('analyticsTrend'))$('analyticsTrend').replaceChildren();
  if($('analyticsStatus'))$('analyticsStatus').textContent='';
 }
-function clearDirectory(){clearSystemHealth();clearRangeReport();clearAnalytics();
+function clearDirectory(){clearRecovery();clearSystemHealth();clearRangeReport();clearAnalytics();
  if($('accountResults'))$('accountResults').replaceChildren();
  if($('accountSearchStatus'))$('accountSearchStatus').textContent='';
  if($('auditResults'))$('auditResults').replaceChildren();
@@ -115,7 +115,7 @@ if($('accountSearchForm'))$('accountSearchForm').onsubmit=e=>{
   }
  });
 };
-const auditLabels={'kypyn_workspaces:insert':'Workspace created','kypyn_workspaces:update':'Workspace updated','kypyn_workspaces:delete':'Workspace removed','kypyn_workspace_memberships:insert':'Membership added','kypyn_workspace_memberships:update':'Membership changed','kypyn_workspace_memberships:delete':'Membership removed','kypyn_platform_admins:insert':'Master Admin granted','kypyn_platform_admins:update':'Master Admin updated','kypyn_platform_admins:delete':'Master Admin removed','system_incident:report':'System incident reported','system_incident:resolve':'System incident resolved','activity:purge_expired':'Expired activity cleanup'};
+const auditLabels={'kypyn_workspaces:insert':'Workspace created','kypyn_workspaces:update':'Workspace updated','kypyn_workspaces:delete':'Workspace removed','kypyn_workspace_memberships:insert':'Membership added','kypyn_workspace_memberships:update':'Membership changed','kypyn_workspace_memberships:delete':'Membership removed','kypyn_platform_admins:insert':'Master Admin granted','kypyn_platform_admins:update':'Master Admin updated','kypyn_platform_admins:delete':'Master Admin removed','system_incident:report':'System incident reported','system_incident:resolve':'System incident resolved','activity:purge_expired':'Expired activity cleanup','recovery:backup:passed':'Backup check passed (attested)','recovery:backup:failed':'Backup check failed (attested)','recovery:restore_drill:passed':'Restore drill passed (attested)','recovery:restore_drill:failed':'Restore drill failed (attested)'};
 if($('loadAudit'))$('loadAudit').onclick=()=>{
  $('auditResults').replaceChildren();$('auditStatus').textContent='Checking audit history…';
  browse(async(g,id)=>{
@@ -233,6 +233,25 @@ function maintain(action,category=null,incident=null){if(busy||!userId)return;br
 if($('refreshHealth'))$('refreshHealth').onclick=()=>{clearSystemHealth();$('healthStatus').textContent='Checking database…';browse(renderHealth);};
 if($('incidentForm'))$('incidentForm').onsubmit=e=>{e.preventDefault();maintain('report',$('incidentCategory').value);};
 if($('purgeExpired'))$('purgeExpired').onclick=()=>{if(confirm('Remove only optional activity records older than the 90-day reporting window?'))maintain('purge_expired_activity');};
+
+
+function clearRecovery(){for(const id of ['recoveryRecords','recoveryMetrics'])$(id)?.replaceChildren();if($('recoveryStatus'))$('recoveryStatus').textContent='';}
+async function renderRecovery(g,id){
+ const m=ok(await db.rpc('kypyn_recovery_status'));if(!active(g,id))return;
+ if(!m||m.provider_backup_status!=='unverified'||!Array.isArray(m.records))throw Error('Invalid recovery response');
+ $('recoveryMetrics').replaceChildren();$('recoveryRecords').replaceChildren();
+ for(const [label,value] of [['Provider backup inventory','Not verified'],['Activity retention window',m.analytics_retention_days+' days'],['Recorded checks',m.records.length]]){
+ const item=document.createElement('div'),n=document.createElement('span'),v=document.createElement('strong');item.className='analytics-metric';n.textContent=label;v.textContent=String(value);item.append(n,v);$('recoveryMetrics').append(item);}
+ for(const row of m.records){const li=document.createElement('li'),label=document.createElement('strong'),detail=document.createElement('small');label.textContent=(row.kind==='backup'?'Backup check':'Restore drill')+' · '+row.scope.replaceAll('_',' ')+' · '+row.outcome;detail.textContent='Performed '+row.performed_on+' · administrator attestation';li.append(label,detail);$('recoveryRecords').append(li);}
+ if(!m.records.length){const li=document.createElement('li');li.textContent='No administrator checks recorded.';$('recoveryRecords').append(li);}
+ $('recoveryStatus').textContent='Manual attestations only. No backup or restore is performed by this page.';
+}
+if($('refreshRecovery'))$('refreshRecovery').onclick=()=>{clearRecovery();$('recoveryStatus').textContent='Checking recovery register…';browse(renderRecovery);};
+if($('recoveryForm'))$('recoveryForm').onsubmit=e=>{
+ e.preventDefault();if(busy||!userId)return;const args={p_kind:$('recoveryKind').value,p_scope:$('recoveryScope').value,p_date:$('recoveryDate').value,p_outcome:$('recoveryOutcome').value};
+ if(!args.p_date||!confirm('Record this completed external check or drill? This does not create a backup or restore data.'))return;
+ browse(async(g,id)=>{const result=ok(await db.rpc('kypyn_record_recovery',args));if(!active(g,id))return;if(typeof result!=='string'||!result)throw Error('Record not confirmed');await renderRecovery(g,id);if(active(g,id))$('recoveryStatus').textContent='Administrator attestation recorded and audited. Provider backup inventory remains unverified.';});
+};
 
 $('retry').onclick=verify;$('refresh').onclick=verify;
 try{
