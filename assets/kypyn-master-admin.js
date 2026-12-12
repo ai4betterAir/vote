@@ -87,7 +87,8 @@ $('previousMembers').onclick=()=>{if(memberPage>0)browse(async(g,id)=>{memberPag
 $('nextMembers').onclick=()=>{if(hasMoreMembers)browse(async(g,id)=>{memberPage++;await loadMembers(g,id)});};
 
 // Directory and audit data are intentionally kept only in the current document.
-function clearAnalytics(){
+function clearActivity(){for(const id of ['activityMetrics','activityComponents','activityViewports','activityTrend'])$(id)?.replaceChildren();if($('activityStatus'))$('activityStatus').textContent='';}
+function clearAnalytics(){clearActivity();
  if($('analyticsMetrics'))$('analyticsMetrics').replaceChildren();
  if($('analyticsTrend'))$('analyticsTrend').replaceChildren();
  if($('analyticsStatus'))$('analyticsStatus').textContent='';
@@ -156,6 +157,18 @@ if($('analyticsForm'))$('analyticsForm').onsubmit=e=>{
  });
 };
 
+if($('activityReportForm'))$('activityReportForm').onsubmit=e=>{
+ e.preventDefault();const period=$('activityPeriod').value;clearActivity();$('activityStatus').textContent='Checking report access…';
+ browse(async(g,id)=>{
+ const m=ok(await db.rpc('kypyn_activity_report',{p_period:period}));if(!active(g,id))return;
+ if(!m||m.period!==period||!['participants','user_days','component_days'].every(k=>Number.isSafeInteger(m[k])&&m[k]>=0)||!['components','viewports','trend'].every(k=>Array.isArray(m[k])))throw Error('Invalid activity report');
+ for(const [k,label] of [['participants','Participating accounts'],['user_days','Account-days'],['component_days','Component-days']]){
+ const item=document.createElement('div'),n=document.createElement('span'),v=document.createElement('strong');item.className='analytics-metric';n.textContent=label;v.textContent=String(m[k]);item.append(n,v);$('activityMetrics').append(item);}
+ for(const [id,rows,key] of [['activityComponents',m.components,'label'],['activityViewports',m.viewports,'label'],['activityTrend',m.trend,'start']]){
+ const max=Math.max(1,...rows.map(r=>r.count));for(const row of rows){const li=document.createElement('li'),label=document.createElement('span'),bar=document.createElement('meter'),count=document.createElement('strong');label.textContent=row[key];bar.min=0;bar.max=max;bar.value=row.count;bar.setAttribute('aria-label',row[key]);count.textContent=String(row.count);li.append(label,bar,count);$(id).append(li);}}
+ $('activityStatus').textContent='Sydney dates '+m.start+' to '+m.end+' · opt-in accounts only; current period incomplete. No guest or raw page-hit counts.';
+ });
+};
 $('retry').onclick=verify;$('refresh').onclick=verify;
 try{
  if(new URLSearchParams(location.search).has('demo')){fail('Administrative tools are unavailable in demo mode.');}
