@@ -26,7 +26,7 @@ try{
  await b.goto(base+'profile.html');await b.locator('#hubContent').waitFor();assert.equal(await b.locator('#profileEmail').innerText(),'alpha@example.invalid');assert.equal(await b.evaluate(()=>clientCreations),1);
  await a.evaluate(()=>setSyntheticAccount('beta'));await b.getByText('beta@example.invalid',{exact:true}).waitFor();await a.getByText('beta@example.invalid',{exact:true}).waitFor();
  await a.getByRole('button',{name:'Sign out',exact:true}).click();await b.locator('#hubContent').waitFor({state:'hidden'});await a.locator('#authForm').waitFor();
- await a.evaluate(()=>setSyntheticAccount('gamma'));await a.reload();await a.locator('#accountPanel').waitFor();
+ await a.waitForFunction(()=>typeof window.setSyntheticAccount==='function');await a.evaluate(()=>setSyntheticAccount('gamma'));await a.reload();await a.locator('#accountPanel').waitFor();
  await a.evaluate(()=>{window.confirm=()=>false});await a.getByRole('button',{name:'Sign out of all devices'}).click();assert.equal(await a.evaluate(()=>authCalls.length),0);
  await a.evaluate(()=>{window.confirm=()=>true;const old=window.setSyntheticAccount;window.setSyntheticAccount=id=>{sessionStorage.setItem('lastSignOutScope',authCalls.at(-1)||'');old(id)}});
  await a.getByRole('button',{name:'Sign out of all devices'}).click();await a.locator('#authForm').waitFor();assert.equal(await a.evaluate(()=>sessionStorage.getItem('lastSignOutScope')),'global');
