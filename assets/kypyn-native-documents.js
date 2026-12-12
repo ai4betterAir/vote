@@ -29,8 +29,8 @@ async function start(){
  revision=m.revision;if(m.revision>0)values.set(documentKey,JSON.stringify(m.payload));
  window.kypynNativeStorage=store;
  const id=owner;await check(id,g);
- for(const path of ['app.js?v=native-doc1']){if(!active(id,g))return;await script(path);}
- if(!active(id,g))return;main.hidden=false;main.inert=false;say('Private cloud mode · revision '+revision+' · local records are not imported.');
+ for(const path of ['app.js?v=native-doc2']){if(!active(id,g))return;await script(path);}
+ if(!active(id,g))return;if(!window.kypynNativeEditorReady)throw Error('Editor failed to initialize');main.hidden=false;main.inert=false;say('Private cloud mode · revision '+revision+' · local records are not imported.');
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&owner){const id=owner,g=generation;check(id,g).catch(()=>{if(active(id,g))clear('Account verification failed. Reload after signing in.');});}});
  window.addEventListener('pagehide',e=>{if(e.persisted)clear('Private workspace locked.');});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
  }catch{clear('Private cloud workspace unavailable. Reload to retry; local records were not changed.');}
