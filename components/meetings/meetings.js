@@ -1,3 +1,4 @@
+const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:localStorage;
 (() => {
 'use strict';
 const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).has('demo'),key=demo?'kypy.connect.meetings.demo.v1':'surma.meetings.v1';
@@ -9,7 +10,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const dayNumber=s=>Date.parse(s+'T00:00:00Z')/86400000;
 const today=()=>dateKey(new Date());
 const pretty=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-let records=[];try{const r=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(r))records=r.filter(m=>m&&providers[m.provider]&&/^\d{4}-\d{2}-\d{2}$/.test(m.date));}catch{}
+let records=[];try{const r=JSON.parse(kypynDataStore.getItem(key)||'[]');if(Array.isArray(r))records=r.filter(m=>m&&providers[m.provider]&&/^\d{4}-\d{2}-\d{2}$/.test(m.date));}catch{}
 function seedDemo(){return [
 ['Project check-in',0,'09:30',30,'Meet','Alex Morgan','Alex Morgan, Sam Lee, Priya Shah','Review the launch checklist and assign next steps.'],
 ['Design review',0,'14:00',45,'Teams','Sam Lee','Alex Morgan, Sam Lee','Compare the two homepage layouts.'],
@@ -17,7 +18,7 @@ function seedDemo(){return [
 ['Launch readiness review',4,'15:00',60,'Meet','Alex Morgan','Alex Morgan, Sam Lee, Priya Shah, Jordan Kim','Review accessibility, mobile testing and the welcome guide.'],
 ['Project kickoff',-3,'10:00',30,'Meet','Alex Morgan','Alex Morgan, Sam Lee, Priya Shah, Jordan Kim','Agree on project milestones and responsibilities.']
 ].map(([title,n,time,duration,provider,host,attendees,notes],i)=>({id:'demo-meet-'+i,title,date:dateKey(addDays(new Date(),n)),time,duration,provider,repeat:'None',until:'',host,attendees,notes,link:'',custom:false,sample:true}));}
-if(demo&&!localStorage.getItem(key)){records=seedDemo();}const preferredPlatform=()=>['Zoom','Teams'].includes(document.documentElement.dataset.meetingPlatform)?document.documentElement.dataset.meetingPlatform:'Meet';
+if(demo&&!kypynDataStore.getItem(key)){records=seedDemo();try{kypynDataStore.setItem(key,JSON.stringify(records))}catch{}}const preferredPlatform=()=>['Zoom','Teams'].includes(document.documentElement.dataset.meetingPlatform)?document.documentElement.dataset.meetingPlatform:'Meet';
 let imported=[];
 const allRecords=()=>[...records,...imported];
 window.addEventListener('surma-calendar-import',e=>{if(demo)return;imported=Array.isArray(e.detail)?e.detail.filter(m=>m&&m.source&&providers[m.provider]&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)):[];render();});
@@ -26,7 +27,7 @@ const dialog=$('meetingDialog'),body=$('dialogBody');
 function notify(t){$('message').textContent=t;}
 function error(t){$('dialogError').textContent=t;}
 function open(title,html){$('dialogTitle').textContent=title;body.innerHTML=html;error('');if(!dialog.open)dialog.showModal();}
-function persist(next){try{localStorage.setItem(key,JSON.stringify(next));records=next;render();return true;}catch{error('Unable to save. Browser storage is full or unavailable.');notify('Unable to save meeting.');return false;}}
+function persist(next){try{kypynDataStore.setItem(key,JSON.stringify(next));records=next;render();return true;}catch{error('Unable to save. Browser storage is full or unavailable.');notify('Unable to save meeting.');return false;}}
 function safeLink(value,provider){
  if(!value.trim())return '';
  let u;try{u=new URL(value.trim());}catch{return null;}
