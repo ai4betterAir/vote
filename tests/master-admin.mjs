@@ -10,7 +10,7 @@ export function createClient(){
  const user=()=>id?{id,email:'synthetic@example.invalid',email_confirmed_at:'2026-12-12',is_anonymous:false,user_metadata:{role:'master_admin'}}:null;
  window.setAdminAccount=value=>{id=value==='master'?master:value==='member'?member:null;listeners.forEach(fn=>fn(id?'SIGNED_IN':'SIGNED_OUT',id?{user:user()}:null))};
  window.masterFixture=master;window.memberFixture=member;
- return {rpc:async(name,args)=>name==='kypyn_admin_metrics'?({data:id===master?{period:args.p_period,as_of:'2026-12-12T00:00:00Z',registered_accounts:2,verified_accounts:2,signed_in_24h:1,signed_in_7d:2,signed_in_30d:2,workspaces:0,memberships:0,unique_workspace_members:0,workspace_admins:0,master_admins:1,registration_trend:[{start:'2026-12-01',count:2}]}:null,error:id===master?null:{message:'denied'}}):({data:id===master&&args.p_lookup==='synthetic-member@example.invalid'?[{user_id:member,email:'synthetic-member@example.invalid',verified:true}]:[],error:null}),auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
+ return {rpc:async(name,args)=>name==='kypyn_admin_range_report'?({data:id===master?{start:args.p_start,end:args.p_end,registered:2,verified:2,participants:null,user_days:null,activity_start:null,activity_end:null,countries:[{code:'AU',registered:2,verified:2}],components:[],viewports:[],trend:[{date:args.p_start,registrations:2,participants:null}]}:null,error:id===master?null:{message:'denied'}}):name==='kypyn_admin_metrics'?({data:id===master?{period:args.p_period,as_of:'2026-12-12T00:00:00Z',registered_accounts:2,verified_accounts:2,signed_in_24h:1,signed_in_7d:2,signed_in_30d:2,workspaces:0,memberships:0,unique_workspace_members:0,workspace_admins:0,master_admins:1,registration_trend:[{start:'2026-12-01',count:2}]}:null,error:id===master?null:{message:'denied'}}):({data:id===master&&args.p_lookup==='synthetic-member@example.invalid'?[{user_id:member,email:'synthetic-member@example.invalid',verified:true}]:[],error:null}),auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
  let filters={},mode='select',payload,first=0,last=100;
  const run=()=>{if(table==='kypyn_platform_admins')return {data:id===master?[{user_id:master}]:[],error:null};if(id!==master)return {data:null,error:{message:'denied'}};
  const rows=table==='kypyn_workspaces'?work:table==='kypyn_admin_audit'?[{id:1,occurred_at:'2026-12-12T00:00:00Z',actor_user_id:master,action:'kypyn_workspaces:insert'}]:members;
@@ -36,6 +36,15 @@ try{
  await page.locator('#analyticsMetrics').getByText('Registered accounts',{exact:true}).waitFor();
  assert.equal(await page.locator('#analyticsMetrics .analytics-metric').count(),10);
  assert.equal(await page.locator('#analyticsTrend li').count(),1);
+ await page.locator('#rangeStart').fill('2026-12-01');await page.locator('#rangeEnd').fill('2026-12-02');
+ await page.getByRole('button',{name:'Load date-range report'}).click();
+ await page.locator('#rangeCountries').getByText('Australia · 2 registered · 2 verified',{exact:true}).waitFor();
+ await page.locator('#rangeTrend').getByText('2026-12-01 · 2 registrations · Activity unavailable',{exact:true}).waitFor();
+ const downloadPromise=page.waitForEvent('download');await page.locator('#exportRange').click();const download=await downloadPromise;
+ assert.equal(download.suggestedFilename(),'kypyn-report-2026-12-01_2026-12-02.csv');
+ const stream=await download.createReadStream();let csv='';for await(const chunk of stream)csv+=chunk.toString('utf8');
+ assert.ok(csv.includes('"country","AU","2","2"'));assert.ok(csv.includes('Activity unavailable'));assert.ok(!csv.includes('synthetic@example.invalid'));
+ await page.locator('#rangeEnd').fill('2026-12-01');assert.equal(await page.locator('#exportRange').isDisabled(),true);
  await page.locator('#newName').fill('Synthetic Workspace');
  await page.getByRole('button',{name:'Create workspace',exact:true}).click();
  await page.getByText('Workspace created.',{exact:true}).waitFor();
@@ -61,6 +70,8 @@ try{
  assert.equal(await page.locator('#auditResults li').count(),0);
  assert.equal(await page.locator('#analyticsMetrics .analytics-metric').count(),0);
  assert.equal(await page.locator('#accountResults li').count(),0);
+ assert.equal(await page.locator('#rangeCountries li').count(),0);
+ assert.equal(await page.locator('#exportRange').isDisabled(),true);
  await page.goto('http://127.0.0.1:8080/master-admin.html?demo=1');
  await page.getByText('Administrative tools are unavailable in demo mode.',{exact:true}).waitFor();
  assert.equal(await page.locator('#adminContent').isVisible(),false);
