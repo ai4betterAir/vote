@@ -1,13 +1,14 @@
+const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:localStorage;
 const key = (new URLSearchParams(location.search).has("demo") ? 'seedlin.masrur.personal.v1' : 'seedlin.personal.v1');
 const el = selector => document.querySelector(selector);
 function read() {
-  return JSON.parse(localStorage.getItem(key) || '[]');
+  return JSON.parse(kypynDataStore.getItem(key) || '[]');
 }
 function save(change) {
   try {
     const items = read();
     change(items);
-    localStorage.setItem(key, JSON.stringify(items));
+    kypynDataStore.setItem(key, JSON.stringify(items));
     return true;
   } catch {
     el('#status').textContent = 'Could not save in this browser.';
@@ -15,7 +16,7 @@ function save(change) {
   }
 }
 
-if (new URLSearchParams(location.search).has("demo") && localStorage.getItem(key) === null) {
+if (new URLSearchParams(location.search).has("demo") && kypynDataStore.getItem(key) === null) {
   const notes = [
     ['Launch checklist','Check the mobile homepage, review the signup flow and confirm the release date.'],
     ['Ideas for Saturday','Welcome desk, kids’ activity corner and a photo wall.'],
@@ -25,5 +26,5 @@ if (new URLSearchParams(location.search).has("demo") && localStorage.getItem(key
     ['Team wins','All five sample usability sessions are complete!']
   ].map(([title,text],i)=>({id:'example-note-'+i,title,text,pinned:i<3,createdAt:Date.now()+i}));
   const agenda=[];
-  localStorage.setItem(key,JSON.stringify([...notes,...agenda]));
+  kypynDataStore.setItem(key,JSON.stringify([...notes,...agenda]));
 }
