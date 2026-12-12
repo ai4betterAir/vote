@@ -6,11 +6,11 @@ await context.route('https://**/*',r=>r.abort());
 await context.route('**/assets/vendor/supabase.mjs',r=>r.fulfill({contentType:'application/javascript',body:`
 export function createClient(){
  const master='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222';
- let id=member,listeners=[],work=[],members=[],incidents=[];
+ let id=member,listeners=[],work=[],members=[],incidents=[],recovery=[];
  const user=()=>id?{id,email:'synthetic@example.invalid',email_confirmed_at:'2026-12-12',is_anonymous:false,user_metadata:{role:'master_admin'}}:null;
  window.setAdminAccount=value=>{id=value==='master'?master:value==='member'?member:null;listeners.forEach(fn=>fn(id?'SIGNED_IN':'SIGNED_OUT',id?{user:user()}:null))};
  window.masterFixture=master;window.memberFixture=member;
- return {rpc:async(name,args)=>name==='kypyn_system_health'?({data:id===master?{checked_at:'2026-12-12T00:00:00Z',database_reachable:true,rls_protected_tables:7,rls_expected_tables:7,expired_activity_rows:0,open_incidents:incidents.filter(i=>!i.resolved_at).length,incidents}:null,error:id===master?null:{message:'denied'}}):name==='kypyn_system_maintenance'?(()=>{if(id!==master)return {data:null,error:{message:'denied'}};if(args.p_action==='report'){incidents.push({id:'incident-1',category:args.p_category,reported_at:'2026-12-12T00:00:00Z',resolved_at:null});return {data:{incident_id:'incident-1'},error:null};}if(args.p_action==='resolve'){incidents[0].resolved_at='2026-12-12T00:01:00Z';return {data:{resolved:true},error:null};}return {data:{deleted:0},error:null};})():name==='kypyn_admin_range_report'?({data:id===master?{start:args.p_start,end:args.p_end,registered:2,verified:2,participants:null,user_days:null,activity_start:null,activity_end:null,countries:[{code:'AU',registered:2,verified:2}],components:[],viewports:[],trend:[{date:args.p_start,registrations:2,participants:null}]}:null,error:id===master?null:{message:'denied'}}):name==='kypyn_admin_metrics'?({data:id===master?{period:args.p_period,as_of:'2026-12-12T00:00:00Z',registered_accounts:2,verified_accounts:2,signed_in_24h:1,signed_in_7d:2,signed_in_30d:2,workspaces:0,memberships:0,unique_workspace_members:0,workspace_admins:0,master_admins:1,registration_trend:[{start:'2026-12-01',count:2}]}:null,error:id===master?null:{message:'denied'}}):({data:id===master&&args.p_lookup==='synthetic-member@example.invalid'?[{user_id:member,email:'synthetic-member@example.invalid',verified:true}]:[],error:null}),auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
+ return {rpc:async(name,args)=>name==='kypyn_recovery_status'?({data:id===master?{provider_backup_status:'unverified',analytics_retention_days:90,records:recovery}:null,error:id===master?null:{message:'denied'}}):name==='kypyn_record_recovery'?(()=>{if(id!==master)return {data:null,error:{message:'denied'}};recovery.push({id:'record-1',kind:args.p_kind,scope:args.p_scope,performed_on:args.p_date,outcome:args.p_outcome});return {data:'record-1',error:null};})():name==='kypyn_system_health'?({data:id===master?{checked_at:'2026-12-12T00:00:00Z',database_reachable:true,rls_protected_tables:7,rls_expected_tables:7,expired_activity_rows:0,open_incidents:incidents.filter(i=>!i.resolved_at).length,incidents}:null,error:id===master?null:{message:'denied'}}):name==='kypyn_system_maintenance'?(()=>{if(id!==master)return {data:null,error:{message:'denied'}};if(args.p_action==='report'){incidents.push({id:'incident-1',category:args.p_category,reported_at:'2026-12-12T00:00:00Z',resolved_at:null});return {data:{incident_id:'incident-1'},error:null};}if(args.p_action==='resolve'){incidents[0].resolved_at='2026-12-12T00:01:00Z';return {data:{resolved:true},error:null};}return {data:{deleted:0},error:null};})():name==='kypyn_admin_range_report'?({data:id===master?{start:args.p_start,end:args.p_end,registered:2,verified:2,participants:null,user_days:null,activity_start:null,activity_end:null,countries:[{code:'AU',registered:2,verified:2}],components:[],viewports:[],trend:[{date:args.p_start,registrations:2,participants:null}]}:null,error:id===master?null:{message:'denied'}}):name==='kypyn_admin_metrics'?({data:id===master?{period:args.p_period,as_of:'2026-12-12T00:00:00Z',registered_accounts:2,verified_accounts:2,signed_in_24h:1,signed_in_7d:2,signed_in_30d:2,workspaces:0,memberships:0,unique_workspace_members:0,workspace_admins:0,master_admins:1,registration_trend:[{start:'2026-12-01',count:2}]}:null,error:id===master?null:{message:'denied'}}):({data:id===master&&args.p_lookup==='synthetic-member@example.invalid'?[{user_id:member,email:'synthetic-member@example.invalid',verified:true}]:[],error:null}),auth:{getUser:async()=>({data:{user:user()},error:null}),onAuthStateChange:fn=>{listeners.push(fn);return {data:{subscription:{unsubscribe(){}}}}}},from(table){
  let filters={},mode='select',payload,first=0,last=100;
  const run=()=>{if(table==='kypyn_platform_admins')return {data:id===master?[{user_id:master}]:[],error:null};if(id!==master)return {data:null,error:{message:'denied'}};
  const rows=table==='kypyn_workspaces'?work:table==='kypyn_admin_audit'?[{id:1,occurred_at:'2026-12-12T00:00:00Z',actor_user_id:master,action:'kypyn_workspaces:insert'}]:members;
@@ -31,6 +31,12 @@ try{
  assert.equal(await page.locator('#adminContent').isVisible(),false);
  await page.evaluate(()=>setAdminAccount('master'));
  await page.locator('#adminContent').waitFor();
+ await page.getByRole('button',{name:'Check recovery register'}).click();
+ await page.locator('#recoveryMetrics').getByText('Not verified',{exact:true}).waitFor();
+ await page.locator('#recoveryKind').selectOption('restore_drill');await page.locator('#recoveryDate').fill('2026-12-01');await page.locator('#recoveryOutcome').selectOption('passed');
+ page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Record completed check'}).click();
+ await page.locator('#recoveryRecords').getByText('Restore drill · database · passed',{exact:true}).waitFor();
+ await page.locator('#recoveryMetrics').getByText('Not verified',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Check system health'}).click();
  await page.locator('#healthMetrics').getByText('Reachable',{exact:true}).waitFor();
  assert.equal(await page.locator('#healthMetrics .analytics-metric').count(),5);
@@ -82,6 +88,7 @@ try{
  assert.equal(await page.locator('#accountResults li').count(),0);
  assert.equal(await page.locator('#healthMetrics .analytics-metric').count(),0);
  assert.equal(await page.locator('#incidentList li').count(),0);
+ assert.equal(await page.locator('#recoveryRecords li').count(),0);
  assert.equal(await page.locator('#rangeCountries li').count(),0);
  assert.equal(await page.locator('#exportRange').isDisabled(),true);
  await page.goto('http://127.0.0.1:8080/master-admin.html?demo=1');
