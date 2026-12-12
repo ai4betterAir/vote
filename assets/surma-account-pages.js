@@ -1,7 +1,11 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 import {dateKey} from './surma-dashboard-data.js';
 import {calendarEntries,monthDays} from './surma-calendar-data.js';
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL((location.pathname.endsWith('/calendar.html')?'demo.html#calendar':'demo.html#profile'),location.href).href);}else{
+const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+
+const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
+
+
 const $=id=>document.getElementById(id),mode=document.body.dataset.hub;
 let user=null,epoch=0,revealed=false,focus=new Date(),selected=dateKey(focus),busy=false;
 const prefKey='surma.calendar.preferences.v1';
@@ -30,3 +34,5 @@ if(mode==='settings')$('prefsForm').onsubmit=e=>{e.preventDefault();if(!user)ret
 $('retry').onclick=verify;
 db.auth.onAuthStateChange((event,session)=>{if(!session){++epoch;lock('Sign in to access this page.');}else if(event==='SIGNED_IN'||event==='USER_UPDATED'){if(user?.id!==session.user?.id){++epoch;lock('Verifying account…');}if(!busy)setTimeout(verify,0);}});
 verify();
+
+}
