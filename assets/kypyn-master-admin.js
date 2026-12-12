@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const gate=$('gate'),panel=$('adminContent'),status=$('operationStatus');
 const PAGE=50;
 let db,userId=null,generation=0,workPage=0,memberPage=0,selected=null,workspaces=[],busy=false,hasMoreWork=false,hasMoreMembers=false;
-function fail(message){generation++;userId=null;selected=null;workspaces=[];busy=false;panel.hidden=true;gate.hidden=false;$('gateStatus').textContent=message;$('adminIdentity').textContent='';$('workspaceSelect').replaceChildren();$('members').replaceChildren();$('memberSummary').textContent='';$('pageLabel').textContent='';status.textContent='';for(const form of panel.querySelectorAll('form'))form.reset();}
+function fail(message){generation++;userId=null;selected=null;workspaces=[];busy=false;panel.hidden=true;gate.hidden=false;$('gateStatus').textContent=message;$('adminIdentity').textContent='';$('workspaceSelect').replaceChildren();$('members').replaceChildren();$('memberSummary').textContent='';$('pageLabel').textContent='';status.textContent='';clearDirectory();for(const form of panel.querySelectorAll('form'))form.reset();}
 function active(g,id){return g===generation&&id===userId&&!!id;}
 function controls(){for(const el of panel.querySelectorAll('button,input,select'))el.disabled=busy;
  for(const id of ['renameForm','assignForm'])for(const el of $(id).querySelectorAll('button,input,select'))el.disabled=busy||!selected;
@@ -85,6 +85,48 @@ $('previous').onclick=()=>{if(workPage>0)browse(async(g,id)=>{workPage--;await l
 $('nextPage').onclick=()=>{if(hasMoreWork)browse(async(g,id)=>{workPage++;await loadWorkspaces(g,id)});};
 $('previousMembers').onclick=()=>{if(memberPage>0)browse(async(g,id)=>{memberPage--;await loadMembers(g,id)});};
 $('nextMembers').onclick=()=>{if(hasMoreMembers)browse(async(g,id)=>{memberPage++;await loadMembers(g,id)});};
+
+// Directory and audit data are intentionally kept only in the current document.
+function clearDirectory(){
+ if($('accountResults'))$('accountResults').replaceChildren();
+ if($('accountSearchStatus'))$('accountSearchStatus').textContent='';
+ if($('auditResults'))$('auditResults').replaceChildren();
+ if($('auditStatus'))$('auditStatus').textContent='';
+}
+if($('accountSearchForm'))$('accountSearchForm').onsubmit=e=>{
+ e.preventDefault();const lookup=$('accountLookup').value.trim();if(!lookup)return;
+ $('accountResults').replaceChildren();$('accountSearchStatus').textContent='Checking account…';
+ browse(async(g,id)=>{
+  const rows=ok(await db.rpc('kypyn_admin_find_account',{p_lookup:lookup}));
+  if(!active(g,id))return;
+  if(!Array.isArray(rows))throw Error('Invalid result');
+  $('accountSearchStatus').textContent=rows.length?rows.length+' matching account(s)':'No matching account.';
+  for(const account of rows){
+   const li=document.createElement('li'),name=document.createElement('strong'),detail=document.createElement('small');
+   name.textContent=account.email||'Account without email';detail.textContent=account.user_id+' · '+(account.verified?'Email verified':'Not verified');li.append(name,detail);
+   if(account.verified){const button=document.createElement('button');button.type='button';button.textContent='Use for membership';button.onclick=()=>{if(active(g,id)&&!busy){$('memberId').value=account.user_id;if(selected)$('memberId').focus();else $('workspaceSelect').focus();}};li.append(button);}
+   $('accountResults').append(li);
+  }
+ });
+};
+const auditLabels={'kypyn_workspaces:insert':'Workspace created','kypyn_workspaces:update':'Workspace updated','kypyn_workspaces:delete':'Workspace removed','kypyn_workspace_memberships:insert':'Membership added','kypyn_workspace_memberships:update':'Membership changed','kypyn_workspace_memberships:delete':'Membership removed','kypyn_platform_admins:insert':'Master Admin granted','kypyn_platform_admins:update':'Master Admin updated','kypyn_platform_admins:delete':'Master Admin removed'};
+if($('loadAudit'))$('loadAudit').onclick=()=>{
+ $('auditResults').replaceChildren();$('auditStatus').textContent='Checking audit history…';
+ browse(async(g,id)=>{
+  const rows=ok(await db.from('kypyn_admin_audit').select('id,occurred_at,actor_user_id,action,workspace_id,target_user_id,previous_role,new_role').order('id',{ascending:false}).range(0,49));
+  if(!active(g,id))return;
+  if(!Array.isArray(rows))throw Error('Invalid audit response');
+  $('auditStatus').textContent=rows.length?'Latest '+rows.length+' recorded changes.':'No recorded changes yet.';
+  for(const row of rows){
+   const li=document.createElement('li'),label=document.createElement('strong'),detail=document.createElement('small'),refs=document.createElement('small');
+   label.textContent=auditLabels[row.action]||row.action;
+   detail.textContent=new Date(row.occurred_at).toLocaleString('en-AU')+' · Actor: '+(row.actor_user_id||'Trusted backend');
+   refs.textContent=[row.workspace_id?'Workspace: '+row.workspace_id:'',row.target_user_id?'Target: '+row.target_user_id:'',row.previous_role||row.new_role?(row.previous_role||'None')+' → '+(row.new_role||'None'):''].filter(Boolean).join(' · ');
+   li.append(label,detail,refs);$('auditResults').append(li);
+  }
+ });
+};
+
 $('retry').onclick=verify;$('refresh').onclick=verify;
 try{
  if(new URLSearchParams(location.search).has('demo')){fail('Administrative tools are unavailable in demo mode.');}
