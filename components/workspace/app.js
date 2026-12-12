@@ -1,10 +1,10 @@
-const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:localStorage;
+const kypynDataStore=new URLSearchParams(location.search).has('demo')?sessionStorage:(window.kypynNativeStorage||localStorage);
 const STORAGE_KEY = (new URLSearchParams(location.search).has("demo") ? "seedlin.masrur.documents.v1" : "seedlin.workspace.v1");
 
 const now = () => new Date().toISOString();
 const makeId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-const starterPage = () => ({
+const starterPage = () => window.kypynNativeStorage ? {id:makeId(),title:'',content:'',pinned:false,createdAt:now(),updatedAt:now()} : ({
   id: makeId(),
   title: "Welcome to Kypyn",
   content: "This is your private patch of digital soil. Use it for meeting notes, early ideas, research, or the plans you are not ready to share yet.\n\nCreate another page with the + button. Everything saves automatically in this browser.",
@@ -57,13 +57,13 @@ function activePage() {
 
 function persist() {
   kypynDataStore.setItem(STORAGE_KEY, JSON.stringify(state));
-  elements.saveStatus.textContent = "Saved locally";
+  elements.saveStatus.textContent = window.kypynNativeStorage ? "Working copy · see cloud status" : "Saved locally";
 }
 
 function queueSave() {
   elements.saveStatus.textContent = "Saving…";
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(persist, 250);
+  if(window.kypynNativeStorage)persist();else saveTimer = setTimeout(persist, 250);
 }
 
 function showToast(message) {
@@ -144,6 +144,7 @@ function createPage() {
 function deletePage() {
   const page = activePage();
   if (state.pages.length === 1) {
+    if(window.kypynNativeStorage&&!confirm("Clear this private cloud document? Export a backup first if needed."))return;
     page.title = "";
     page.content = "";
     page.pinned = false;
@@ -153,7 +154,7 @@ function deletePage() {
     showToast("Page cleared");
     return;
   }
-  if (!confirm(`Delete “${page.title || "Untitled document"}” from this browser? Export a backup first if you need to keep it.`)) return;
+  if (!confirm(`Delete “${page.title || "Untitled document"}” from ${window.kypynNativeStorage?"the private cloud workspace":"this browser"}? Export a backup first if you need to keep it.`)) return;
   state.pages = state.pages.filter((item) => item.id !== page.id);
   state.activeId = state.pages[0].id;
   renderEditor();
@@ -173,6 +174,7 @@ function exportWorkspace() {
 }
 
 async function importWorkspace(file) {
+  if(window.kypynNativeStorage){showToast("Native cloud import is not enabled. Your existing documents were not changed.");elements.importInput.value="";return;}
   try {
     const candidate = JSON.parse(await file.text());
     if (!candidate || !Array.isArray(candidate.pages) || !candidate.pages.length) throw new Error("Invalid workspace");
@@ -227,7 +229,7 @@ elements.exportButton.addEventListener("click", exportWorkspace);
 elements.importInput.addEventListener("change", (event) => event.target.files[0] && importWorkspace(event.target.files[0]));
 elements.openSidebar.addEventListener("click", () => elements.sidebar.classList.add("open"));
 elements.closeSidebar.addEventListener("click", () => elements.sidebar.classList.remove("open"));
-window.addEventListener("beforeunload", persist);
+if(!window.kypynNativeStorage)window.addEventListener("beforeunload", persist);
 
 applyTheme();
 renderEditor();
@@ -248,7 +250,7 @@ document.querySelectorAll('[data-doc-filter]').forEach(b=>b.onclick=()=>{docFilt
 document.getElementById('docNew').onclick=createPage;document.getElementById('docTabNew').onclick=createPage;
 document.getElementById('docNewFolder').onclick=()=>{const f=prompt('Folder name')?.trim();if(!f)return;if(state.folders.includes(f)){showToast('Folder already exists');return}state.folders.push(f.slice(0,100));docFolder=f.slice(0,100);renderList();queueSave()};
 document.getElementById('docMoveFolder').onchange=e=>updateActivePage({folder:e.target.value});
-document.getElementById('docSave').onclick=()=>{persist();showToast('Saved in browser. Connected folder synchronisation follows your storage settings.')};
+document.getElementById('docSave').onclick=()=>{persist();if(window.kypynNativeFlush){void window.kypynNativeFlush();showToast('Check cloud status for confirmation.');}else showToast('Saved in browser. Connected folder synchronisation follows your storage settings.')};
 document.getElementById('docDownload').onclick=()=>{const p=activePage(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([p.content],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=(p.title||'Untitled document').replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 document.getElementById('docShared').onclick=()=>{const b=document.querySelector('.kypy-share-trigger');if(b)b.click();else showToast('Sharing is unavailable. Check your account session and the sharing settings.')};
 document.getElementById('docStorage').onclick=()=>{const b=document.querySelector('.kypy-storage-trigger');if(b)b.click();else showToast('Storage controls could not open. Reload Documents and try again. Keep a backup of your work.')};
