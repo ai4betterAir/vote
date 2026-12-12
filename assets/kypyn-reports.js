@@ -1,5 +1,8 @@
-import {createClient} from './vendor/supabase.mjs';
 import {summarize} from './surma-dashboard-data.js';
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("demo.html#reports",location.href).href);}else{
+const {createClient}=await import('./vendor/supabase.mjs');
+
+
 const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
 const $=id=>document.getElementById(id);
 let owner=null,revision=0;
@@ -11,3 +14,4 @@ async function verify(){const rev=++revision;owner=null;hide();status('Checking 
 $('reportReveal').onclick=render;$('reportHide').onclick=hide;$('reportRefresh').onclick=render;
 db.auth.onAuthStateChange((event,session)=>{if(!session){++revision;owner=null;hide();$('reportSignIn').hidden=false;status('Sign in to reveal a browser summary.');}else if(event==='SIGNED_IN'&&session.user.id!==owner)setTimeout(verify,0)});
 verify();
+}
