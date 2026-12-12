@@ -1,4 +1,6 @@
 import {accountClient as db} from '../../assets/surma-account-nav.js?v=google-link-1';
+if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("../../demo.html#meet",location.href).href);}else{
+
 const key="sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX",endpoint='https://icdbowlocgwbksstritz.supabase.co/functions/v1/meeting-oauth';
 const $=id=>document.getElementById(id);let client=null,active=false,joining=false,invite='';
 const mode=$('mode'),params=new URLSearchParams(location.hash.slice(1));
@@ -28,3 +30,5 @@ active=true;$('passcode').value='';$('liveStatus').textContent='Connected to Zoo
 $('copyInvite').onclick=async()=>{try{await navigator.clipboard.writeText(invite);$('liveStatus').textContent='Invitation copied.';}catch{$('liveStatus').textContent='Select and copy the displayed invitation.';}};
 $('leave').onclick=async()=>{if(joining)return;if(active&&!confirm('Leave this Zoom meeting?'))return;try{if(active)await client.leaveMeeting();}catch{}location.assign('./');};
 if(db)db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){try{if(active)client.leaveMeeting();}catch{}location.assign('./');}});
+
+}
