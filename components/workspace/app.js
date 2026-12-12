@@ -32,6 +32,7 @@ function loadState() {
     const saved = JSON.parse(kypynDataStore.getItem(STORAGE_KEY));
     if (saved && Array.isArray(saved.pages) && saved.pages.length) { for (const page of saved.pages) { if (/^Welcome to (?:SEEDLIN|SURMA|Usmate|InfyMates)$/i.test(page.title) && typeof page.content === "string" && page.content.startsWith("This is your private patch of digital soil.")) page.title = "Welcome to Kypyn"; } return saved; }
   } catch (_) {
+    if(window.kypynNativeStorage)throw _;
     // A malformed local value should not prevent the app from opening.
   }
   return defaultState();
@@ -257,3 +258,5 @@ document.getElementById('docStorage').onclick=()=>{const b=document.querySelecto
 document.getElementById('docFont').onchange=e=>elements.contentInput.style.fontFamily=e.target.value;
 document.getElementById('docSize').onchange=e=>elements.contentInput.style.fontSize=e.target.value+'px';
 document.querySelectorAll('[data-doc-edit]').forEach(b=>b.onclick=()=>{const t=elements.contentInput,k=b.dataset.docEdit;t.focus();if(k==='undo'||k==='redo'){document.execCommand(k);return}const a=t.selectionStart,z=t.selectionEnd,selected=t.value.slice(a,z),pair={heading:['## ',''],bold:['**','**'],italic:['*','*'],list:['- ','']}[k];t.setRangeText(pair[0]+selected+pair[1],a,z,'end');t.dispatchEvent(new Event('input',{bubbles:true}))});
+
+if(window.kypynNativeStorage)window.kypynNativeEditorReady=true;
