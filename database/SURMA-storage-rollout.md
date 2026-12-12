@@ -1,11 +1,26 @@
-# SURMA private storage rollout
-Status: staged, NOT activated. Target project: icdbowlocgwbksstritz. Do not apply to MATES. Existing voting tables and policies are not modified.
+# Kypyn private cloud storage rollout — Phase 6 foundation
 
-1. Grant the connected Supabase integration access to the SURMA project and verify the project reference. Review existing schema for collisions.
-2. Review database/surma-private-storage-setup.sql, take a database backup, and apply the additive schema in the correct project. Verify the four policies, RLS, grants and security advisors.
-3. Test with two dedicated ordinary, non-anonymous test accounts A and B: A inserts an item without specifying user_id; B cannot select, edit or delete A's item, even with its ID; B cannot insert with A's user_id; A cannot change ownership; anon cannot select or write. Confirm both accounts can independently create/edit/delete their own test items. Verify a stale revision update returns no row. Do not use real user data in tests.
-4. Only after passing those checks, set ENABLED to true in assets/surma-cloud-config.js. Deploy and test from two browsers. A signed-in account must be able to read its own saved items in both browsers; signing out must clear the view; changing accounts must not reveal the previous user's items.
-5. The Cloud Workspace is a separate account-owned text record editor. Legacy Pinboard, To-Do, Documents and Meetings remain local. Import selected records only after explicitly confirming ownership; local data is never removed or overwritten. Imported records have stable source keys to avoid duplicate imports. No automated local/cloud merge, binary file migration, meeting joining links or separate passcode migration is implemented. Do not treat imported notes or document text as sanitised: users must review their contents before upload.
-6. Next: switch each original tool to the cloud data adapter with explicit import, conflict resolution, offline semantics and account-switch tests. Integrate account-owned records into dashboard/calendar before retiring local summaries.
+Status: database installed and tested with rollback-only synthetic accounts; cloud editor enabled in source. Browser regression and production deployment are tracked separately.
 
-Rollback: disable ENABLED and redeploy. Do not drop the table or delete saved cloud records. Existing tools remain functional.
+## Implemented
+
+- Additive migration `20261212182423_kypyn_6_private_cloud_records.sql` installs the account-owned `surma_private_items` table in the existing shared project.
+- All CRUD policies require the actual verified account and an active Auth session. No Master Admin override is provided for these personal records. Ownership and source keys cannot be reassigned by clients. Server-managed revision and timestamp are updated by trigger.
+- Cloud Workspace at `cloud.html` supports notes, tasks, text documents and meeting schedules, pagination, manual refresh across devices, and explicit reviewed local import. A stale revision does not overwrite a newer revision through the editor; unsaved text remains available for manual copying. Stable source keys prevent duplicate imports.
+- Account changes and sign-out clear cloud lists, edit forms and pending import previews. Demo mode remains separate.
+
+## Verified database acceptance
+
+Two synthetic verified accounts independently accessed their own records. Cross-account reads, updates, deletes, forged ownership, owner reassignment, stale-revision updates, invalid sessions and duplicate source keys were rejected or returned no rows as appropriate. Test fixtures rolled back. Real account/real browser cross-device verification is still required.
+
+## Limits / remaining Phase 6 work
+
+- This is a separate cloud text editor, not automatic synchronization of the original tools. Local browser data and connected folders remain shared on a browser profile. No automatic migration, merge, deletion or account reassignment of local records.
+- Whiteboards, attachments, binary files, team/event/chat records, calendar/dashboard integration, offline editing and conflict-resolution workflows remain separate work. Never upload meeting passcodes or tokens; review imported free text.
+- Existing browser records may belong to another person. Import only with explicit permission. Do not use a shared browser for confidential legacy records.
+- Actual provider backup and restore-drill verification remain outstanding. Migration was additive and did not alter existing data or legacy voting policies; do not drop the table for rollback.
+- The current UI is designed for manual refresh, not realtime or offline synchronization. No full-site account isolation claim is made.
+
+## Rollback
+
+Set `ENABLED=false` in `assets/surma-cloud-config.js` and redeploy; keep cloud data intact. Confirm the user's ownership before any later import or recovery operation.
