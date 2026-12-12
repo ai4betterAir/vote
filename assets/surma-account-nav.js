@@ -1,11 +1,16 @@
-
+import {getAuthClient,isVerifiedMember} from './kypyn-auth-client.js';
 export let accountClient=null;
-if(!new URLSearchParams(location.search).has('demo')){
- const {createClient}=await import('./vendor/supabase.mjs');
- const db=createClient('https://icdbowlocgwbksstritz.supabase.co','sb_publishable_bcu3N8yM7L1WFo5gcwTJ9A_d4frQDwX');
- accountClient=db;
+if(!new URLSearchParams(location.search).has('demo')&&!location.pathname.endsWith('/demo.html')){
  const signin=document.querySelector('[data-account-signin]'),signup=document.querySelector('[data-account-signup]');
- function draw(session){if(!signin||!signup)return;(signin.querySelector('span')||signin).textContent=session?'My Account':'Sign In';signin.title=session?'Manage your Kypyn account':'Sign in to Kypyn';signup.hidden=!!session;if(!session)(signup.querySelector('span')||signup).textContent='Sign Up';}
- db.auth.onAuthStateChange((_event,session)=>draw(session));
- try{const {data}=await db.auth.getSession();draw(data.session);if(data.session&&document.body.hasAttribute('data-usmate-home')&&!location.hash){const verified=await db.auth.getUser();if(!verified.error&&verified.data.user)location.replace(new URL('dashboard.html',location.href).href);}}catch{}
+ let revision=0;
+ function draw(user){if(!signin||!signup)return;(signin.querySelector('span')||signin).textContent=user?'My Account':'Sign In';signin.title=user?'Manage your Kypyn account':'Sign in to Kypyn';signup.hidden=!!user;if(!user)(signup.querySelector('span')||signup).textContent='Sign Up';}
+ draw(null);
+ try{
+ const db=await getAuthClient();accountClient=db;
+ async function verify(redirect=false){const seq=++revision;try{const {data,error}=await db.auth.getUser();if(seq!==revision)return;const u=!error&&isVerifiedMember(data?.user)?data.user:null;draw(u);if(u&&redirect&&document.body.hasAttribute('data-usmate-home')&&!location.hash)location.replace(new URL('dashboard.html',location.href).href);}catch{if(seq===revision)draw(null);}}
+ db.auth.onAuthStateChange((event,session)=>{if(!session||event==='SIGNED_OUT'){++revision;draw(null);return;}if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'){++revision;draw(null);setTimeout(()=>verify(false),0);}});
+ await verify(true);
+ window.addEventListener('pageshow',e=>{if(e.persisted){draw(null);verify(false);}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verify(false);});
+ }catch{draw(null);}
 }
