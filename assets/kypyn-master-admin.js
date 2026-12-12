@@ -93,7 +93,7 @@ function clearAnalytics(){clearActivity();
  if($('analyticsTrend'))$('analyticsTrend').replaceChildren();
  if($('analyticsStatus'))$('analyticsStatus').textContent='';
 }
-function clearDirectory(){clearRangeReport();clearAnalytics();
+function clearDirectory(){clearSystemHealth();clearRangeReport();clearAnalytics();
  if($('accountResults'))$('accountResults').replaceChildren();
  if($('accountSearchStatus'))$('accountSearchStatus').textContent='';
  if($('auditResults'))$('auditResults').replaceChildren();
@@ -115,7 +115,7 @@ if($('accountSearchForm'))$('accountSearchForm').onsubmit=e=>{
   }
  });
 };
-const auditLabels={'kypyn_workspaces:insert':'Workspace created','kypyn_workspaces:update':'Workspace updated','kypyn_workspaces:delete':'Workspace removed','kypyn_workspace_memberships:insert':'Membership added','kypyn_workspace_memberships:update':'Membership changed','kypyn_workspace_memberships:delete':'Membership removed','kypyn_platform_admins:insert':'Master Admin granted','kypyn_platform_admins:update':'Master Admin updated','kypyn_platform_admins:delete':'Master Admin removed'};
+const auditLabels={'kypyn_workspaces:insert':'Workspace created','kypyn_workspaces:update':'Workspace updated','kypyn_workspaces:delete':'Workspace removed','kypyn_workspace_memberships:insert':'Membership added','kypyn_workspace_memberships:update':'Membership changed','kypyn_workspace_memberships:delete':'Membership removed','kypyn_platform_admins:insert':'Master Admin granted','kypyn_platform_admins:update':'Master Admin updated','kypyn_platform_admins:delete':'Master Admin removed','system_incident:report':'System incident reported','system_incident:resolve':'System incident resolved','activity:purge_expired':'Expired activity cleanup'};
 if($('loadAudit'))$('loadAudit').onclick=()=>{
  $('auditResults').replaceChildren();$('auditStatus').textContent='Checking audit history…';
  browse(async(g,id)=>{
@@ -210,6 +210,29 @@ if($('rangeReportForm')){
  });
  };
 }
+
+
+function clearSystemHealth(){for(const id of ['healthMetrics','incidentList'])$(id)?.replaceChildren();if($('healthStatus'))$('healthStatus').textContent='';}
+async function renderHealth(g,id){
+ const started=performance.now(),m=ok(await db.rpc('kypyn_system_health'));const elapsed=Math.round(performance.now()-started);
+ if(!active(g,id))return;
+ if(!m||m.database_reachable!==true||!Array.isArray(m.incidents)||!['rls_protected_tables','rls_expected_tables','expired_activity_rows','open_incidents'].every(k=>Number.isSafeInteger(m[k])&&m[k]>=0))throw Error('Invalid health response');
+ $('healthMetrics').replaceChildren();$('incidentList').replaceChildren();
+ for(const [label,value] of [['Database response','Reachable'],['Round-trip time',elapsed+' ms'],['RLS enabled',m.rls_protected_tables+' / '+m.rls_expected_tables],['Open reported incidents',m.open_incidents],['Expired activity rows',m.expired_activity_rows]]){
+ const item=document.createElement('div'),n=document.createElement('span'),v=document.createElement('strong');item.className='analytics-metric';n.textContent=label;v.textContent=String(value);item.append(n,v);$('healthMetrics').append(item);}
+ for(const row of m.incidents){const li=document.createElement('li'),label=document.createElement('strong'),detail=document.createElement('small');label.textContent=row.category+' · '+(row.resolved_at?'Resolved':'Open');detail.textContent=new Date(row.reported_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney'});li.append(label,detail);if(!row.resolved_at){const button=document.createElement('button');button.type='button';button.textContent='Mark resolved';button.onclick=()=>{if(confirm('Mark this reported incident as resolved?'))maintain('resolve',null,row.id);};li.append(button);}$('incidentList').append(li);}
+ if(!m.incidents.length){const li=document.createElement('li');li.textContent='No reported incidents.';$('incidentList').append(li);}
+ $('healthStatus').textContent='Checked '+new Date(m.checked_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney'})+' Sydney time. This is a point-in-time check, not an uptime guarantee.';
+}
+function maintain(action,category=null,incident=null){if(busy||!userId)return;browse(async(g,id)=>{
+ const r=ok(await db.rpc('kypyn_system_maintenance',{p_action:action,p_category:category,p_incident:incident}));if(!active(g,id))return;
+ if(!r)throw Error('Maintenance not confirmed');
+ await renderHealth(g,id);if(!active(g,id))return;
+ $('healthStatus').textContent=(action==='purge_expired_activity'?'Expired rows removed: '+r.deleted:action==='report'?'Incident recorded.':'Incident marked resolved.')+' · Audit recorded.';
+ });}
+if($('refreshHealth'))$('refreshHealth').onclick=()=>{clearSystemHealth();$('healthStatus').textContent='Checking database…';browse(renderHealth);};
+if($('incidentForm'))$('incidentForm').onsubmit=e=>{e.preventDefault();maintain('report',$('incidentCategory').value);};
+if($('purgeExpired'))$('purgeExpired').onclick=()=>{if(confirm('Remove only optional activity records older than the 90-day reporting window?'))maintain('purge_expired_activity');};
 
 $('retry').onclick=verify;$('refresh').onclick=verify;
 try{
