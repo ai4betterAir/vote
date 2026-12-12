@@ -1,2 +1,2 @@
-// Enable only after the correct database is installed and two-account isolation tests pass.
-export const ENABLED = false;
+// Production schema and synthetic two-account ownership tests verified. Disable to roll back the UI without deleting data.
+export const ENABLED = true;
