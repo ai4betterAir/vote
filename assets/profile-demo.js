@@ -9,7 +9,7 @@
   profile.className = 'demo-profile';
   const normal = new URL(location.href);
   normal.searchParams.delete('demo');
-  profile.innerHTML = '<strong>Alex Morgan</strong><span>Fictional demo account · Horizon Studio · changes saved on this device</span><a>Open regular workspace ↗</a>';
+  profile.innerHTML = '<strong>Alex Morgan</strong><span>Fictional demo account · Horizon Studio · changes saved in this demo tab</span><a>Open regular workspace ↗</a>';
   profile.querySelector('a').href = normal;
   bar.after(profile);
   const examples = {
@@ -44,7 +44,7 @@
   box.append(form);
   const key = 'seedlin.masrur.' + page + '.v1';
   let values = {};
-  try { values = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
+  try { values = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch {}
   function field(name, control, initial) {
     const label = document.createElement('label');
     label.append(name, control);
@@ -80,5 +80,5 @@
   if (page === 'election') for (const position of ['President','General Secretary','Vice President','Joint Secretary','Treasurer']) select(position,['Select a candidate','Candidate A','Candidate B','Candidate C']);
   const save=document.createElement('button');save.textContent='Save my changes';form.append(save);
   const status=document.createElement('output');status.setAttribute('aria-live','polite');form.append(status);
-  form.addEventListener('submit',event=>{event.preventDefault();const next=Object.fromEntries(new FormData(form));try{localStorage.setItem(key,JSON.stringify(next));values=next;form.dispatchEvent(new Event('demo-saved'));status.textContent='Saved for Alex Morgan';}catch{status.textContent='This browser could not save your changes.'}});
+  form.addEventListener('submit',event=>{event.preventDefault();const next=Object.fromEntries(new FormData(form));try{sessionStorage.setItem(key,JSON.stringify(next));values=next;form.dispatchEvent(new Event('demo-saved'));status.textContent='Saved for Alex Morgan';}catch{status.textContent='This browser could not save your changes.'}});
 })();
