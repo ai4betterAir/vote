@@ -30,6 +30,10 @@ on:
       - 'tests/reminder-inbox.mjs'
       - 'tests/activity-inbox.mjs'
       - 'tests/membership.mjs'
+      - 'tests/billing-sandbox.mjs'
+      - 'supabase/functions/kypyn-billing-sandbox/**'
+      - 'assets/kypyn-billing-read.js'
+      - 'billing.html'
       - 'assets/kypyn-membership.js'
       - 'membership.html'
       - 'membership-admin.html'
@@ -245,3 +249,7 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/membership.mjs
+
+      - name: Run sandbox billing validation tests
+        if: always()
+        run: node tests/billing-sandbox.mjs
