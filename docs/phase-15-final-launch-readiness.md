@@ -62,3 +62,26 @@ Use two verified disposable accounts A and B created through the normal signup/e
 7. Clean up disposable data/accounts using approved supported deletion procedures only. Record remaining data/retention if deletion is incomplete. Do not delete existing records or shared Auth users to clean up fixtures.
 
 Owner-only blockers unchanged: actual two-account test, physical-device install, Master Admin/MFA and recovery, verified backup/restore, private support and legal operator, legacy voting and shared Auth scope, leaked-password protection, approval of payment pricing and provider. No automated production restore, user grants or payments. Development preview remains the recommended release posture.
+
+## Final automated stability checkpoint — 13 December 2026
+
+- Expanded audit 49091734579 reports AUDIT SUMMARY: expected_cases=76, completed_cases=76, distinct_cases=76, execution_errors=0, automated_violation_cases=0, horizontal_overflow_cases=0. This is the exact emitted summary, not a count of duplicated workflow log lines. Anonymous/demo Chromium lab scope, not real user performance or full manual WCAG verification.
+- Full regression 49091767557 succeeded, including PWA controlled network failure and all four Chromium/WebKit account security and billing isolation scenarios. Both tests exercise synthetic account responses, not production accounts.
+- Changed site audit failure condition to reject future automated violation or horizontal overflow cases, as well as missing/duplicate cases or execution errors. Artifact is still emitted first. This creates a failing CI signal, not a branch protection rule or an automatic block on the independent Pages deploy workflow. New strict-check run not yet verified.
+- Previous dependency audit and canonical live smoke checks remain green at their recorded commits. No new product features or production data changes.
+
+Manual evidence register (none may be marked passed merely because a procedure exists):
+
+| Gate | Required evidence | Status |
+|---|---|---|
+| Two-account acceptance | Dated authorized A/B real-account and cross-device test log | Awaiting owner-controlled test accounts |
+| Physical installation | Android/iOS/desktop browser version, standalone launch, icon, offline and update checks | Awaiting devices |
+| Master Admin and MFA | Exact verified intended account, successful authorized admin operation, second-factor enrollment and recovery evidence | Deferred by owner |
+| Backup and recovery | Provider backup inventory and separate object backup plus isolated restore result | Owner/provider console required |
+| Private support | Verified inbound/outbound private mailbox and assigned responder | Owner confirmation required |
+| Legal and privacy | Confirmed operator, retention and deletion procedures, applicable privacy/consumer review | Owner/legal review required |
+| Legacy voting and shared Auth | Approved scope, privacy and account-bound eligibility/authorization acceptance tests | Separate review required |
+| Leaked-password protection | Provider setting and plan confirmation; verified enforcement where available | Owner/provider console required |
+| Billing | Approved prices/provider, actual sandbox end-to-end evidence, explicit authorization for live payment | Disabled; defer for free preview |
+
+Keep the existing development preview accessible without encouraging sensitive or critical use. Unrestricted release remains HOLD. Do not repeatedly redesign or add features simply to advance numbered phases; prioritize resolving the manual evidence gates. No administrator activation, MFA enforcement, backup restore, new account, production privileges, support mailbox, or payment action was performed.
