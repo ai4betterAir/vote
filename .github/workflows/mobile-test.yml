@@ -22,6 +22,12 @@ on:
       - 'tests/native-cloud-documents.mjs'
       - 'tests/native-cloud-boards-migration.mjs'
       - 'tests/team-cloud.mjs'
+      - 'tests/direct-chat.mjs'
+      - 'assets/kypyn-direct-chat.js'
+      - 'assets/kypyn-direct-attachments.js'
+      - 'assets/kypyn-unread-messages.js'
+      - 'direct-chat.html'
+      - 'direct-attachments.html'
       - 'tests/collaboration.mjs'
       - 'tests/record-collaboration.mjs'
       - 'tests/record-access.mjs'
@@ -187,3 +193,9 @@ jobs:
           node tests/meeting-dates.mjs
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/meeting-provider-sync.mjs
+
+      - name: Run private conversation regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/direct-chat.mjs
