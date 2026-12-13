@@ -39,10 +39,11 @@ for(const [name,engine,options] of profiles){
  for(const [path,content,tab] of routes){
   await page.goto(base+path,{waitUntil:'domcontentloaded'});
   await page.locator(content).waitFor({state:'visible'});
+  if(path.startsWith('team-cloud'))await page.locator('#teamList li').first().waitFor({state:'visible'});
   if(path.startsWith('direct-chat')){await page.locator('#dmPeer').selectOption(B);await page.locator('#dmConversation').waitFor({state:'visible'});}
   const bar=page.locator('.kypy-bottom-nav');await bar.waitFor({state:'visible'});assert.equal(await bar.locator(':scope > *').count(),5);
   assert.equal(await bar.locator('[aria-current=page]').getAttribute('data-tab'),tab);
-  const dims=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dims.scroll<=dims.w+3,name+' '+path+' overflow '+JSON.stringify(dims));
+  const dims=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main *')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>document.documentElement.clientWidth+3).slice(0,8).map(n=>({tag:n.tagName,id:n.id,className:String(n.className),right:Math.round(n.getBoundingClientRect().right)}))}));assert.ok(dims.scroll<=dims.w+3,name+' '+path+' overflow '+JSON.stringify(dims));
   const short=await page.locator('main button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden'&&n.getBoundingClientRect().height<43).map(n=>n.textContent));assert.deepEqual(short,[],name+' '+path+' small buttons');
   assert.equal(await page.locator('main h1').count(),1);
   const skip=page.locator('.kypyn-skip-link');await skip.focus();await skip.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
