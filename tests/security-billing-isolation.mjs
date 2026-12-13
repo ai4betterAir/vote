@@ -40,8 +40,9 @@ for(const [label,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await page.evaluate(()=>testRelease());await page.waitForFunction(()=>testFinished());
     await page.waitForTimeout(50);
     await details.getByText(config.other,{exact:false}).waitFor();
-    assert.equal(await details.getByText(config.initial,{exact:true}).count(),0);
+    assert.equal(await details.getByText(config.initial,{exact:config.path==='account-security.html'}).count(),0);
     await page.evaluate(()=>testFailure(true));await page.locator(config.retry).click();
+    await page.getByText(config.path==='account-security.html'?'Security status could not be verified.':'Billing status could not be confirmed.',{exact:true}).waitFor();
     await panel.waitFor({state:'hidden'});assert.equal(await details.textContent(),'');
     await page.evaluate(()=>testFailure(false));await page.locator(config.retry).click();await panel.waitFor();
     await page.evaluate(()=>testAccount('unverified',false));await panel.waitFor({state:'hidden'});
