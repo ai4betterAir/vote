@@ -28,7 +28,7 @@ try{
     row.accessibility=findings;
    }catch(e){row.error=String(e).slice(0,500);}
    output.push(row);await context.close();
-   console.log(JSON.stringify({profile,route:row.route,metrics:row.metrics,violations:row.accessibility?.violations.map(v=>({rule:v.rule,count:v.count})),error:row.error}));
+   console.log(JSON.stringify({profile,route:row.route,metrics:row.metrics,violations:row.accessibility?.violations.map(v=>({rule:v.rule,count:v.count,targets:v.targets})),error:row.error}));
   }
  }
 }finally{await browser.close();}
