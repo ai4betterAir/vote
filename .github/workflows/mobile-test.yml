@@ -21,6 +21,9 @@ on:
       - 'tests/native-cloud-notes-tasks.mjs'
       - 'tests/native-cloud-documents.mjs'
       - 'tests/native-cloud-boards-migration.mjs'
+      - 'tests/team-cloud.mjs'
+      - 'assets/kypyn-team-cloud.js'
+      - 'team-cloud.html'
       - 'assets/kypyn-native-boards.js'
       - 'assets/kypyn-reviewed-import.js'
       - 'assets/kypyn-native-documents.js'
@@ -140,3 +143,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/native-cloud-boards-migration.mjs
+
+      - name: Run shared cloud workspace regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/team-cloud.mjs
