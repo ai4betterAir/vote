@@ -33,6 +33,8 @@ on:
       - 'tests/billing-sandbox.mjs'
       - 'tests/usage-preview.mjs'
       - 'tests/pwa-onboarding.mjs'
+      - 'tests/security-billing-isolation.mjs'
+      - 'assets/kypyn-account-security.js'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'assets/kypyn-pwa.js'
@@ -275,3 +277,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/pwa-onboarding.mjs
+
+      - name: Run account security and billing isolation regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/security-billing-isolation.mjs
