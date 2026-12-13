@@ -1,0 +1,41 @@
+# Phase 12 — Security, privacy and launch readiness
+
+## 12.1 Baseline, 13 December 2026
+
+Read-only production metadata audit: 33 Kypyn-scoped tables (26 private-schema, 7 public-schema including surma_private_items) have RLS; zero anonymous table grants; zero direct authenticated CRUD grants on private tables. Three Kypyn storage buckets are private and have 10 MiB object-size limits. No public kypyn_* function is callable by anon and no exposed public kypyn_* SECURITY DEFINER function is callable by authenticated. tests/security-release-check.sql is repeatable and passed on production. These metadata assertions do not prove all row policies or private RPC logic are correct. Existing synthetic role/isolation tests supplement them.
+
+Provider security advisor categories: RLS enabled without policies (intentional deny-all private tables), anonymous/authenticated callable SECURITY DEFINER functions in legacy voting/poll APIs, and leaked-password protection disabled. Ten legacy public functions are callable by anon and/or authenticated; compatibility and access checks must be audited separately before public election use. No legacy grants or data changed. Password protection, admin MFA, shared Auth product membership scope and actual admin activation remain unresolved. Supabase changelog markdown inaccessible. No penetration test or full security certification claimed.
+
+## 12.2 Publication security
+
+scripts/stage-public-site.py and deploy.yml now stage tracked public assets plus generated local SDK/responsive hero candidates, exclude internal dirs and common credential/backup/source extensions, and reject selected high-confidence secret patterns without logging values. Build must pass before deployment. Check public URLs and static assets, especially previously referenced operational documents. This is a limited heuristic scanner, not full secret scanning, does not remove secrets from Git history, and does not protect the public source repository. Rotate any previously disclosed credentials in their provider consoles; do not paste them in chat or commit them. GitHub secret scanning, dependency scanning, CSP/security headers and deployment artifact review remain pending. No credential rotations or provider auth settings changed.
+
+## 12.3 Legal and privacy
+
+Privacy and Terms updated to describe complimentary preview labels, usage reporting, and disabled payment collection/renewal/quota enforcement. Operator identity, private support channel, applicable privacy obligations, overseas processing, retention/deletion processes and professional legal review remain unresolved. No compliance certification claimed.
+
+## 12.4 Operational gates
+
+| Gate | Status |
+|---|---|
+| Kypyn metadata exposure checks | Passed |
+| Private file bucket settings | Passed |
+| Public-only deployment staging | Committed; verify new build |
+| Legacy voting function authorization | Review required |
+| Shared authentication scope | Review required |
+| Leaked-password protection | Disabled per advisor |
+| Master Admin registration/activation | Deferred |
+| Admin MFA and recovery | Unverified |
+| Real multi-account/device access tests | Pending |
+| Backup inventory and storage object backup | Unverified |
+| Isolated restore exercise | Not performed |
+| Incident response and monitoring | Runbook exists; live operations not verified |
+| Operator identity/private support/privacy review | Pending |
+| Full accessibility/physical device testing | Pending |
+| Payment activation | Disabled |
+
+Backup documentation: https://supabase.com/docs/guides/platform/backups ; database backups exclude actual Storage objects, which require separate backups. Existing docs/disaster-recovery.md specifies proposed RPO/RTO and isolated restore process. No backups downloaded, restored or deleted. Provider plan, actual backup availability and retention must be verified by owner or authorized management API.
+
+Previous usage preview regression passed in 49082561067 and deployment 49082603101 succeeded. The overall test suite still fails the Phase 10 iPhone SE/WebKit record-collaboration native select overflow check; latest logs identify memberPick intrinsic width. Do not declare full launch readiness.
+
+Next package: MFA/session and product-scope review, legacy authorization review without disrupting elections, backup inventory/isolated restore planning, vulnerability and dependency checks, operational incident procedures and correction of unresolved regression. No payments or new account restrictions enabled.
