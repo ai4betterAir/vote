@@ -7,7 +7,7 @@ const safe=x=>String(x).normalize('NFKD').replace(/[^A-Za-z0-9._ -]/g,'_').repla
 const say=t=>$('accessStatus').textContent=t;
 let db,owner=null,generation=0,busy=false,detail=null,visibility=null;
 const active=(id,g)=>owner===id&&generation===g;
-function clear(){generation++;owner=null;busy=false;detail=null;visibility=null;$('accessContent').hidden=true;$('visibilityPanel').hidden=true;$('uploadForm').hidden=true;$('recordName').textContent='';$('accessMode').textContent='';$('viewerPick').replaceChildren();$('viewerList').replaceChildren();$('attachmentList').replaceChildren();$('uploadForm').reset();say('Sign in with a verified account and choose an authorised record.');}
+function clear(){generation++;owner=null;busy=false;detail=null;visibility=null;$('accessContent').hidden=true;$('visibilityPanel').hidden=true;$('uploadForm').hidden=true;$('recordName').textContent='';$('accessMode').textContent='';$('viewerPick').replaceChildren();$('selectedViewerId').textContent='';$('viewerList').replaceChildren();$('attachmentList').replaceChildren();$('uploadForm').reset();say('Sign in with a verified account and choose an authorised record.');}
 function controls(){for(const e of $('accessContent').querySelectorAll('button,input,select'))e.disabled=busy;}
 async function check(id,g){const a=await db.auth.getUser();if(!active(id,g)||a.error||!isVerifiedMember(a.data?.user)||a.data.user.id!==id)throw Error('Account changed');}
 async function rpc(name,args,id,g){await check(id,g);const out=await db.rpc(name,{p_workspace:w,p_record:r,...args});if(!active(id,g)||out.error)throw Error('Access unavailable');return out.data;}
@@ -19,7 +19,7 @@ const out=await db.storage.from(bucket).list(w+'/'+r,{limit:100,sortBy:{column:'
 detail=m;visibility=v;$('recordName').textContent=m.record.title;$('visibilityPanel').hidden=!v;$('uploadForm').hidden=!m.admin;
 $('accessMode').textContent=v?(v.restricted?'Restricted: administrators, selected viewers and document editors.':'All assigned workspace members.'):'File access follows current record permissions.';
 $('toggleVisibility').textContent=v?.restricted?'Open to workspace members':'Restrict document';$('viewerPick').replaceChildren();$('viewerList').replaceChildren();
-if(v){for(const u of m.members.filter(x=>x.role==='member')){const o=node('option',u.user_id);o.value=u.user_id;$('viewerPick').append(o);}
+if(v){for(const u of m.members.filter(x=>x.role==='member')){const id=u.user_id,o=node('option',id.length>20?id.slice(0,8)+'…'+id.slice(-8):id);o.value=id;o.title=id;$('viewerPick').append(o);}$('selectedViewerId').textContent=$('viewerPick').value;
 for(const id of v.viewers){const li=node('li',id);li.append(btn('Revoke viewing',()=>change('revoke_viewer',{p_member:id},'Revoke this viewer? Existing editor grants still allow access.')));$('viewerList').append(li);}
 if(!v.viewers.length)$('viewerList').append(node('li','No explicit viewers.'));}
 $('attachmentList').replaceChildren();
@@ -29,6 +29,7 @@ if(!$('attachmentList').children.length)$('attachmentList').append(node('li','No
 async function work(fn){if(!owner||busy)return;const id=owner,g=generation;busy=true;controls();try{await check(id,g);await fn(id,g);}catch{if(active(id,g)){clear();say('Access or operation could not be confirmed. Check access before retrying.');}}finally{if(active(id,g)){busy=false;controls();}}}
 function change(action,args,message){if(busy||!detail?.admin||!visibility||!confirm(message))return;work(async(id,g)=>{const x=await rpc('kypyn_document_visibility',{p_action:action,...args},id,g);if(x?.ok!==true)throw Error('Not confirmed');await load(id,g);if(active(id,g))say('Visibility updated.');});}
 $('toggleVisibility').onclick=()=>change(visibility?.restricted?'open':'restrict',{},visibility?.restricted?'Allow every assigned workspace member to view this document and its attachments?':'Restrict this document and its attachments to administrators and selected viewers/editors?');
+$('viewerPick').onchange=()=>{$('selectedViewerId').textContent=$('viewerPick').value;};
 $('grantViewer').onclick=()=>{if($('viewerPick').value)change('grant_viewer',{p_member:$('viewerPick').value},'Grant viewing access to this member?');};
 $('uploadForm').onsubmit=e=>{e.preventDefault();const file=$('attachmentInput').files?.[0];if(!file||file.size<1||file.size>10485760){say('Choose a file up to 10 MiB.');return;}if(!detail?.admin||!confirm('Upload this file to the shared record? All authorised record viewers can download it.'))return;work(async(id,g)=>{if(!(await authorised(id,g)).admin)throw Error('Denied');const key=w+'/'+r+'/'+crypto.randomUUID()+'--'+safe(file.name);const x=await db.storage.from(bucket).upload(key,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(!active(id,g))return;if(x.error)throw Error('Upload failed');$('uploadForm').reset();await load(id,g);if(active(id,g))say('Attachment uploaded.');});};
 async function verify(){clear();const g=generation;try{const a=await db.auth.getUser();if(g!==generation||a.error||!isVerifiedMember(a.data?.user))return;owner=a.data.user.id;await work(load);}catch{if(g===generation)clear();}}
