@@ -1,0 +1,56 @@
+name: Kypyn performance and accessibility audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - 'assets/**'
+      - 'components/**'
+      - 'scripts/build-responsive-hero.py'
+      - 'scripts/audit-image-assets.py'
+      - 'tests/site-performance-audit.mjs'
+      - '.github/workflows/site-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kypyn-site-audit
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inventory tracked image assets
+        run: python3 scripts/audit-image-assets.py
+      - name: Generate responsive hero and record candidate sizes
+        run: |
+          python3 -m venv /tmp/kypyn-audit-image
+          /tmp/kypyn-audit-image/bin/pip install --disable-pip-version-check Pillow==11.3.0
+          /tmp/kypyn-audit-image/bin/python scripts/build-responsive-hero.py | tee audit-output/hero-variants.json
+      - name: Install pinned audit tools
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Build local authentication SDK
+        run: |
+          mkdir -p assets/vendor
+          npm install --prefix /tmp/kypy-sdk --no-audit --no-fund --save-exact @supabase/supabase-js@2.120.0 esbuild@0.25.12
+          printf 'export { createClient } from "@supabase/supabase-js";\n' > /tmp/kypy-sdk/entry.mjs
+          /tmp/kypy-sdk/node_modules/.bin/esbuild /tmp/kypy-sdk/entry.mjs --bundle --platform=browser --format=esm --minify --outfile=assets/vendor/supabase.mjs
+      - name: Capture local lab and accessibility baseline
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/kypyn-audit-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node tests/site-performance-audit.mjs
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kypyn-site-audit
+          path: audit-output/
+          retention-days: 14
