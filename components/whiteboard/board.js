@@ -82,4 +82,5 @@ document.addEventListener('keydown',e=>{if(!document.getElementById('board'))ret
 document.querySelectorAll('.wb-nav details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.wb-nav details[open]').forEach(o=>{if(o!==d)o.open=false})}));
 if(demoMode)renderAttachments();
 redraw();
+if(window.kypynNativeStorage)window.kypynNativeBoardReady=true;
 })();
