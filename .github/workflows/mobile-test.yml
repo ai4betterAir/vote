@@ -31,6 +31,9 @@ on:
       - 'tests/activity-inbox.mjs'
       - 'tests/membership.mjs'
       - 'tests/billing-sandbox.mjs'
+      - 'tests/usage-preview.mjs'
+      - 'assets/kypyn-usage.js'
+      - 'usage.html'
       - 'supabase/functions/kypyn-billing-sandbox/**'
       - 'assets/kypyn-billing-read.js'
       - 'billing.html'
@@ -253,3 +256,9 @@ jobs:
       - name: Run sandbox billing validation tests
         if: always()
         run: node tests/billing-sandbox.mjs
+
+      - name: Run account usage preview regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/usage-preview.mjs
