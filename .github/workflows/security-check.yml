@@ -54,7 +54,7 @@ jobs:
           mkdir -p security-output
           python3 - <<'PY'
           import json, urllib.request
-          payload=json.dumps({'package':{'name':'Pillow','ecosystem':'PyPI'},'version':'11.3.0'}).encode()
+          payload=json.dumps({'package':{'name':'Pillow','ecosystem':'PyPI'},'version':'13.0.0'}).encode()
           request=urllib.request.Request('https://api.osv.dev/v1/query',data=payload,headers={'Content-Type':'application/json'})
           with urllib.request.urlopen(request,timeout=30) as response:
               data=json.load(response)
