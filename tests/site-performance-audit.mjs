@@ -38,4 +38,6 @@ await writeFile('audit-output/browser-audit.json',JSON.stringify({method:'Local 
 const summary={expected_cases:routes.length*profiles.length,completed_cases:output.length,distinct_cases:new Set(output.map(x=>x.profile+'|'+x.route)).size,execution_errors:output.filter(x=>x.error).length,automated_violation_cases:output.filter(x=>x.accessibility?.violations?.length).length,horizontal_overflow_cases:output.filter(x=>x.metrics?.overflow_px>3).length};
 console.log('AUDIT SUMMARY '+JSON.stringify(summary));
 await writeFile('audit-output/audit-summary.json',JSON.stringify(summary,null,2));
-if(summary.execution_errors||summary.completed_cases!==summary.expected_cases||summary.distinct_cases!==summary.expected_cases)process.exitCode=1;
+// With the verified zero-finding baseline, report future regressions as CI failures.
+// Evidence is still written before failing; this is not a full WCAG certification.
+if(summary.execution_errors||summary.completed_cases!==summary.expected_cases||summary.distinct_cases!==summary.expected_cases||summary.automated_violation_cases||summary.horizontal_overflow_cases)process.exitCode=1;
