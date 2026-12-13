@@ -35,6 +35,8 @@ jobs:
           python3 -m venv /tmp/kypyn-image-build
           /tmp/kypyn-image-build/bin/pip install --disable-pip-version-check Pillow==13.0.0
           /tmp/kypyn-image-build/bin/python scripts/build-responsive-hero.py
+      - name: Generate PWA icons from existing brand artwork
+        run: /tmp/kypyn-image-build/bin/python scripts/build-pwa-icons.py
       - name: Stage public website and check for credential patterns
         run: python3 scripts/stage-public-site.py
       - name: Configure GitHub Pages
