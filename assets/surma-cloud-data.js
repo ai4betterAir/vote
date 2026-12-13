@@ -13,6 +13,6 @@ export function importCandidates(personal,documents,meetings){
  if(!s(id)||r.source_key.length>250||seen.has(r.source_key)||!validRecord(r)){skipped++;return;}seen.add(r.source_key);out.push(r);}
  for(const x of personal){if(!x||typeof x!=='object'){skipped++;continue;}if(x.task===true)add('task',x.id,x.title||x.text,x.details||'',x);else add('note',x.id,x.title||'Untitled note',x.text||'',{});}
  for(const x of documents){if(!x||typeof x!=='object'){skipped++;continue;}add('document',x.id,x.title,x.content,{});}
- for(const x of meetings){if(!x||typeof x!=='object'){skipped++;continue;}add('meeting',x.id,x.title,x.notes||'',x);}
+ for(const x of meetings){if(!x||typeof x!=='object'){skipped++;continue;}add('meeting',x.id,x.title,'',x);}
  return {out,skipped};
 }
