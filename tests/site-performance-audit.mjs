@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url);
 const axe=require.resolve('axe-core/axe.min.js');
 const base='http://127.0.0.1:8080/';
-const routes=['','demo.html#home','kypy-signin.html','kypy-signup.html','dashboard.html','cloud.html','calendar.html','components/personal/','components/workspace/','components/whiteboard/?demo=1','components/my-to-do/?demo=1','components/team-management/?demo=1','components/event-management/?demo=1','components/connect/?demo=1','components/chatmates/?demo=1','team-cloud.html','collaboration.html','record-collaboration.html','record-access.html','direct-chat.html','direct-attachments.html','notifications.html','reminder-inbox.html','activity-inbox.html','privacy.html','terms.html'];
+const routes=['','demo.html#home','kypy-signin.html','kypy-signup.html','dashboard.html','cloud.html','calendar.html','components/personal/','components/workspace/','components/whiteboard/?demo=1','components/my-to-do/?demo=1','components/team-management/?demo=1','components/event-management/?demo=1','components/connect/?demo=1','components/chatmates/?demo=1','team-cloud.html','collaboration.html','record-collaboration.html','record-access.html','direct-chat.html','direct-attachments.html','notifications.html','reminder-inbox.html','activity-inbox.html','privacy.html','terms.html','install.html','offline.html','getting-started.html','help.html','feedback.html','faq.html','contact.html','account-security.html','membership.html','membership-admin.html','billing.html','usage.html'];
 const profiles=[['desktop',{viewport:{width:1440,height:900},deviceScaleFactor:1}],['mobile',{...devices['Pixel 5']}]];
 const output=[];
+assert.equal(new Set(routes).size,routes.length,'Duplicate audit route');
 const browser=await chromium.launch();
 try{
  for(const [profile,options] of profiles){
@@ -34,4 +35,7 @@ try{
 }finally{await browser.close();}
 await mkdir('audit-output',{recursive:true});
 await writeFile('audit-output/browser-audit.json',JSON.stringify({method:'Local Chromium lab; blocked external HTTPS, anonymous/demo pages, fresh context per route. Layout shift sum is not session-window CLS; no INP or real-user Web Vitals measurement. Axe identifies only automated checks.',results:output},null,2));
-if(output.some(x=>x.error))process.exitCode=1;
+const summary={expected_cases:routes.length*profiles.length,completed_cases:output.length,distinct_cases:new Set(output.map(x=>x.profile+'|'+x.route)).size,execution_errors:output.filter(x=>x.error).length,automated_violation_cases:output.filter(x=>x.accessibility?.violations?.length).length,horizontal_overflow_cases:output.filter(x=>x.metrics?.overflow_px>3).length};
+console.log('AUDIT SUMMARY '+JSON.stringify(summary));
+await writeFile('audit-output/audit-summary.json',JSON.stringify(summary,null,2));
+if(summary.execution_errors||summary.completed_cases!==summary.expected_cases||summary.distinct_cases!==summary.expected_cases)process.exitCode=1;
