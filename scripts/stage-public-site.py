@@ -3,6 +3,8 @@ Run after SDK and responsive artwork builds. Do not print matched secret values.
 """
 from pathlib import Path
 import re
+import base64
+import json
 import shutil
 import subprocess
 
@@ -15,7 +17,8 @@ excluded_extensions = {".sql", ".pem", ".key", ".p12", ".pfx", ".bak", ".dump", 
 text_ext = {".html", ".js", ".mjs", ".css", ".json", ".svg", ".txt", ".xml"}
 patterns = [
     ("private key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----")),
-    ("Stripe live secret", re.compile(r"\b(?:sk|rk)_live_[A-Za-z0-9]{16,}\b")),
+    ("Stripe secret", re.compile(r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b")),
+    ("Webhook secret", re.compile(r"\bwhsec_[A-Za-z0-9]{24,}\b")),
     ("Supabase secret", re.compile(r"\bsb_secret_[A-Za-z0-9_-]{16,}\b")),
     ("GitHub token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})\b")),
 ]
@@ -45,6 +48,15 @@ for p in sorted(paths):
         for label, pattern in patterns:
             if pattern.search(content):
                 issues.append((p.as_posix(), label))
+        # Legacy Supabase JWTs: public anon tokens are allowed; privileged roles are not.
+        for match in re.finditer(r"\beyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+\b", content):
+            try:
+                payload = match.group(1)
+                claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+                if isinstance(claims, dict) and claims.get("role") in {"service_role", "supabase_admin"}:
+                    issues.append((p.as_posix(), "privileged JWT"))
+            except (ValueError, UnicodeError, TypeError):
+                pass
     selected.append(p)
 if issues:
     for file, label in issues:
