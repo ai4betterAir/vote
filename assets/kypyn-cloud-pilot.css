@@ -49,3 +49,12 @@ html[data-cloud-pilot] main :is(form,label,fieldset){grid-template-columns:minma
 html[data-cloud-pilot] main :is(select,input,textarea){min-inline-size:0;max-inline-size:100%}
 html[data-cloud-pilot] main :is(nav,.actions){max-inline-size:100%}
 @media(max-width:380px){html[data-cloud-pilot] main .dash-list li>a,html[data-cloud-pilot] main .dash-list li>button{flex:1 1 100%}}
+
+/* WebKit: wrap intrinsic form text and closed details summaries, not just their boxes. */
+html[data-cloud-pilot] main :is(h1,h2,h3,summary,details,label,li,pre,strong,small,p){min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+html[data-cloud-pilot] main :is(input,select,textarea){display:block;inline-size:100%;max-width:100%;min-width:0}
+html[data-cloud-pilot] main :is(input[type=checkbox],input[type=radio]){display:inline-block;inline-size:20px}
+html[data-cloud-pilot] main select{overflow:hidden;text-overflow:ellipsis}
+html[data-cloud-pilot] main textarea{white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word}
+html[data-cloud-pilot] main details>summary{white-space:normal}
+html[data-cloud-pilot] main li button{max-width:100%;overflow-wrap:anywhere}
