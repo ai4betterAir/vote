@@ -25,6 +25,9 @@ on:
       - 'tests/direct-chat.mjs'
       - 'tests/notifications.mjs'
       - 'tests/reminder-inbox.mjs'
+      - 'tests/activity-inbox.mjs'
+      - 'assets/kypyn-activity-inbox.js'
+      - 'activity-inbox.html'
       - 'assets/kypyn-reminder-inbox.js'
       - 'reminder-inbox.html'
       - 'assets/kypyn-notifications.js'
@@ -217,3 +220,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/reminder-inbox.mjs
+
+      - name: Run workspace activity notification regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/activity-inbox.mjs
