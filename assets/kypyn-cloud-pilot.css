@@ -1,0 +1,38 @@
+/* Phase 10: shared shell for the new authenticated cloud pilots.
+   Preserve existing inline page designs and all data/permission logic. */
+html[data-cloud-pilot] { -webkit-text-size-adjust:100%; scroll-padding-block-end:90px; }
+html[data-cloud-pilot] *,html[data-cloud-pilot] *::before,html[data-cloud-pilot] *::after{box-sizing:border-box}
+html[data-cloud-pilot] body{min-width:0;line-height:1.55}
+html[data-cloud-pilot] main{width:100%;min-width:0;overflow-wrap:anywhere}
+html[data-cloud-pilot] :is(section,form,fieldset,header,nav,li,li>div){min-width:0;max-width:100%}
+html[data-cloud-pilot] main h1{font-size:clamp(1.55rem,4.5vw,2rem);line-height:1.23;margin-block:.45em}
+html[data-cloud-pilot] main h2{font-size:clamp(1.15rem,3.8vw,1.4rem);line-height:1.35}
+html[data-cloud-pilot] main :is(nav,.actions){gap:8px}
+html[data-cloud-pilot] main :is(nav a,.actions a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;white-space:normal;text-align:center;line-height:1.35}
+html[data-cloud-pilot] main :is(nav a,.actions a){padding:8px 12px;border:1px solid #c5d9cf;border-radius:8px;background:#fff;text-decoration:none}
+html[data-cloud-pilot] main nav a[aria-current=page]{border-color:#176b49;background:#e2f3e9;font-weight:700}
+html[data-cloud-pilot] main button:disabled{cursor:not-allowed}
+html[data-cloud-pilot] main :is(input,textarea,select){max-width:100%;min-width:0;font:inherit}
+html[data-cloud-pilot] main input:not([type=checkbox]):not([type=radio]),html[data-cloud-pilot] main select,html[data-cloud-pilot] main textarea{width:100%}
+html[data-cloud-pilot] main :is(input[type=checkbox],input[type=radio]){width:20px;height:20px;flex:none;accent-color:#176b49}
+html[data-cloud-pilot] main textarea{resize:vertical}
+html[data-cloud-pilot] main :is(pre,p,small,strong){overflow-wrap:anywhere}
+html[data-cloud-pilot] main pre{white-space:pre-wrap}
+html[data-cloud-pilot] main ul{padding-inline-start:1.1rem}
+html[data-cloud-pilot] main li{max-width:100%;min-width:0}
+html[data-cloud-pilot] [hidden]{display:none!important}
+@media(max-width:760px){
+ html[data-cloud-pilot] main{padding:12px}
+ html[data-cloud-pilot] main header{gap:8px;align-items:flex-start}
+ html[data-cloud-pilot] main header img{width:115px;height:auto}
+ html[data-cloud-pilot] main section{padding:12px;margin-block:10px}
+ html[data-cloud-pilot] main nav a{flex:1 1 125px}
+ html[data-cloud-pilot] main li>div{min-width:0;flex-basis:100%}
+ html[data-cloud-pilot] main li :is(a,button){margin:3px 4px 3px 0}
+ html[data-cloud-pilot] main :is(input,textarea,select){font-size:16px!important}
+ html[data-cloud-pilot] main input[type=file]{padding:8px}
+ html[data-cloud-pilot] main .actions>button{flex:1 1 125px}
+}
+@media(prefers-reduced-motion:reduce){html[data-cloud-pilot] *,html[data-cloud-pilot] *::before,html[data-cloud-pilot] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.mobile-sheet-extra{display:grid;gap:8px;margin-top:12px}
+.mobile-sheet-extra a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid #c5d9cf;border-radius:10px;color:#125c50;background:#f1f8f4;font-weight:700;text-decoration:none}
