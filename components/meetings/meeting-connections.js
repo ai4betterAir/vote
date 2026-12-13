@@ -106,7 +106,7 @@ async function verify(){
  if(!db){verified=true;owner=null;reset();return;}
  try{
   const {data,error}=await db.auth.getUser();if(seq!==verifyCount)return;
-  const next=error?null:data.user?.id||null;
+  const next=error||!data.user?.email_confirmed_at||data.user?.is_anonymous?null:data.user.id;
   if(next!==owner){owner=next;reset();}
   verified=true;providers.forEach(draw);
   if(!owner)return;
