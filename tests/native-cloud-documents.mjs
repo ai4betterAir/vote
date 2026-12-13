@@ -14,7 +14,7 @@ export function createClient(){
  if(name==='kypyn_documents_read')return {data:read(),error:null};
  if(name==='kypyn_documents_save'){const prev=read();if(prev.revision!==args.p_revision)return {data:null,error:null};const revision=prev.revision+1;localStorage.setItem('synthetic.docs.'+id,JSON.stringify({revision,payload:args.p_payload}));return {data:revision,error:null};}
  if(name==='kypyn_native_read')return {data:{revision:1,payload:{items:id===A?[{task:true,title:'Private cloud task',date:'2026-12-12',time:'09:00',done:false}]:[],projects:[]}},error:null};
- return {data:false,error:null};},from(table){let filters={};const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit(){return q},maybeSingle:async()=>({data:null,error:null}),then(resolve,reject){let data=table==='surma_private_items'&&id===A&&filters['details->>date']==='2026-12-12'?[{user_id:A,title:'Private cloud meeting',kind:'meeting',details:{date:'2026-12-12',time:'11:00'}}]:[];return Promise.resolve({data,error:null}).then(resolve,reject)}};return q;}};
+ return {data:false,error:null};},from(table){let filters={};const q={select(){return q},eq(k,v){filters[k]=v;return q},order(){return q},limit(){return q},maybeSingle:async()=>({data:null,error:null}),then(resolve,reject){let data=table==='surma_private_items'&&id===A&&filters.kind==='meeting'?[{id:'44444444-4444-4444-8444-444444444444',user_id:A,title:'Private cloud meeting',kind:'meeting',details:{date:'2026-12-05',time:'11:00',repeat:'Weekly',duration:45}}]:[];return Promise.resolve({data,error:null}).then(resolve,reject)}};return q;}};
 }
 `}));
 try{
