@@ -24,6 +24,9 @@ on:
       - 'tests/team-cloud.mjs'
       - 'tests/direct-chat.mjs'
       - 'tests/notifications.mjs'
+      - 'tests/reminder-inbox.mjs'
+      - 'assets/kypyn-reminder-inbox.js'
+      - 'reminder-inbox.html'
       - 'assets/kypyn-notifications.js'
       - 'notifications.html'
       - 'assets/kypyn-direct-chat.js'
@@ -208,3 +211,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/notifications.mjs
+
+      - name: Run scheduled reminder inbox regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/reminder-inbox.mjs
