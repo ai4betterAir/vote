@@ -33,7 +33,7 @@ jobs:
       - name: Generate responsive hero images
         run: |
           python3 -m venv /tmp/kypyn-image-build
-          /tmp/kypyn-image-build/bin/pip install --disable-pip-version-check Pillow==11.3.0
+          /tmp/kypyn-image-build/bin/pip install --disable-pip-version-check Pillow==13.0.0
           /tmp/kypyn-image-build/bin/python scripts/build-responsive-hero.py
       - name: Stage public website and check for credential patterns
         run: python3 scripts/stage-public-site.py
