@@ -1,0 +1,99 @@
+name: Kypyn security and availability checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/security-check.yml'
+      - '.github/workflows/deploy.yml'
+      - 'scripts/stage-public-site.py'
+      - 'assets/kypyn-auth-client.js'
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kypyn-security-check
+  cancel-in-progress: false
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve the deployed SDK dependency tree without lifecycle scripts
+        run: |
+          mkdir -p /tmp/kypyn-dependency-check security-output
+          printf '{"private":true,"dependencies":{"@supabase/supabase-js":"2.120.0","esbuild":"0.25.12"}}\n' > /tmp/kypyn-dependency-check/package.json
+          npm install --prefix /tmp/kypyn-dependency-check --package-lock-only --ignore-scripts --no-audit --no-fund
+          cp /tmp/kypyn-dependency-check/package-lock.json security-output/sdk-lock-observed.json
+      - name: Audit resolved SDK and build dependencies
+        run: |
+          set +e
+          npm audit --prefix /tmp/kypyn-dependency-check --audit-level=high --json > security-output/npm-audit.json
+          code=$?
+          python3 - <<'PY'
+          import json
+          with open('security-output/npm-audit.json') as f:
+              data=json.load(f)
+          if 'error' in data or 'metadata' not in data:
+              raise SystemExit('Audit service unavailable or invalid report')
+          print('Severity totals:', data['metadata']['vulnerabilities'])
+          PY
+          status=$?
+          if [ "$status" != 0 ]; then exit "$status"; fi
+          exit "$code"
+      - name: Check pinned image-build package against OSV
+        if: always()
+        run: |
+          mkdir -p security-output
+          python3 - <<'PY'
+          import json, urllib.request
+          payload=json.dumps({'package':{'name':'Pillow','ecosystem':'PyPI'},'version':'11.3.0'}).encode()
+          request=urllib.request.Request('https://api.osv.dev/v1/query',data=payload,headers={'Content-Type':'application/json'})
+          with urllib.request.urlopen(request,timeout=30) as response:
+              data=json.load(response)
+          if not isinstance(data,dict) or ('vulns' in data and not isinstance(data['vulns'],list)):
+              raise SystemExit('Unexpected OSV response')
+          findings=[{'id':x['id'],'summary':x.get('summary','')} for x in data.get('vulns',[])]
+          with open('security-output/pillow-osv.json','w') as f: json.dump(findings,f,indent=2)
+          print('Pillow advisories:',len(findings))
+          if findings: raise SystemExit('Pinned Pillow version requires review')
+          PY
+      - name: Upload dependency evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kypyn-dependency-security
+          path: security-output/
+          retention-days: 14
+  availability:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify public pages and blocked internal paths
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json
+          base='https://kypyn.fyi/'
+          checks={'':'Kypyn','privacy.html':'Privacy Policy','terms.html':'Terms of Service','account-security.html':'Account security'}
+          for path,marker in checks.items():
+              with urllib.request.urlopen(base+path,timeout=20) as r:
+                  body=r.read(3000000).decode('utf-8',errors='replace')
+                  if r.status!=200 or marker not in body or not r.url.startswith(base):
+                      raise SystemExit('Unexpected public page: '+path)
+                  print('PASS public page',path or '/')
+          for path in ['tests/security-release-check.sql','docs/disaster-recovery.md','scripts/stage-public-site.py']:
+              try:
+                  with urllib.request.urlopen(base+path,timeout=20) as r:
+                      raise SystemExit('Internal path reachable: '+path)
+              except urllib.error.HTTPError as e:
+                  if e.code not in (403,404,410): raise
+                  print('PASS unavailable internal path',path,e.code)
+          PY
