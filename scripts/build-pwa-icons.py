@@ -21,3 +21,13 @@ for size,kind,fraction in [(192,"app",.91),(512,"app",.91),(180,"apple",.91),(51
         result.load()
         assert result.size==(size,size)
     print(path)
+
+# Change the cache namespace when the public offline guide or worker changes.
+import hashlib
+worker=Path("sw.js")
+code=worker.read_text(encoding="utf-8")
+marker="const cacheName=prefix+'v1';"
+if code.count(marker)!=1: raise SystemExit("Unexpected worker version marker")
+revision=hashlib.sha256(worker.read_bytes()+Path("offline.html").read_bytes()).hexdigest()[:16]
+worker.write_text(code.replace(marker,f"const cacheName=prefix+'{revision}';"),encoding="utf-8")
+print("Public offline cache revision:",revision)
