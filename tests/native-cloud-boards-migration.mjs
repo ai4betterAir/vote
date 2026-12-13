@@ -30,7 +30,9 @@ try{
  await page.goto('http://127.0.0.1:8080/components/whiteboard/cloud.html');const status=page.locator('#nativeCloudStatus');await status.getByText('Private cloud mode',{exact:false}).waitFor();
  await page.locator('#boardTitle').fill('Native drawing');await page.locator('#boardTitle').press('Tab');
  await status.getByText('Saved to cloud',{exact:false}).waitFor();
+ await page.waitForFunction(()=>{const x=JSON.parse(localStorage.getItem('synthetic.migration.boards.11111111-1111-4111-8111-111111111111')||'null');return x?.payload?.boards?.some(b=>b.title==='Native drawing');});
  await page.reload();await status.getByText('Private cloud mode',{exact:false}).waitFor();
+ await page.waitForFunction(()=>document.getElementById('boardTitle')?.value==='Native drawing');
  assert.equal(await page.locator('#boardTitle').inputValue(),'Native drawing');
  await page.evaluate(()=>boardConflict());await page.locator('#boardTitle').fill('Conflict board');await page.locator('#boardTitle').press('Tab');
  await status.getByText('Cloud conflict:',{exact:false}).waitFor();assert.equal(await page.locator('#nativeCloudExport').isEnabled(),true);
@@ -38,12 +40,13 @@ try{
  await page.evaluate(()=>localStorage.removeItem('synthetic.board.account'));
  await page.goto('http://127.0.0.1:8080/cloud.html');
  const review=page.locator('#migrationReview'),list=page.locator('#migrationList'),mstatus=page.locator('#migrationStatus');await review.click();
+ await mstatus.getByText('3 reviewable records',{exact:false}).waitFor();
  assert.equal(await list.locator('input:checked').count(),0);
  assert.equal(await list.locator('details').count(),3);
  assert.ok(!(await list.textContent()).includes('SyntheticSecret'));assert.ok(!(await list.textContent()).includes('Sensitive free text'));
  for(const d of await list.locator('details').all()){await d.locator('summary').click();await d.locator('input').check();}
  page.once('dialog',d=>d.accept());await page.locator('#migrationApply').click();await mstatus.getByText('Added 3 · duplicates 0 · failed/conflicted 0',{exact:false}).waitFor();
- await review.click();for(const d of await list.locator('details').all()){await d.locator('summary').click();await d.locator('input').check();}
+ await review.click();await mstatus.getByText('3 reviewable records',{exact:false}).waitFor();for(const d of await list.locator('details').all()){await d.locator('summary').click();await d.locator('input').check();}
  page.once('dialog',d=>d.accept());await page.locator('#migrationApply').click();await mstatus.getByText('Added 0 · duplicates 3 · failed/conflicted 0',{exact:false}).waitFor();
  const check=await page.evaluate(()=>({legacy:JSON.parse(localStorage.getItem('seedlin.personal.v1')),meetings:JSON.parse(localStorage.getItem('synthetic.migration.meetings.11111111-1111-4111-8111-111111111111'))}));
  assert.equal(check.legacy[0].title,'Local note');assert.equal(check.meetings.length,1);assert.equal(check.meetings[0].body,'');assert.equal('passcode' in check.meetings[0],false);
