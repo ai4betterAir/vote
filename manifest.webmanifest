@@ -1,0 +1,46 @@
+{
+  "id": "./",
+  "name": "Kypyn — Work · Connect · Collaborate",
+  "short_name": "Kypyn",
+  "description": "Personal organisation and team collaboration in one workspace.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f6",
+  "theme_color": "#176b49",
+  "lang": "en-AU",
+  "icons": [
+    {
+      "src": "assets/brand/kypyn-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/brand/kypyn-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/brand/kypyn-app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Dashboard",
+      "url": "dashboard.html"
+    },
+    {
+      "name": "Getting started",
+      "url": "getting-started.html"
+    },
+    {
+      "name": "Help centre",
+      "url": "help.html"
+    }
+  ]
+}
