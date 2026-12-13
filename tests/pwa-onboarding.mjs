@@ -1,9 +1,27 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const base='http://127.0.0.1:8080/';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+let disconnected=false,failedRequests=0;
+const root=process.cwd(),types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
+const server=createServer(async(req,res)=>{
+ if(disconnected){failedRequests++;req.socket.destroy();return;}
+ try{
+  const url=new URL(req.url,'http://127.0.0.1');
+  const path=resolve(root,'.'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':''));
+  if(!path.startsWith(root+sep)){res.writeHead(403);res.end();return;}
+  const body=await readFile(path);
+  res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store','Connection':'close'});
+  res.end(body);
+ }catch{res.writeHead(404);res.end('Not found');}
+});
+await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
+const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch();
 const context=await browser.newContext({viewport:{width:320,height:700},serviceWorkers:'allow',acceptDownloads:true});
 try{
+ await context.route('https://**/*',r=>r.abort());
  const page=await context.newPage();
  await page.goto(base+'install.html');
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:15000});
@@ -41,15 +59,17 @@ try{
  assert.ok(await page.getByRole('heading',{name:'Help centre',exact:true}).isVisible());
  const keys=await page.evaluate(async()=>{const names=await caches.keys();return (await Promise.all(names.filter(n=>n.startsWith('kypyn-public-')).map(async n=>(await (await caches.open(n)).keys()).map(k=>new URL(k.url).pathname)))).flat();});
  assert.deepEqual(keys,['/offline.html']);
- await context.setOffline(true);
+ disconnected=true;
+ assert.equal(await page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),true);
  await page.goto(base+'dashboard.html');
  await page.getByRole('heading',{name:'You are offline'}).waitFor();
  assert.equal(await page.locator('#dashStatus').count(),0);
  await page.goto(base+'kypy-signin.html?code=synthetic-not-a-real-token');
  await page.getByRole('heading',{name:'You are offline'}).waitFor();
  assert.ok(!(await page.locator('body').textContent()).includes('synthetic-not-a-real-token'));
- await context.setOffline(false);
+ assert.ok(failedRequests>=2,'Network failure was not actually exercised');
+ disconnected=false;
  await page.goto(base+'install.html');
  await page.getByRole('heading',{name:'Install Kypyn',exact:true}).waitFor();
  console.log('PASS PWA manifest, network-only account navigation, offline public fallback, onboarding persistence/reset, safe feedback preview/download');
-}finally{await context.close();await browser.close();}
+}finally{await context.close();await browser.close();server.closeAllConnections();await new Promise(ok=>server.close(ok));}
