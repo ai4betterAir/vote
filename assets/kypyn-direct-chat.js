@@ -6,7 +6,7 @@ function clear(){epoch++;owner=null;busy=false;rows=[];pending=null;$('dmContent
 function controls(){for(const n of $('dmContent').querySelectorAll('input,textarea,select,button'))n.disabled=busy;$('dmSend').disabled=busy||!$('dmPeer').value;$('dmRead').disabled=busy||!rows.some(x=>x.recipient_id===owner&&!x.read_at);}
 async function check(id,g){const r=await db.auth.getUser();if(!active(id,g)||r.error||!isVerifiedMember(r.data?.user)||r.data.user.id!==id)throw Error('Account changed');}
 async function rpc(action,args,id,g){await check(id,g);const r=await db.rpc('kypyn_direct_chat',{p_action:action,...args});if(!active(id,g)||r.error)throw Error('Request not confirmed');return r.data;}
-const option=(label,value)=>{const o=node('option',label);o.value=value;return o;};
+const option=(label,value)=>{const text=String(label);const o=node('option',text.length>24?text.slice(0,21)+'…':text);o.value=value;o.title=text;return o;};
 async function unread(id,g){const x=await rpc('unread',{},id,g);if(active(id,g))$('dmUnread').textContent=Number.isSafeInteger(x?.unread)?x.unread+' unread private messages across current workspaces':'';}
 async function load(id,g){const w=$('dmWorkspace').value,peer=$('dmPeer').value;if(!w||!peer){rows=[];$('dmList').replaceChildren();$('dmConversation').hidden=true;return;}
  const x=await rpc('read',{p_workspace:w,p_peer:peer},id,g);
