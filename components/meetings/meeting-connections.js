@@ -43,6 +43,7 @@ async function api(p,action,extra={},expected=owner){
 }
 function errorText(p,e){
  const code=e.message;
+ if(code==='custom_redirect_not_configured')return 'New connections on kypyn.fyi require this provider’s registered callback URL and server activation. Existing connections can still be checked.';
  if(code===p+'_secret_missing')return names[p]+' server configuration is incomplete. Add '+p.toUpperCase()+'_CLIENT_SECRET in Supabase Edge Function secrets.';
  if(code==='connection_busy')return 'Another connection request is running. Retrying shortly.';
  if(code==='invalid_oauth_state')return 'Authorisation expired or belongs to a different Kypyn login. Connect again.';
@@ -85,7 +86,7 @@ for(const p of providers){
   try{
    const r=await api(p,'start');if(g!==generation)return;
    const dest=new URL(r.authorize_url),origin=p==='google'?'https://accounts.google.com':'https://zoom.us',path=p==='google'?'/o/oauth2/v2/auth':'/oauth/authorize';
-   if(dest.origin!==origin||dest.pathname!==path||dest.searchParams.get('state')!==r.state||dest.searchParams.get('redirect_uri')!=='https://ai4betterair.github.io/vote/components/meetings/')throw Error('invalid_authorize_url');
+   if(dest.origin!==origin||dest.pathname!==path||dest.searchParams.get('state')!==r.state||dest.searchParams.get('redirect_uri')!==(location.origin==='https://kypyn.fyi'?'https://kypyn.fyi/components/meetings/':'https://ai4betterair.github.io/vote/components/meetings/'))throw Error('invalid_authorize_url');
    location.assign(dest.href);
   }catch(e){if(g===generation){v.busy=false;note(p,errorText(p,e),true);}}
  });
