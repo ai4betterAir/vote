@@ -39,6 +39,8 @@ jobs:
         run: /tmp/kypyn-image-build/bin/python scripts/build-pwa-icons.py
       - name: Stage public website and check for credential patterns
         run: python3 scripts/stage-public-site.py
+      - name: Verify staged public site and PWA icons
+        run: python3 scripts/release-smoke.py --directory _public_site
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -52,3 +54,6 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published canonical website
+        run: python3 scripts/release-smoke.py --url https://kypyn.fyi/
