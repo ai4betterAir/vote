@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {occursOn,meetingCalendar} from '../assets/kypyn-meeting-dates.mjs';
+assert.equal(occursOn({date:'2026-10-03',repeat:'Weekly'},'2026-10-10'),true);
+assert.equal(occursOn({date:'2026-10-03',repeat:'Weekly'},'2026-10-11'),false);
+assert.equal(occursOn({date:'2026-12-01',repeat:'Daily',until:'2026-12-12'},'2026-12-13'),false);
+assert.equal(occursOn({date:'2026-01-31',repeat:'Monthly'},'2026-02-28'),false);
+assert.equal(occursOn({date:'2026-01-31',repeat:'Monthly'},'2026-03-31'),true);
+assert.equal(occursOn({date:'2026-02-30',repeat:'Daily'},'2026-03-03'),false);
+assert.equal(occursOn({date:'2026-12-01',repeat:'Fortnightly'},'2026-12-15'),true);
+const records=[{id:'44444444-4444-4444-8444-444444444444',title:'Team, review;\r\nATTENDEE:injection@example.invalid',body:'Secret meeting notes',details:{date:'2026-12-06',repeat:'Weekly',time:'23:30',duration:60,link:'https://meet.google.com/abc-defg-hij',passcode:'SyntheticSecret'}}];
+const ics=meetingCalendar(records,'2026-12-13',new Date('2026-12-12T00:00:00Z'));
+assert.ok(ics.includes('DTSTART:20261213T233000\r\n'));assert.ok(ics.includes('DTEND:20261214T003000\r\n'));assert.ok(ics.includes('DTSTAMP:20261212T000000Z'));
+assert.ok(!ics.includes('\r\nATTENDEE:'));assert.ok(!ics.includes('Secret meeting notes'));assert.ok(!ics.includes('SyntheticSecret'));assert.ok(!ics.includes('meet.google.com'));
+assert.ok(ics.includes('Team\\, review\\;\\nATTENDEE:'));
+assert.ok(ics.split('\r\n').every(x=>Buffer.byteLength(x)<=75));
+console.log('PASS recurring schedule, DST-safe date arithmetic, bounded and escaped private ICS export');
