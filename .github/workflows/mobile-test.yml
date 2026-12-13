@@ -25,6 +25,10 @@ on:
       - 'tests/collaboration.mjs'
       - 'tests/record-collaboration.mjs'
       - 'tests/record-access.mjs'
+      - 'tests/meeting-dates.mjs'
+      - 'tests/meeting-provider-sync.mjs'
+      - 'assets/kypyn-meeting-dates.mjs'
+      - 'components/meetings/**'
       - 'assets/kypyn-record-access.js'
       - 'record-access.html'
       - 'assets/kypyn-record-collaboration.js'
@@ -176,3 +180,10 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/record-access.mjs
+
+      - name: Run meeting schedule and provider sync regression tests
+        if: always()
+        run: |
+          node tests/meeting-dates.mjs
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/meeting-provider-sync.mjs
