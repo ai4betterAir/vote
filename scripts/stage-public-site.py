@@ -36,6 +36,8 @@ tracked = subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
 paths = {Path(p) for p in tracked if p}
 paths.add(Path("assets/vendor/supabase.mjs"))
 paths.update(Path("assets/home-art").glob("Kypy_Homepage_Hero-*.webp"))
+paths.update(Path("assets/brand").glob("kypyn-app-*.png"))
+paths.add(Path("assets/brand/kypyn-apple-180.png"))
 selected = []
 issues = []
 for p in sorted(paths):
@@ -66,7 +68,7 @@ for p in selected:
     dest = out / p
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(p, dest)
-for required in ("index.html", "dashboard.html", "privacy.html", "terms.html", "assets/vendor/supabase.mjs"):
+for required in ("index.html", "dashboard.html", "privacy.html", "terms.html", "assets/vendor/supabase.mjs", "manifest.webmanifest", "sw.js", "offline.html", "assets/brand/kypyn-app-192.png", "assets/brand/kypyn-app-512.png", "assets/brand/kypyn-app-maskable-512.png", "assets/brand/kypyn-apple-180.png"):
     if not (out / required).is_file():
         raise SystemExit(f"Missing required public file: {required}")
 print(f"Staged {len(selected)} public files. Internal directories and credential-like files excluded.")
