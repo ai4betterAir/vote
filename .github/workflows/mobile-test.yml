@@ -24,6 +24,9 @@ on:
       - 'tests/team-cloud.mjs'
       - 'tests/collaboration.mjs'
       - 'tests/record-collaboration.mjs'
+      - 'tests/record-access.mjs'
+      - 'assets/kypyn-record-access.js'
+      - 'record-access.html'
       - 'assets/kypyn-record-collaboration.js'
       - 'record-collaboration.html'
       - 'assets/kypyn-collaboration.js'
@@ -167,3 +170,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/record-collaboration.mjs
+
+      - name: Run record visibility and attachment regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/record-access.mjs
