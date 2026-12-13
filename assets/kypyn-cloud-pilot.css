@@ -36,3 +36,7 @@ html[data-cloud-pilot] [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){html[data-cloud-pilot] *,html[data-cloud-pilot] *::before,html[data-cloud-pilot] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .mobile-sheet-extra{display:grid;gap:8px;margin-top:12px}
 .mobile-sheet-extra a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid #c5d9cf;border-radius:10px;color:#125c50;background:#f1f8f4;font-weight:700;text-decoration:none}
+
+html[data-cloud-pilot] main header img{object-fit:contain;max-width:100%;height:auto}
+html[data-cloud-pilot] main :is(button,a,input,textarea,select):focus-visible{scroll-margin-block:12px 90px}
+html[data-cloud-pilot] main li>a{min-height:44px;display:inline-flex;align-items:center;padding:6px}
