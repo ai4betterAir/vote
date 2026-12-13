@@ -40,3 +40,12 @@ html[data-cloud-pilot] [hidden]{display:none!important}
 html[data-cloud-pilot] main header img{object-fit:contain;max-width:100%;height:auto}
 html[data-cloud-pilot] main :is(button,a,input,textarea,select):focus-visible{scroll-margin-block:12px 90px}
 html[data-cloud-pilot] main li>a{min-height:44px;display:inline-flex;align-items:center;padding:6px}
+
+/* Legacy dashboard list links were nowrap, creating overflow on 320px screens. */
+html[data-cloud-pilot] main .dash-list li{flex-wrap:wrap;min-width:0;justify-content:flex-start}
+html[data-cloud-pilot] main .dash-list li>div{flex:1 1 100%;min-width:0;max-width:100%}
+html[data-cloud-pilot] main .dash-list li>a,html[data-cloud-pilot] main .dash-list li>button{white-space:normal;max-width:100%;overflow-wrap:anywhere;flex:0 1 auto}
+html[data-cloud-pilot] main :is(form,label,fieldset){grid-template-columns:minmax(0,1fr)}
+html[data-cloud-pilot] main :is(select,input,textarea){min-inline-size:0;max-inline-size:100%}
+html[data-cloud-pilot] main :is(nav,.actions){max-inline-size:100%}
+@media(max-width:380px){html[data-cloud-pilot] main .dash-list li>a,html[data-cloud-pilot] main .dash-list li>button{flex:1 1 100%}}
