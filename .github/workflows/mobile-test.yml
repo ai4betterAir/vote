@@ -32,6 +32,13 @@ on:
       - 'tests/membership.mjs'
       - 'tests/billing-sandbox.mjs'
       - 'tests/usage-preview.mjs'
+      - 'tests/pwa-onboarding.mjs'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'assets/kypyn-pwa.js'
+      - 'assets/kypyn-guide.css'
+      - 'assets/kypyn-onboarding.js'
+      - 'assets/kypyn-feedback.js'
       - 'assets/kypyn-usage.js'
       - 'usage.html'
       - 'supabase/functions/kypyn-billing-sandbox/**'
@@ -262,3 +269,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/usage-preview.mjs
+
+      - name: Run PWA and onboarding regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pwa-onboarding.mjs
