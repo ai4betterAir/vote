@@ -7,6 +7,9 @@ on:
       - 'assets/**'
       - 'components/**'
       - 'scripts/build-responsive-hero.py'
+      - 'scripts/build-pwa-icons.py'
+      - 'sw.js'
+      - 'manifest.webmanifest'
       - 'scripts/audit-image-assets.py'
       - 'tests/site-performance-audit.mjs'
       - '.github/workflows/site-audit.yml'
@@ -32,6 +35,8 @@ jobs:
           python3 -m venv /tmp/kypyn-audit-image
           /tmp/kypyn-audit-image/bin/pip install --disable-pip-version-check Pillow==13.0.0
           /tmp/kypyn-audit-image/bin/python scripts/build-responsive-hero.py | tee audit-output/hero-variants.json
+      - name: Generate production-equivalent PWA assets
+        run: /tmp/kypyn-audit-image/bin/python scripts/build-pwa-icons.py
       - name: Install pinned audit tools
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1 axe-core@4.10.3
