@@ -123,7 +123,7 @@ body[data-auth-mode] .auth-card .password-wrap button{top:5px!important}
 body.has-mobile-bottom-nav{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
 .kypy-bottom-nav{position:fixed;z-index:1000;bottom:0;left:0;right:0;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fff;border-top:1px solid #d9e5e9;box-shadow:0 -5px 22px #1b435419;padding:6px 5px calc(6px + env(safe-area-inset-bottom,0px));font:650 11px/1.2 system-ui,sans-serif;color:#5e6b7d}
 .kypy-bottom-nav :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;min-width:0;border:0;border-radius:12px;background:transparent;color:inherit;padding:4px 1px;font:inherit;text-decoration:none}
-.kypy-bottom-nav [aria-current=page]{color:#087e83;background:#e2f6f1;font-weight:800}
+.kypy-bottom-nav [aria-current=page]{color:#075c59;background:#e2f6f1;font-weight:800}
 .mobile-nav-icon{display:flex}
 .mobile-workspace-sheet[open]{display:block!important;position:fixed;inset:auto 0 0;margin:0;width:100%!important;max-width:100%!important;max-height:calc(var(--mobile-viewport-height,100dvh) - 24px)!important;border:0;border-radius:22px 22px 0 0;background:#fff;color:#15243d;padding:18px 15px calc(18px + env(safe-area-inset-bottom,0px))!important;overflow:auto}
 .mobile-workspace-sheet::backdrop{background:#10263b70}
