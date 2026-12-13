@@ -5,6 +5,9 @@ on:
     paths:
       - '**.html'
       - 'assets/kypy-mobile.*'
+      - 'assets/kypy-accessibility.*'
+      - 'assets/kypyn-cloud-pilot.css'
+      - 'tests/cloud-mobile-accessibility.mjs'
       - 'assets/kypyn-demo-guard.js'
       - 'assets/kypyn-demo-tour.js'
       - 'assets/surma-account-nav.js'
@@ -226,3 +229,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/activity-inbox.mjs
+
+      - name: Run cloud mobile and accessibility regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/cloud-mobile-accessibility.mjs
