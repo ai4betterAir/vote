@@ -13,3 +13,10 @@
 - Per-item viewer/editor sharing integration, true document collaboration/version history, member task assignment, attachment sharing, moderation, notifications and mail delivery remain outstanding. Existing legacy local data and shared copies are not automatically migrated.
 - Invitation email addresses/history are retained in the database pending an approved retention policy. Revocation prevents new server reads but cannot recall previously downloaded content.
 - Current interface limits results to 100 recent entries; pagination and retention controls remain pending. No production invitations were sent.
+
+## Delegated record collaboration
+
+- All workspace members retain viewer access to shared documents/tasks. Administrators may grant/revoke individual ordinary members' document editor permission, or assign/unassign one member per task. Document editors can change title and text only; task assignees can change status only. Administrators still manage all record fields. This is not item-level confidential viewing or simultaneous editing.
+- Each text change preserves the prior document revision (latest 50 text versions). Current editors and administrators can copy an earlier version into the editor and save as a new revision; revision comparison prevents silent overwrites. Old versions may contain removed text, so do not use editing as a privacy erasure mechanism.
+- Migration 20261213012121_kypyn_7_record_editors_assignments_versions.sql creates private RLS tables, membership-linked grants/assignments, and verified-session RPC. Membership removal cascades grant/assignment deletion. Rollback-only tests passed viewer denial, editor changes, stale revisions, history, task assignment, outsider denial, escalation denial and revocation cleanup. No real content or permissions changed.
+- The previous invitation/member management CI and deployment passed. New browser test and production deployment must be checked separately. Shared file attachments, granular viewing restrictions, live editing, real-account collaboration tests, email delivery and retention policy remain outstanding.
