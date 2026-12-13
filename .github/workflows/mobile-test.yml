@@ -23,6 +23,9 @@ on:
       - 'tests/native-cloud-boards-migration.mjs'
       - 'tests/team-cloud.mjs'
       - 'tests/direct-chat.mjs'
+      - 'tests/notifications.mjs'
+      - 'assets/kypyn-notifications.js'
+      - 'notifications.html'
       - 'assets/kypyn-direct-chat.js'
       - 'assets/kypyn-direct-attachments.js'
       - 'assets/kypyn-unread-messages.js'
@@ -199,3 +202,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/direct-chat.mjs
+
+      - name: Run notification and reminder regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/notifications.mjs
