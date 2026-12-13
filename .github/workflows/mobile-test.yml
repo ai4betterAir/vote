@@ -23,6 +23,9 @@ on:
       - 'tests/native-cloud-boards-migration.mjs'
       - 'tests/team-cloud.mjs'
       - 'tests/collaboration.mjs'
+      - 'tests/record-collaboration.mjs'
+      - 'assets/kypyn-record-collaboration.js'
+      - 'record-collaboration.html'
       - 'assets/kypyn-collaboration.js'
       - 'collaboration.html'
       - 'assets/kypyn-team-cloud.js'
@@ -158,3 +161,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/collaboration.mjs
+
+      - name: Run record collaboration regression tests
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/record-collaboration.mjs
