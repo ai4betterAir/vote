@@ -94,7 +94,7 @@
     input.onchange=async()=>{
       const file=input.files?.[0];input.value='';
       if(!file||paper.imageBusy||disposed)return;
-      if(cloud()&&!confirm('Upload a compressed copy to your private cloud files? Save the note afterwards to attach it.'))return;
+      if(cloud()&&!confirm('Upload a compressed copy to your private cloud files? The image will attach when the note is saved.'))return;
       const g=++epoch;
       loading=false;show.disabled=false;
       paper.imageBusy=true;paper.refresh();status.textContent='Preparing image…';
@@ -113,7 +113,7 @@
         if(next.kind==='cloud'){
           objectUrl=URL.createObjectURL(blob);preview.src=objectUrl;preview.hidden=false;show.hidden=true;
         }
-        status.textContent=cloud()?'Private copy uploaded. Save note to attach.':'Image prepared. Save note to keep it.';
+        status.textContent=cloud()?'Private copy uploaded. Attach when note is saved.':'Image prepared. Keep when note is saved.';
       }catch(error){
         if(active(g)){status.textContent=error instanceof Error?error.message:'Image could not be attached.';}
       }finally{if(active(g)){paper.imageBusy=false;paper.refresh();}}
@@ -121,7 +121,7 @@
     remove.onclick=()=>{
       if(paper.imageBusy)return;
       if(paper.image?.kind==='cloud'&&!confirm('Remove the image from this note? The uploaded file remains in Private Files.'))return;
-      paper.image=null;paper.refresh();status.textContent=paper.input.value.trim()||paper.title.value.trim()?'Image removed from draft. Save to confirm.':'Add a title or text to keep this note, or delete it.';
+      paper.image=null;paper.refresh();status.textContent=paper.input.value.trim()||paper.title.value.trim()?'Image removed from draft. Confirm when note is saved.':'Add a title or text to keep this note, or delete it.';
     };
     show.onclick=()=>void showCloud();
     preview.onerror=()=>{if(disposed)return;clearPreview();if(current?.kind==='cloud')show.hidden=false;status.textContent='Image could not be displayed.';};

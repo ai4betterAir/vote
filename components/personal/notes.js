@@ -1,5 +1,8 @@
 const papers = new Map();
 const images=window.kypynPinImages;
+const recovery=window.kypynPinRecovery;
+let locked=false, recoveryInitialized=false;
+const AUTO_DELAY=1800;
 const hasContent=paper=>!!(paper.input.value.trim()||paper.title.value.trim()||paper.image);
 const hasDraft = paper => paper.card.isConnected && (paper.imageBusy || (paper.baseline
   ? paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle || !images.same(paper.image,images.validRef(paper.baseline.pinImage))
@@ -22,7 +25,7 @@ function mutateRecord(paper, transform) {
     changed = true;
   });
   if (!ok || !changed) {
-    if (conflict) { paper.conflicted = true; paper.status.textContent = conflictMessage; }
+    if (conflict) { paper.conflicted = true; clearTimeout(paper.autoTimer); paper.status.textContent = conflictMessage; }
     else paper.status.textContent = 'Save could not be confirmed. Your draft remains open.';
     return false;
   }
@@ -30,6 +33,53 @@ function mutateRecord(paper, transform) {
   paper.conflicted = false;
   return true;
 }
+function checkpoint(paper) {
+  clearTimeout(paper.autoTimer);
+  if(locked||!paper.card.isConnected)return;
+  if(!hasDraft(paper)){
+    recovery.clear(paper);return;
+  }
+  // Persist the last complete attachment/text combination, not an in-progress binary upload.
+  const meaningful=hasContent(paper)||!!paper.baseline;
+  const kept=meaningful&&recovery.put(paper);
+  if(!kept&&meaningful&&!paper.conflicted)paper.status.textContent='Draft open; recovery storage unavailable.';
+  if(!paper.conflicted&&paper.recoveryHold&&kept)paper.status.textContent='Recovered draft — review and save.';
+  if(!paper.conflicted&&!paper.recoveryHold&&recovery.auto&&saveable(paper)){
+    if(kept)paper.status.textContent='Autosave pending…';
+    paper.autoTimer=setTimeout(()=>{
+      if(!locked&&paper.card.isConnected&&recovery.auto&&!paper.conflicted&&!paper.recoveryHold&&saveable(paper))
+        paper.commit({automatic:true});
+    },AUTO_DELAY);
+  }
+}
+const autoLabel=document.createElement('label');
+autoLabel.className='pin-autosave';
+const autoCheck=document.createElement('input');
+autoCheck.type='checkbox';autoCheck.checked=recovery.auto;autoCheck.setAttribute('aria-label','Automatic saving');
+autoLabel.append(autoCheck,document.createTextNode(' Auto-save'));
+el('#saveDrafts')?.after(autoLabel);
+autoCheck.onchange=()=>{
+  recovery.setAuto(autoCheck.checked);
+  for(const paper of papers.values())paper.refresh();
+};
+const recoverButton=document.createElement('button');
+recoverButton.type='button';recoverButton.className='pin-recover';recoverButton.hidden=true;
+autoLabel.after(recoverButton);
+function updateRecoveryButton(){
+  const count=recovery.entries(false).length;
+  recoverButton.hidden=!count;
+  recoverButton.textContent='Recover drafts ('+count+')';
+}
+recoverButton.onclick=()=>{
+  const entries=recovery.entries(false);
+  if(!entries.length){updateRecoveryButton();return;}
+  if(!confirm('Recover '+entries.length+' draft(s) from another browser tab as separate notes? Review and save them; existing saved notes will not be overwritten.'))return;
+  restoreEntries(entries,true);selectFilter('all');updateRecoveryButton();
+};
+window.addEventListener('storage',updateRecoveryButton);
+window.addEventListener('kypyn-pinboard-lock',()=>{
+  locked=true;for(const paper of papers.values())clearTimeout(paper.autoTimer);
+});
 function warnDrafts(event) {
   if ([...papers.values()].some(hasDraft)) { event.preventDefault(); event.returnValue = ''; }
 }
@@ -43,6 +93,7 @@ function updateDraftControls() {
   }
   window.removeEventListener('beforeunload',warnDrafts);
   if (drafts.length) window.addEventListener('beforeunload',warnDrafts);
+  updateRecoveryButton();
 }
 function saveDrafts() {
   let saved = 0, remaining = 0;
@@ -138,8 +189,8 @@ function arrange() {
   el('#older').hidden=true;
   updateDraftControls();
 }
-function addPaper(item, legacyOrder = 0, draft = null) {
-  const id = item?.id || crypto.randomUUID();
+function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
+  const id = item?.id || restoration?.id || crypto.randomUUID();
   const card = document.createElement('article');
   card.className = 'paper';
   card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><input class="note-title" aria-label="Note title" placeholder="Rename…" title="Rename this note" maxlength="120"><button type="button" aria-label="Delete this note">×</button></header><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><button type="button">Duplicate</button><span role="status"></span></footer>';
@@ -150,6 +201,8 @@ function addPaper(item, legacyOrder = 0, draft = null) {
   title.value = item?.title || '';
   const paper = {card, input, title, status, baseline:item ? {...item} : null, saved:item?.text, savedTitle:title.value};
   paper.id = id;
+  paper.recoveryHold=!!restoration;
+  paper.recoverySource=restoration?.source||null;
   paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
   paper.pinned = !!item?.pinned;
   paper.color = validColor(item?.color) ? item.color : (!item && preferredColor ? preferredColor : noteColors[(item ? legacyOrder : nextColorIndex++) % noteColors.length][0]);
@@ -215,6 +268,7 @@ function addPaper(item, legacyOrder = 0, draft = null) {
     paper.tag = normalizeTag(draft.tag);
     if (validColor(draft.color)) paper.color = draft.color;
     paper.image=images.validRef(draft.image);
+    if(restoration&&!restoration.copy){paper.order=draft.order;paper.pinned=!!draft.pinned;paper.archived=!!draft.archived;}
   }
   const imageControl=images.make(paper,input);
   paper.imageControl=imageControl;
@@ -234,20 +288,22 @@ function addPaper(item, legacyOrder = 0, draft = null) {
     card.dataset.archived=String(paper.archived);tagSelect.value=paper.tag;archive.textContent=paper.archived?'Restore':'Archive';archive.disabled=!paper.baseline||paper.imageBusy;convert.disabled=!clean||paper.archived||!!paper.image;convert.hidden=!clean||paper.archived;convert.title=paper.image?'Remove the image attachment before converting this note into a task.':'';
     for (const [key,swatch] of swatches) swatch.setAttribute('aria-pressed',String(key === paper.color));
     imageControl.render();
+    checkpoint(paper);
     updateDraftControls();
   }
   paper.refresh = refresh;
   refresh();
-  input.oninput = title.oninput = refresh;
+  input.oninput = title.oninput = () => {paper.recoveryHold=false;refresh();};
   add.onclick = newNote;
-  paper.commit = commit.onclick = () => {
+  paper.commit = commit.onclick = (options) => {
     if (!saveable(paper)) return false;
     if (!mutateRecord(paper,current=>current
       ? {...current,text:input.value,title:title.value,color:paper.color,tag:paper.tag,archived:paper.archived,pinned:paper.pinned,pinImage:paper.image}
       : {id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,tag:paper.tag,archived:paper.archived,createdAt:paper.order,pinImage:paper.image})) return false;
     paper.savedTitle = title.value;
     paper.saved = input.value;
-    refresh();arrange();
+    paper.recoveryHold=false;
+    refresh();if(!options?.automatic)arrange();
     return true;
   };
   duplicate.onclick = () => {
@@ -265,7 +321,7 @@ function addPaper(item, legacyOrder = 0, draft = null) {
     if (paper.imageBusy) {status.textContent='Wait until the image operation finishes.';return;}
     if ((paper.baseline || hasContent(paper)) && !confirm(paper.image?.kind==='cloud'?'Delete this note? Its uploaded image remains in Private Files.':'Delete this note?')) return;
     if (paper.baseline && !mutateRecord(paper,()=>null)) return;
-    imageControl.dispose();card.remove();
+    clearTimeout(paper.autoTimer);recovery.clear(paper);imageControl.dispose();card.remove();
     papers.delete(id);
     if (!papers.size) newNote();
     arrange();
@@ -273,7 +329,7 @@ function addPaper(item, legacyOrder = 0, draft = null) {
   convert.onclick = () => {
     if (convert.disabled) return;
     if (!mutateRecord(paper,current=>({...current,task:true,text:current.text.trim()?current.text:current.title}))) return;
-    imageControl.dispose();card.remove();
+    clearTimeout(paper.autoTimer);recovery.clear(paper);imageControl.dispose();card.remove();
     papers.delete(id);
     arrange();
     if(window.kypynNativeFlush){
@@ -286,7 +342,7 @@ function addPaper(item, legacyOrder = 0, draft = null) {
   };
   el('#board').append(card);
   if (!item) openedId = id;
-  updateDraftControls();
+  refresh();
   return input;
 }
 function showNotes() {
@@ -296,10 +352,10 @@ function showNotes() {
       if (!paper.baseline) continue;
       const item = saved.get(id);
       if (hasDraft(paper)) {
-        if (!sameRecord(item??null,paper.baseline)) { paper.conflicted=true; paper.status.textContent=conflictMessage; }
+        if (!sameRecord(item??null,paper.baseline)) { paper.conflicted=true; clearTimeout(paper.autoTimer); paper.status.textContent=conflictMessage; }
         continue;
       }
-      if (!item) { paper.imageControl.dispose();paper.card.remove(); papers.delete(id); continue; }
+      if (!item) { clearTimeout(paper.autoTimer);recovery.clear(paper);paper.imageControl.dispose();paper.card.remove(); papers.delete(id); continue; }
       paper.baseline = {...item};
       paper.conflicted = false;
       paper.saved = item.text;
@@ -319,10 +375,31 @@ function showNotes() {
       legacyOrder++;
     }
     nextColorIndex = Math.max(nextColorIndex, legacyOrder);
+    if(!recoveryInitialized){recoveryInitialized=true;restoreEntries(recovery.entries(true),false);}
     if (!papers.size) addPaper();
     arrange();
     el('#status').textContent = '';
   } catch {
     el('#status').textContent = 'Browser storage is unavailable.';
+  }
+}
+function restoreEntries(entries,otherTab){
+  for(const source of entries){
+    const {id,baseline,draft}=source.value;
+    const existing=papers.get(id);
+    const current=existing?.baseline||null;
+    const sameContents=current&&current.title===draft.title&&current.text===draft.text&&
+      images.same(images.validRef(current.pinImage),images.validRef(draft.image));
+    if(!otherTab&&sameContents){recovery.discard(source);continue;}
+    // Never apply an old checkpoint over a newer record; use a new, unsaved copy instead.
+    const copy=otherTab||!sameRecord(current,baseline)||!!(existing&&hasDraft(existing));
+    if(copy){
+      const suffix=' (recovered)';
+      addPaper(undefined,0,{...draft,title:(draft.title.trim()||'Untitled note').slice(0,120-suffix.length)+suffix},
+        {id:crypto.randomUUID(),source,copy:true});
+    }else{
+      if(existing){clearTimeout(existing.autoTimer);existing.imageControl.dispose();existing.card.remove();papers.delete(id);}
+      addPaper(current,0,draft,{id,source,copy:false});
+    }
   }
 }

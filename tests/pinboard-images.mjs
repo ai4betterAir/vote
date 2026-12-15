@@ -33,7 +33,7 @@ for(const engine of [chromium,webkit]){
  await ctx.route('https://**/*',r=>r.abort());
  await ctx.route('**/assets/vendor/supabase.mjs',r=>r.fulfill({contentType:'application/javascript',body:mock}));
  try{
-  const p=await ctx.newPage();await p.goto(base+'components/personal/');
+  const p=await ctx.newPage();await p.goto(base+'components/personal/');await p.getByRole('checkbox',{name:'Automatic saving'}).uncheck();
   const local=p.locator('.paper').first();await local.getByRole('textbox',{name:'Note title'}).fill('Image note');
   const png=await file(p);await local.locator('input[type=file]').setInputFiles(png);
   await waitStatus(p,'Image prepared');assert.ok(await verifyPreview(local));
@@ -42,7 +42,7 @@ for(const engine of [chromium,webkit]){
   const before=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),localKey);
   assert.equal(before[0].pinImage.kind,'local');assert.ok(before[0].pinImage.data.startsWith('data:image/jpeg;base64,'));
   assert.ok(before[0].pinImage.data.length<350000);
-  assert.equal(await saved.getByRole('button',{name:'Turn into a task'}).isDisabled(),true);
+  assert.equal(await saved.locator('footer button').nth(1).isDisabled(),true);
   await saved.getByRole('button',{name:'Duplicate',exact:true}).click();
   const copy=p.locator('.paper').first();await copy.getByRole('button',{name:'Remove image'}).click();
   await copy.getByRole('button',{name:'Save',exact:true}).click();
@@ -51,7 +51,7 @@ for(const engine of [chromium,webkit]){
   assert.equal(rows.find(n=>n.title==='Image note (copy)').pinImage,null);
   await copy.locator('input[type=file]').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('not an actual raster image')});
   await waitStatus(p,'Select a valid');assert.equal(await copy.locator('.pin-image-preview').isVisible(),false);
-  const demo=await ctx.newPage();await demo.goto(base+'components/personal/?demo=1');await demo.locator('#newNote').click();
+  const demo=await ctx.newPage();await demo.goto(base+'components/personal/?demo=1');await demo.getByRole('checkbox',{name:'Automatic saving'}).uncheck();await demo.locator('#newNote').click();
   const d=demo.locator('.paper').first();await d.locator('input[type=file]').setInputFiles(png);await waitStatus(demo,'Image prepared');
   await d.getByRole('button',{name:'Save',exact:true}).click();
   assert.ok(await demo.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).some(n=>n.pinImage?.kind==='local'),demoKey));
@@ -60,6 +60,7 @@ for(const engine of [chromium,webkit]){
   console.log('PASS '+engine.name()+': device image compression, persistence, duplicate/unlink, rejection, demo isolation');
   const c=await ctx.newPage();await c.goto(base+'components/personal/cloud.html');
   await c.locator('#nativeCloudStatus').getByText('Private cloud mode',{exact:false}).waitFor();
+  await c.getByRole('checkbox',{name:'Automatic saving'}).uncheck();
   const cp=c.locator('.paper').first();await cp.getByRole('textbox',{name:'Note title'}).fill('Private photo');
   c.once('dialog',x=>x.accept());await cp.locator('input[type=file]').setInputFiles(png);await waitStatus(c,'Private copy uploaded');
   assert.ok(await verifyPreview(cp));

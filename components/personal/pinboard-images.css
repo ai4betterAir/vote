@@ -7,3 +7,7 @@
 .pin-image-status{font-size:11px;color:#234b54;overflow-wrap:anywhere;line-height:1.4}
 .pin-image-status:empty{display:none}
 @media(max-width:700px){.pin-image-actions button{min-height:36px}}
+
+.pin-autosave{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#fff;border:1px solid #9fc6bc;color:#165f4b;border-radius:11px;min-height:43px;padding:8px 12px;font-weight:650;font-size:13px}
+.pin-autosave input{accent-color:#16765e;width:18px;height:18px;margin:0}
+.board-actions .pin-recover{background:#fff;border:1px solid #9fc6bc;color:#165f4b;border-radius:11px;min-height:43px;padding:8px 12px;font-weight:650}

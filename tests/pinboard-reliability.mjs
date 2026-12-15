@@ -15,6 +15,8 @@ for(const engine of [chromium,webkit]){
     await a.evaluate(({key,seed})=>localStorage.setItem(key,JSON.stringify([seed])),{key,seed});
     await a.goto(base+'components/personal/');
     await b.goto(base+'components/personal/');
+    await a.getByRole('checkbox',{name:'Automatic saving'}).uncheck();
+    await b.getByRole('checkbox',{name:'Automatic saving'}).uncheck();
     const original=a.locator('.paper').first();
     const other=b.locator('.paper').first();
     await original.getByRole('textbox',{name:'Note text'}).fill('My unsaved draft');
@@ -58,6 +60,7 @@ for(const engine of [chromium,webkit]){
     const demo=await context.newPage();
     const before=await b.evaluate(key=>localStorage.getItem(key),key);
     await demo.goto(base+'components/personal/?demo=1');
+    await demo.getByRole('checkbox',{name:'Automatic saving'}).uncheck();
     assert.equal(await demo.getByRole('link',{name:'Open private cloud Pinboard',exact:false}).isVisible(),false);
     await demo.locator('#newNote').click();
     await demo.locator('.paper').first().getByRole('textbox',{name:'Note text'}).fill('Demo draft only');
