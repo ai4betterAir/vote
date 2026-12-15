@@ -1,0 +1,9 @@
+.pin-image-box{display:grid;gap:6px;margin:3px 0 7px;min-width:0}
+.pin-image-box [hidden]{display:none!important}
+.pin-image-preview{display:block;width:100%;max-height:160px;object-fit:contain;background:#ffffff88;border:1px solid #ffffffb0;border-radius:8px}
+.pin-image-actions{display:flex;flex-wrap:wrap;gap:5px}
+.pin-image-actions button{background:#ffffffaa;border:1px solid #ffffff8a;border-radius:7px;font-weight:650;font-size:11px;padding:7px 9px;color:#173949}
+.pin-image-actions button:disabled{opacity:.55;cursor:default}
+.pin-image-status{font-size:11px;color:#234b54;overflow-wrap:anywhere;line-height:1.4}
+.pin-image-status:empty{display:none}
+@media(max-width:700px){.pin-image-actions button{min-height:36px}}

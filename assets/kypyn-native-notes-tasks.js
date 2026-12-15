@@ -4,7 +4,7 @@ const main=document.querySelector('main'),status=$('nativeCloudStatus'),button=$
 const keys={items:'seedlin.personal.v1',projects:'kypy.todo.projects.v1'};
 let db,owner=null,generation=0,revision=0,values=new Map(),dirty=false,busy=false,conflict=false,timer,started=false,dead=false;
 const say=t=>{status.textContent=t;button.disabled=!owner||busy||!dirty||conflict;reload.disabled=!owner||busy;exportButton.disabled=!owner||!dirty;};
-function clear(message,again=false){generation++;owner=null;values.clear();dirty=false;busy=false;conflict=false;dead=true;clearTimeout(timer);main.hidden=true;main.inert=true;main.replaceChildren();for(const d of document.querySelectorAll('dialog')){if(d.open)d.close();d.replaceChildren();}const notices=$('notifications');if(notices)notices.replaceChildren();say(message);if(again)location.reload();}
+function clear(message,again=false){window.dispatchEvent(new Event('kypyn-pinboard-lock'));delete window.kypynPinboardCloudImages;generation++;owner=null;values.clear();dirty=false;busy=false;conflict=false;dead=true;clearTimeout(timer);main.hidden=true;main.inert=true;main.replaceChildren();for(const d of document.querySelectorAll('dialog')){if(d.open)d.close();d.replaceChildren();}const notices=$('notifications');if(notices)notices.replaceChildren();say(message);if(again)location.reload();}
 function active(id,g){return !dead&&owner===id&&generation===g;}
 async function check(id,g){const r=await db.auth.getUser();if(!active(id,g)||r.error||!isVerifiedMember(r.data?.user)||r.data.user.id!==id)throw Error('Account verification failed');}
 function snapshot(){return {items:JSON.parse(values.get(keys.items)||'[]'),projects:JSON.parse(values.get(keys.projects)||'[]')};}
@@ -29,7 +29,24 @@ async function start(){
  revision=m.revision;values.set(keys.items,JSON.stringify(m.payload.items));values.set(keys.projects,JSON.stringify(m.payload.projects));
  window.kypynNativeStorage=store;
  const id=owner;await check(id,g);
- for(const path of document.documentElement.dataset.nativeCloud==='notes'?['store.js?v=20261216-pinboard1','notes.js?v=20261216-pinboard1','personal.js?v=20261216-pinboard1']:['tasks.js?v=native1']){if(!active(id,g))return;await script(path);}
+ if(document.documentElement.dataset.nativeCloud==='notes'){
+  const bucket='kypyn-private-files',max=256*1024;
+  const valid=name=>typeof name==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}--pinboard-image\.jpg$/.test(name);
+  window.kypynPinboardCloudImages=Object.freeze({
+   async upload(blob){
+    if(!(blob instanceof Blob)||blob.type!=='image/jpeg'||blob.size<12||blob.size>max)throw Error('Invalid compressed image.');
+    await check(id,g);const name=crypto.randomUUID()+'--pinboard-image.jpg';
+    const r=await db.storage.from(bucket).upload(id+'/'+name,blob,{upsert:false,contentType:'image/jpeg',cacheControl:'0'});
+    await check(id,g);if(r.error||r.data?.path!==id+'/'+name)throw Error('Upload not confirmed. Check Private Files before retrying.');return name;
+   },
+   async download(name){
+    if(!valid(name))throw Error('Invalid private image reference.');await check(id,g);
+    const r=await db.storage.from(bucket).download(id+'/'+name);await check(id,g);
+    if(r.error||!(r.data instanceof Blob)||r.data.size<12||r.data.size>max)throw Error('Private image unavailable.');return r.data;
+   }
+  });
+ }
+ for(const path of document.documentElement.dataset.nativeCloud==='notes'?['store.js?v=20261216-pinboard2','images.js?v=20261216-pinboard2','notes.js?v=20261216-pinboard2','personal.js?v=20261216-pinboard2']:['tasks.js?v=native1']){if(!active(id,g))return;await script(path);}
  if(!active(id,g))return;main.hidden=false;main.inert=false;say('Private cloud mode · revision '+revision+' · local records are not imported.');
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&owner){const id=owner,g=generation;check(id,g).catch(()=>{if(active(id,g))clear('Account verification failed. Reload after signing in.');});}});
  window.addEventListener('pagehide',e=>{if(e.persisted)clear('Private workspace locked.');});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

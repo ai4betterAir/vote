@@ -7,6 +7,7 @@ on:
       - 'assets/kypyn-native-notes-tasks.js'
       - 'tests/pinboard-reliability.mjs'
       - 'tests/native-cloud-notes-tasks.mjs'
+      - 'tests/pinboard-images.mjs'
       - '.github/workflows/pinboard-check.yml'
   workflow_dispatch:
 permissions:
@@ -40,3 +41,8 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/native-cloud-notes-tasks.mjs
+      - name: Check Pinboard raster attachments and account isolation
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-images.mjs
