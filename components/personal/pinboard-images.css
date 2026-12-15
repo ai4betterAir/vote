@@ -11,3 +11,25 @@
 .pin-autosave{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#fff;border:1px solid #9fc6bc;color:#165f4b;border-radius:11px;min-height:43px;padding:8px 12px;font-weight:650;font-size:13px}
 .pin-autosave input{accent-color:#16765e;width:18px;height:18px;margin:0}
 .board-actions .pin-recover{background:#fff;border:1px solid #9fc6bc;color:#165f4b;border-radius:11px;min-height:43px;padding:8px 12px;font-weight:650}
+
+/* Organisation controls follow the existing Pinboard palette. */
+.pin-manual-hint{margin:0 0 14px;color:#365d64;font-size:13px}
+.pin-move-controls{display:flex;justify-content:flex-end;gap:5px;margin:3px 0 7px}
+.pin-move-controls button,.find-notes .pin-clear-search{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border:1px solid #ffffffba;background:#ffffffb0;border-radius:8px;color:#173949;font-size:17px;font-weight:700;cursor:pointer}
+.pin-move-controls button:disabled{opacity:.48;cursor:default}
+.pin-move-controls .pin-drag-handle{touch-action:none;cursor:grab;user-select:none;font-size:22px}
+.pin-move-controls .pin-drag-handle:active{cursor:grabbing}
+.paper.pin-dragging{opacity:.68}
+.paper.pin-drop-target{outline:3px solid #0c7769;outline-offset:3px}
+.paper[data-deleted=true] .note-title,.paper[data-deleted=true] textarea{cursor:default}
+.paper[data-deleted=true] .note-palette{opacity:.6}
+.find-notes .pin-clear-search{border-color:#d3e6e3;font-size:19px;background:white;flex:none}
+.filter-list button span{min-width:0;overflow-wrap:anywhere;text-align:left}
+.note-meta select{max-width:68%;min-width:0;text-overflow:ellipsis}
+.pin-move-controls button:focus-visible,.pin-clear-search:focus-visible{outline:3px solid #146d65;outline-offset:2px}
+@media(max-width:700px){
+ .pin-move-controls button,.find-notes .pin-clear-search{min-width:44px;min-height:44px}
+ .filter-list button{min-height:44px}
+ .note-meta select,.note-meta button,.pin-image-actions button{min-height:44px}
+ .paper header button:last-child{min-height:44px;min-width:30px}
+}

@@ -4,10 +4,10 @@ const recovery=window.kypynPinRecovery;
 let locked=false, recoveryInitialized=false;
 const AUTO_DELAY=1800;
 const hasContent=paper=>!!(paper.input.value.trim()||paper.title.value.trim()||paper.image);
-const hasDraft = paper => paper.card.isConnected && (paper.imageBusy || (paper.baseline
+const hasDraft = paper => !paper.deleted && paper.card.isConnected && (paper.imageBusy || (paper.baseline
   ? paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle || !images.same(paper.image,images.validRef(paper.baseline.pinImage))
   : hasContent(paper)));
-const saveable=paper=>hasDraft(paper)&&hasContent(paper)&&!paper.imageBusy;
+const saveable=paper=>!paper.deleted&&hasDraft(paper)&&hasContent(paper)&&!paper.imageBusy;
 // Only compare the current record with the exact last-read/saved record.
 // Never silently overwrite, delete or convert a newer note from another tab.
 const sameRecord = (a,b) => a == null ? b == null : b != null && JSON.stringify(a) === JSON.stringify(b);
@@ -37,7 +37,7 @@ function checkpoint(paper) {
   clearTimeout(paper.autoTimer);
   if(locked||!paper.card.isConnected)return;
   if(!hasDraft(paper)){
-    recovery.clear(paper);return;
+    if(recoveryInitialized)recovery.clear(paper);return;
   }
   // Persist the last complete attachment/text combination, not an in-progress binary upload.
   const meaningful=hasContent(paper)||!!paper.baseline;
@@ -94,6 +94,7 @@ function updateDraftControls() {
   window.removeEventListener('beforeunload',warnDrafts);
   if (drafts.length) window.addEventListener('beforeunload',warnDrafts);
   updateRecoveryButton();
+  updateMoveControls();
 }
 function saveDrafts() {
   let saved = 0, remaining = 0;
@@ -123,12 +124,121 @@ let nextColorIndex = 0;
 let preferredColor = null;
 let activeFilter = 'all';
 const tags = ['Work','Project','Meeting','Idea','Personal'];
-const normalizeTag = value => tags.includes(value) ? value : '';
+const createTagValue='__new_category__';
+const normalizeTag=value=>{
+  if(typeof value!=='string')return '';
+  const tag=value.normalize('NFKC').trim().replace(/\s+/g,' ');
+  if(!tag||tag.length>32||tag===createTagValue||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(tag))return '';
+  return tags.find(v=>v.toLocaleLowerCase()===tag.toLocaleLowerCase())||tag;
+};
+const categoryNames=()=>[...tags,...[...new Set([...papers.values()].filter(p=>!p.deleted).map(p=>p.tag).filter(t=>t&&!tags.includes(t)))].sort((a,b)=>a.localeCompare(b))];
+const trashTime=x=>Number.isSafeInteger(x?.pinboardDeletedAt)&&x.pinboardDeletedAt>0?x.pinboardDeletedAt:null;
+const rankOf=x=>Number.isSafeInteger(x?.pinRank)&&x.pinRank>=0?x.pinRank:null;
+const filterSidebar=document.querySelector('.filter-list');
+const categorySidebar=document.querySelector('[data-filter="tag:Work"]')?.parentElement;
+function addFilter(parent,value,label){
+  const button=document.createElement('button');button.type='button';button.dataset.filter=value;button.setAttribute('aria-pressed','false');
+  const dot=document.createElement('i');dot.className='tag-dot';dot.style.setProperty('--dot','#16765e');dot.setAttribute('aria-hidden','true');
+  const title=document.createElement('span');title.textContent=label;const count=document.createElement('output');count.textContent='0';button.append(dot,title,count);
+  button.onclick=()=>selectFilter(value);parent?.append(button);return button;
+}
+const extraFilters=[['image','With image'],['untagged','No category'],['trash','Trash']];
+const customButtons=new Map();
+function syncCategories(){
+  const names=categoryNames(),custom=names.filter(t=>!tags.includes(t));
+  for(const [cat,button] of customButtons)if(!custom.includes(cat)){button.remove();customButtons.delete(cat);}
+  for(const cat of custom)if(!customButtons.has(cat))customButtons.set(cat,addFilter(categorySidebar,'tag:'+cat,cat));
+  for(const paper of papers.values()){
+    const menu=paper.tagSelect;if(!menu)continue;
+    const options=[...names];if(paper.tag&&!options.includes(paper.tag))options.push(paper.tag);
+    const sig=JSON.stringify(options);
+    if(menu.dataset.categories!==sig){
+      menu.replaceChildren(new Option('No category',''),...options.map(t=>new Option(t,t)),new Option('＋ New category…',createTagValue));menu.dataset.categories=sig;
+    }
+    menu.value=paper.tag;
+  }
+}
+const manualHint=document.createElement('p');manualHint.className='pin-manual-hint';manualHint.hidden=true;
+el('#board')?.before(manualHint);
+const manualMode=()=>el('#pinSort')?.value==='manual'&&activeFilter==='all'&&!el('#findNotes').value.trim();
+const manualCompare=(a,b)=>{
+  if(a.rank===null&&b.rank===null)return b.order-a.order||a.id.localeCompare(b.id);
+  if(a.rank===null)return -1;if(b.rank===null)return 1;return a.rank-b.rank||b.order-a.order||a.id.localeCompare(b.id);
+};
+const manualList=()=>[...papers.values()].filter(p=>p.card.isConnected&&!p.deleted&&!p.archived&&p.baseline).sort(manualCompare);
+function movable(){
+  return manualMode()&&!locked&&![...papers.values()].some(p=>!p.deleted&&!p.archived&&hasDraft(p));
+}
+function updateMoveControls(){
+  const mode=manualMode(),can=movable(),list=manualList();
+  manualHint.hidden=el('#pinSort')?.value!=='manual';
+  manualHint.textContent=!mode?'To rearrange, use All Notes and clear search.':!can?'Save pending drafts before rearranging notes.':'Drag the handle or use the arrows to change note order.';
+  for(const p of papers.values()){
+    if(!p.moveControls)continue;
+    const index=list.indexOf(p),show=mode&&index>=0;
+    p.moveControls.hidden=!show;p.dragHandle.draggable=show&&can;p.dragHandle.disabled=!show||!can;
+    p.earlier.disabled=!can||index<=0;p.later.disabled=!can||index<0||index>=list.length-1;
+  }
+}
+function moveNote(source,target){
+  if(!movable()||!source||!target||source===target)return false;
+  const ordered=manualList(),from=ordered.indexOf(source),to=ordered.indexOf(target);
+  if(from<0||to<0)return false;
+  ordered.splice(from,1);ordered.splice(to,0,source);
+  let stale=false;
+  const success=save(items=>{
+    const active=items.filter(x=>!x.task&&!x.archived&&!trashTime(x));
+    if(active.length!==ordered.length||ordered.some(p=>!sameRecord(active.find(x=>x.id===p.id),p.baseline))){stale=true;return false;}
+    for(let i=0;i<ordered.length;i++){
+      const index=items.findIndex(x=>x.id===ordered[i].id);items[index]={...items[index],pinRank:i};
+    }
+  });
+  if(!success){el('#status').textContent=stale?'Note order changed elsewhere. Reload the latest notes before rearranging.':'Note order could not be saved.';return false;}
+  ordered.forEach((p,i)=>{p.rank=i;p.baseline={...p.baseline,pinRank:i};p.refresh();});
+  arrange();el('#status').textContent=window.kypynNativeStorage?'Note order queued for cloud sync.':'Note order saved on this device.';return true;
+}
+let dragging=null,dropTarget=null,touch=null;
+function targetAt(element){const card=element?.closest?.('.paper');return card?papers.get(card.dataset.noteId):null;}
+function highlight(target){
+  if(dropTarget)dropTarget.card.classList.remove('pin-drop-target');
+  dropTarget=target&&target!==dragging&&manualList().includes(target)?target:null;
+  if(dropTarget)dropTarget.card.classList.add('pin-drop-target');
+}
+function stopDrag(){highlight(null);if(dragging)dragging.card.classList.remove('pin-dragging');dragging=null;touch=null;}
+el('#board')?.addEventListener('dragover',event=>{if(!dragging||!movable())return;event.preventDefault();highlight(targetAt(event.target));if(event.dataTransfer)event.dataTransfer.dropEffect='move';});
+el('#board')?.addEventListener('drop',event=>{if(!dragging)return;event.preventDefault();const from=dragging,to=targetAt(event.target);stopDrag();moveNote(from,to);});
+window.addEventListener('dragend',stopDrag);
+function initMoveControls(paper,meta){
+  const controls=document.createElement('div');controls.className='pin-move-controls';controls.hidden=true;
+  const make=(label,content)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.textContent=content;return b;};
+  const handle=make('Drag to rearrange note','⠿');handle.className='pin-drag-handle';handle.draggable=false;
+  const earlier=make('Move note earlier','↑'),later=make('Move note later','↓');
+  function step(offset,button){const list=manualList(),target=list[list.indexOf(paper)+offset];if(moveNote(paper,target)){(button.disabled?(offset<0?later:earlier):button).focus();}}
+  earlier.onclick=()=>step(-1,earlier);later.onclick=()=>step(1,later);
+  handle.addEventListener('dragstart',event=>{if(!movable()||!manualList().includes(paper)){event.preventDefault();return;}dragging=paper;paper.card.classList.add('pin-dragging');event.dataTransfer?.setData('text/plain',paper.id);if(event.dataTransfer)event.dataTransfer.effectAllowed='move';});
+  handle.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'||handle.disabled||!movable())return;
+    touch={id:event.pointerId,x:event.clientX,y:event.clientY,paper};handle.setPointerCapture?.(event.pointerId);
+  });
+  handle.addEventListener('pointermove',event=>{
+    if(touch?.id!==event.pointerId||touch.paper!==paper)return;
+    if(!dragging&&Math.hypot(event.clientX-touch.x,event.clientY-touch.y)>8){dragging=paper;paper.card.classList.add('pin-dragging');}
+    if(dragging){event.preventDefault();highlight(targetAt(document.elementFromPoint(event.clientX,event.clientY)));}
+  });
+  handle.addEventListener('pointerup',event=>{if(touch?.id!==event.pointerId)return;const from=dragging,to=dropTarget;stopDrag();moveNote(from,to);});
+  handle.addEventListener('pointercancel',stopDrag);handle.addEventListener('lostpointercapture',stopDrag);
+  controls.append(handle,earlier,later);meta.after(controls);Object.assign(paper,{moveControls:controls,dragHandle:handle,earlier,later});
+}
+
 const localDay = value => { const d = new Date(value); return Number.isFinite(d.getTime()) ? d.toDateString() : ''; };
 const isToday = paper => localDay(paper.order) === new Date().toDateString();
 function matchesFilter(paper, filter) {
+  if (filter === 'trash') return !!paper.deleted;
+  if (paper.deleted) return false;
   if (filter === 'archived') return paper.archived;
   if (paper.archived) return false;
+  if (filter === 'image') return !!paper.image;
+  if (filter === 'untagged') return !paper.tag;
   if (filter === 'today') return isToday(paper);
   if (filter === 'important') return paper.pinned;
   if (filter.startsWith('tag:')) return paper.tag === filter.slice(4);
@@ -157,6 +267,7 @@ if (toolbarPalette) {
   }
 }
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>selectFilter(button.dataset.filter)));
+extraFilters.forEach(([value,label])=>addFilter(filterSidebar,value,label));
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
   const view=button.dataset.view;
   el('#board').classList.toggle('list-view',view==='list');
@@ -169,13 +280,26 @@ document.getElementById('newNote')?.addEventListener('click', () => {
 });
 let openedId = null;
 document.getElementById('findNotes').addEventListener('input', arrange);
-document.getElementById('pinSort')?.addEventListener('change', arrange);
+const clearSearch=document.createElement('button');clearSearch.type='button';clearSearch.className='pin-clear-search';clearSearch.textContent='×';clearSearch.setAttribute('aria-label','Clear note search');clearSearch.hidden=true;
+el('#findNotes')?.after(clearSearch);clearSearch.onclick=()=>{el('#findNotes').value='';arrange();el('#findNotes').focus();};
+document.getElementById('pinSort')?.addEventListener('change',()=>{
+  try{kypynDataStore.setItem(key+'.pinboard-sort-v4',el('#pinSort').value);}catch{}
+  arrange();
+});
+try{const savedSort=kypynDataStore.getItem(key+'.pinboard-sort-v4');if([...el('#pinSort').options].some(o=>o.value===savedSort))el('#pinSort').value=savedSort;}catch{}
+const searchText=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase();
+
 function arrange() {
-  const query = el('#findNotes').value.trim().toLocaleLowerCase();
+  syncCategories();
+  if(activeFilter.startsWith('tag:')&&!categoryNames().includes(activeFilter.slice(4)))activeFilter='all';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===activeFilter)));
+  const query = searchText(el('#findNotes').value.trim()),terms=query.split(/\s+/).filter(Boolean);
+  clearSearch.hidden=!query;
   const sort = document.getElementById('pinSort')?.value || 'newest';
-  const newest = [...papers.values()].sort((a,b) => sort==='oldest' ? a.order-b.order : sort==='title' ? a.title.value.localeCompare(b.title.value) || b.order-a.order : sort==='pinned' ? Number(b.pinned)-Number(a.pinned) || b.order-a.order : b.order-a.order);
-  for (const paper of newest) el('#board').append(paper.card);
-  const visible = newest.filter(paper => matchesFilter(paper,activeFilter) && (!query || (paper.title.value + ' ' + paper.input.value).toLocaleLowerCase().includes(query)));
+  const newest = [...papers.values()].sort((a,b) => sort==='manual' ? manualCompare(a,b) : sort==='oldest' ? a.order-b.order : sort==='title' ? a.title.value.localeCompare(b.title.value) || b.order-a.order : sort==='pinned' ? Number(b.pinned)-Number(a.pinned) || b.order-a.order : b.order-a.order);
+  const cards=[...el('#board').querySelectorAll('.paper')];
+  if(cards.some((card,i)=>card!==newest[i]?.card))for (const paper of newest) el('#board').append(paper.card);
+  const visible = newest.filter(paper => matchesFilter(paper,activeFilter) && terms.every(term=>searchText([paper.title.value,paper.input.value,paper.tag,noteColors.find(c=>c[0]===paper.color)?.[1],paper.color].join(' ')).includes(term)));
   const set = new Set(visible);
   for (const paper of newest) paper.card.hidden = !set.has(paper);
   el('#matchCount').textContent = query ? visible.length + (visible.length === 1 ? ' match' : ' matches') : '';
@@ -183,8 +307,8 @@ function arrange() {
     const count=button.querySelector('output');
     if(count)count.textContent=String(newest.filter(p=>matchesFilter(p,button.dataset.filter)).length);
   });
-  const empty=el('#emptyBoard');if(empty)empty.hidden=visible.length>0;
-  const heading=el('#pin-view-title');if(heading)heading.textContent=activeFilter.startsWith('tag:')?activeFilter.slice(4):({all:'All Notes',today:'Today',important:'Important',archived:'Archived'}[activeFilter]||'All Notes');
+  const empty=el('#emptyBoard');if(empty){empty.hidden=visible.length>0;empty.querySelector('strong').textContent=activeFilter==='trash'?'Trash is empty':query?'No matching notes':'No notes to display';empty.querySelector('p').textContent=activeFilter==='trash'?'Saved notes moved to Trash can be restored here.':query?'Try another search or clear the current filter.':'Capture a new idea or choose another filter.';empty.querySelector('button').hidden=activeFilter==='trash';}
+  const heading=el('#pin-view-title');if(heading)heading.textContent=activeFilter.startsWith('tag:')?activeFilter.slice(4):({all:'All Notes',today:'Today',important:'Important',archived:'Archived',image:'With image',untagged:'No category',trash:'Trash'}[activeFilter]||'All Notes');
   const count=el('#pin-visible-count');if(count)count.textContent=visible.length+' '+(visible.length===1?'note':'notes');
   el('#older').hidden=true;
   updateDraftControls();
@@ -200,7 +324,8 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   const title = card.querySelector('.note-title');
   title.value = item?.title || '';
   const paper = {card, input, title, status, baseline:item ? {...item} : null, saved:item?.text, savedTitle:title.value};
-  paper.id = id;
+  paper.id = id;card.dataset.noteId=id;
+  paper.deleted=trashTime(item);paper.rank=rankOf(item);
   paper.recoveryHold=!!restoration;
   paper.recoverySource=restoration?.source||null;
   paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
@@ -210,21 +335,30 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   paper.tag=normalizeTag(item?.tag);
   const meta=document.createElement('div');meta.className='note-meta';
   const tagSelect=document.createElement('select');tagSelect.className='note-tag';tagSelect.setAttribute('aria-label','Note tag');
-  tagSelect.append(new Option('No tag',''));tags.forEach(tag=>tagSelect.append(new Option(tag,tag)));
+  paper.tagSelect=tagSelect;
   tagSelect.onchange=()=>{
-    const next=normalizeTag(tagSelect.value);
+    if(paper.deleted){tagSelect.value=paper.tag;return;}
+    let next;
+    if(tagSelect.value===createTagValue){
+      const proposed=prompt('Name your new category (1–32 characters):','');
+      if(proposed===null){tagSelect.value=paper.tag;return;}
+      next=normalizeTag(proposed);
+      if(!next){status.textContent='Enter a valid category name (1–32 characters).';tagSelect.value=paper.tag;return;}
+      next=categoryNames().find(t=>t.toLocaleLowerCase()===next.toLocaleLowerCase())||next;
+    }else next=normalizeTag(tagSelect.value);
     if(paper.baseline&&!mutateRecord(paper,current=>({...current,tag:next}))){tagSelect.value=paper.tag;return;}
     paper.tag=next;refresh();arrange();
   };
   const archive=document.createElement('button');archive.type='button';archive.className='archive-note';
   archive.onclick=()=>{
+    if(paper.deleted){if(!mutateRecord(paper,current=>({...current,pinboardDeletedAt:null})))return;paper.deleted=null;refresh();arrange();el('#status').textContent='Note restored to its previous board.';return;}
     if(paper.saved===undefined){status.textContent='Save this note before archiving.';return;}
     if(hasDraft(paper)){status.textContent='Save changes before archiving.';return;}
     const next=!paper.archived;
     if(!mutateRecord(paper,current=>({...current,archived:next})))return;
     paper.archived=next;refresh();arrange();
   };
-  meta.append(tagSelect,archive);card.insertBefore(meta,card.querySelector('footer'));
+  meta.append(tagSelect,archive);card.insertBefore(meta,card.querySelector('footer'));initMoveControls(paper,meta);
   const palette = document.createElement('div');
   palette.className = 'note-palette';
   palette.setAttribute('role','group');
@@ -239,7 +373,7 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
     swatch.style.setProperty('--swatch',hex);
     swatch.title = label; swatch.setAttribute('aria-label',label);
     swatch.onclick = () => {
-      if (paper.color === key) return;
+      if (paper.deleted||paper.color === key) return;
       if (paper.baseline && !mutateRecord(paper,current=>({...current,color:key}))) return;
       paper.color = key; refresh();
     };
@@ -252,6 +386,7 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   pin.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path class="pin-head" d="M8 3h8l-1 7 3 3v2H6v-2l3-3z"/><path d="M12 15v6"/></svg>';
   card.querySelector('header').insertBefore(pin, remove);
   pin.onclick = () => {
+    if(paper.deleted)return;
     const next = !paper.pinned;
     if (paper.baseline && !mutateRecord(paper,current=>({...current,pinned:next}))) return;
     paper.pinned = next;
@@ -278,15 +413,19 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
     status.textContent = paper.conflicted ? conflictMessage : clean ? (window.kypynNativeStorage?'✓ In working copy':'✓ Saved on this device') : 'Unsaved';
-    commit.disabled = clean || !hasContent(paper) || paper.imageBusy;
+    title.readOnly=!!paper.deleted;input.readOnly=!!paper.deleted;pin.disabled=!!paper.deleted;tagSelect.disabled=!!paper.deleted;
+    remove.setAttribute('aria-label',paper.deleted?'Delete note permanently':'Delete this note');remove.title=paper.deleted?'Delete permanently':'Move saved note to Trash';
+    remove.textContent='×';
+    if(paper.deleted)status.textContent='In Trash · restore or delete permanently';
+    commit.disabled = !!paper.deleted || clean || !hasContent(paper) || paper.imageBusy;
     convert.disabled = !clean;
     convert.hidden = !clean;
-    commit.hidden = clean;
-    duplicate.disabled = !hasContent(paper) || paper.imageBusy;
+    commit.hidden = clean||!!paper.deleted;
+    duplicate.disabled = !!paper.deleted||!hasContent(paper) || paper.imageBusy;duplicate.hidden=!!paper.deleted;
     card.dataset.pinned = String(paper.pinned);
     card.dataset.color = paper.color;
-    card.dataset.archived=String(paper.archived);tagSelect.value=paper.tag;archive.textContent=paper.archived?'Restore':'Archive';archive.disabled=!paper.baseline||paper.imageBusy;convert.disabled=!clean||paper.archived||!!paper.image;convert.hidden=!clean||paper.archived;convert.title=paper.image?'Remove the image attachment before converting this note into a task.':'';
-    for (const [key,swatch] of swatches) swatch.setAttribute('aria-pressed',String(key === paper.color));
+    card.dataset.archived=String(paper.archived);card.dataset.deleted=String(!!paper.deleted);tagSelect.value=paper.tag;archive.textContent=paper.deleted?'Restore note':paper.archived?'Restore':'Archive';archive.disabled=!paper.baseline||paper.imageBusy;convert.disabled=!!paper.deleted||!clean||paper.archived||!!paper.image;convert.hidden=!!paper.deleted||!clean||paper.archived;convert.title=paper.image?'Remove the image attachment before converting this note into a task.':'';
+    for (const [key,swatch] of swatches){swatch.setAttribute('aria-pressed',String(key === paper.color));swatch.disabled=!!paper.deleted;}
     imageControl.render();
     checkpoint(paper);
     updateDraftControls();
@@ -319,11 +458,19 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   };
   remove.onclick = () => {
     if (paper.imageBusy) {status.textContent='Wait until the image operation finishes.';return;}
-    if ((paper.baseline || hasContent(paper)) && !confirm(paper.image?.kind==='cloud'?'Delete this note? Its uploaded image remains in Private Files.':'Delete this note?')) return;
-    if (paper.baseline && !mutateRecord(paper,()=>null)) return;
+    if(paper.baseline&&!paper.deleted){
+      if(hasDraft(paper)){status.textContent='Save or duplicate your draft before moving this note to Trash.';return;}
+      if(!confirm('Move this saved note to Trash? You can restore it later.'))return;
+      const deleted=Date.now();if(!mutateRecord(paper,current=>({...current,pinboardDeletedAt:deleted})))return;
+      paper.deleted=deleted;refresh();arrange();el('#status').textContent='Note moved to Trash.';return;
+    }
+    if(paper.deleted){
+      if(!confirm('Permanently delete this note? This cannot be undone. '+(paper.image?.kind==='cloud'?'The uploaded image remains in Private Files.':'')))return;
+      if(!mutateRecord(paper,()=>null))return;
+    }else if(hasContent(paper)&&!confirm('Discard this unsaved draft? It will not appear in Trash.'))return;
     clearTimeout(paper.autoTimer);recovery.clear(paper);imageControl.dispose();card.remove();
     papers.delete(id);
-    if (!papers.size) newNote();
+    if (!papers.size&&activeFilter!=='trash') newNote();
     arrange();
   };
   convert.onclick = () => {
@@ -347,7 +494,8 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
 }
 function showNotes() {
   try {
-    const saved = new Map(read().filter(item => !item.task).map(item => [item.id,item]));
+    const initialRecovery=!recoveryInitialized?recovery.entries(true):[];
+    const saved = new Map(read().filter(item => item&&!item.task).map(item => [item.id,item]));
     for (const [id,paper] of papers) {
       if (!paper.baseline) continue;
       const item = saved.get(id);
@@ -366,7 +514,7 @@ function showNotes() {
       if (validColor(item.color)) paper.color = item.color;
       paper.tag=normalizeTag(item.tag);
       paper.archived=!!item.archived;
-      paper.image=images.validRef(item.pinImage);
+      paper.deleted=trashTime(item);paper.rank=rankOf(item);paper.image=images.validRef(item.pinImage);
       paper.refresh();
     }
     let legacyOrder = 0;
@@ -375,7 +523,7 @@ function showNotes() {
       legacyOrder++;
     }
     nextColorIndex = Math.max(nextColorIndex, legacyOrder);
-    if(!recoveryInitialized){recoveryInitialized=true;restoreEntries(recovery.entries(true),false);}
+    if(!recoveryInitialized){recoveryInitialized=true;restoreEntries(initialRecovery,false);}
     if (!papers.size) addPaper();
     arrange();
     el('#status').textContent = '';
@@ -392,7 +540,7 @@ function restoreEntries(entries,otherTab){
       images.same(images.validRef(current.pinImage),images.validRef(draft.image));
     if(!otherTab&&sameContents){recovery.discard(source);continue;}
     // Never apply an old checkpoint over a newer record; use a new, unsaved copy instead.
-    const copy=otherTab||!sameRecord(current,baseline)||!!(existing&&hasDraft(existing));
+    const copy=otherTab||!!trashTime(current)||!sameRecord(current,baseline)||!!(existing&&hasDraft(existing));
     if(copy){
       const suffix=' (recovered)';
       addPaper(undefined,0,{...draft,title:(draft.title.trim()||'Untitled note').slice(0,120-suffix.length)+suffix},

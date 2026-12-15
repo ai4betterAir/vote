@@ -65,7 +65,7 @@ for(const engine of [chromium,webkit]){
   c.once('dialog',x=>x.accept());await cp.locator('input[type=file]').setInputFiles(png);await waitStatus(c,'Private copy uploaded');
   assert.ok(await verifyPreview(cp));
   await cp.getByRole('button',{name:'Save',exact:true}).click();
-  await c.locator('#nativeCloudStatus').getByText('Saved to cloud',{exact:false}).waitFor();
+  await c.locator('#nativeCloudStatus').getByText(/^Saved to cloud · revision \d+$/).waitFor();
   const ref=await c.evaluate(A=>JSON.parse(localStorage.getItem('synthetic.image.notes.'+A)).payload.items[0].pinImage,A);
   assert.equal(ref.kind,'cloud');assert.deepEqual(Object.keys(ref).sort(),['kind','name']);
   assert.ok(await c.evaluate(({A,ref})=>JSON.parse(localStorage.getItem('synthetic.image.files'))[A+'/'+ref.name],{A,ref}));
@@ -82,7 +82,7 @@ for(const engine of [chromium,webkit]){
   const bp=c.locator('.paper').first();await bp.getByRole('button',{name:'Show image'}).click();
   await waitStatus(c,'Image unavailable');assert.equal(await bp.locator('.pin-image-preview').isVisible(),false);
   c.once('dialog',x=>x.accept());await bp.getByRole('button',{name:'Remove image'}).click();await bp.getByRole('button',{name:'Save',exact:true}).click();
-  await c.locator('#nativeCloudStatus').getByText('Saved to cloud',{exact:false}).waitFor();
+  await c.locator('#nativeCloudStatus').getByText(/^Saved to cloud · revision \d+$/).waitFor();
   assert.ok(await c.evaluate(({A,ref})=>JSON.parse(localStorage.getItem('synthetic.image.files'))[A+'/'+ref.name],{A,ref}));
   console.log('PASS '+engine.name()+': mocked private image upload, opaque reference, reload, denied replacement, account switch, foreign reference denial and unlink');
  }finally{await ctx.close();await browser.close();}

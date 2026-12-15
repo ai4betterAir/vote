@@ -30,9 +30,9 @@ for(const engine of [chromium,webkit]){
     await original.getByRole('button',{name:'Save',exact:true}).click();
     assert.equal(await a.evaluate(key=>JSON.parse(localStorage.getItem(key))[0].text,key),'Newer remote text');
     // A stale delete is denied as well.
-    a.once('dialog',d=>d.accept());
     await original.getByRole('button',{name:'Delete this note'}).click();
     assert.equal(await a.evaluate(key=>JSON.parse(localStorage.getItem(key)).length,key),1);
+    assert.equal(await a.evaluate(key=>!!JSON.parse(localStorage.getItem(key))[0].pinboardDeletedAt,key),false);
     // Duplicate the draft, preserving content, tag and colour without mutating the original.
     await original.getByRole('button',{name:'Duplicate',exact:true}).click();
     const copy=a.locator('.paper').first();

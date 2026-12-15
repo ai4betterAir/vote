@@ -26,7 +26,7 @@ try{
  await paper.getByRole('textbox',{name:'Note title'}).fill('Native cloud note');
  await paper.getByRole('textbox',{name:'Note text'}).fill('Private A');
  await paper.getByRole('button',{name:'Save',exact:true}).click();
- await page.locator('#nativeCloudStatus').getByText('Saved to cloud',{exact:false}).waitFor();
+ await page.locator('#nativeCloudStatus').getByText(/^Saved to cloud · revision \d+$/).waitFor();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('seedlin.personal.v1'))[0].title),'Legacy only');
  await paper.getByRole('button',{name:'Turn into a task'}).click();
  await page.waitForURL('**/components/my-to-do/cloud.html');

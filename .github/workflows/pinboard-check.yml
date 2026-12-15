@@ -5,10 +5,14 @@ on:
     paths:
       - 'components/personal/**'
       - 'assets/kypyn-native-notes-tasks.js'
+      - 'assets/kypy-share.js'
+      - 'assets/surma-cloud-data.js'
+      - 'assets/kypyn-reviewed-import.js'
       - 'tests/pinboard-reliability.mjs'
       - 'tests/native-cloud-notes-tasks.mjs'
       - 'tests/pinboard-images.mjs'
       - 'tests/pinboard-autosave.mjs'
+      - 'tests/pinboard-organisation.mjs'
       - '.github/workflows/pinboard-check.yml'
   workflow_dispatch:
 permissions:
@@ -53,3 +57,9 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/pinboard-autosave.mjs
+
+      - name: Check Pinboard organisation, touch and Trash
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-organisation.mjs

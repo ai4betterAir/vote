@@ -65,8 +65,8 @@ for(const engine of [chromium,webkit]){
   assert.equal(await c.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('kypyn.pinboard.cloud-pending.'))),false);
   c.once('dialog',d=>d.accept());await c.reload();await c.locator('#nativeCloudStatus').getByText('Recovered pending cloud copy',{exact:false}).waitFor();
   assert.equal(await textInput(c).inputValue(),'Pending private content');
-  await c.evaluate(()=>sessionStorage.removeItem('recover.mock.fail'));await c.locator('#nativeCloudSave').click();
-  await c.locator('#nativeCloudStatus').getByText('Saved to cloud',{exact:false}).waitFor();
+  await c.evaluate(async()=>{sessionStorage.removeItem('recover.mock.fail');await window.kypynNativeFlush();});
+  await c.locator('#nativeCloudStatus').getByText(/^Saved to cloud · revision \d+$/).waitFor();
   assert.equal(await c.evaluate(A=>sessionStorage.getItem('kypyn.pinboard.cloud-pending.v3.'+A),A),null);
   // Simulate a failed save, then an external revision; recovery must not overwrite cloud.
   await c.evaluate(()=>sessionStorage.setItem('recover.mock.fail','yes'));

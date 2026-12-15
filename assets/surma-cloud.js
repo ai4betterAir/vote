@@ -1,6 +1,6 @@
 import {getAuthClient,isVerifiedMember} from './kypyn-auth-client.js';
 import {ENABLED} from './surma-cloud-config.js';
-import {cleanDetails,validRecord,importCandidates} from './surma-cloud-data.js';
+import {cleanDetails,validRecord,importCandidates} from './surma-cloud-data.js?v=20261216-pinboard4';
 if(new URLSearchParams(location.search).has('demo')){location.replace(new URL("demo.html#home",location.href).href);}else{
 const db=await getAuthClient();
 
