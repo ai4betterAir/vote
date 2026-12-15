@@ -29,7 +29,7 @@ async function start(){
  revision=m.revision;values.set(keys.items,JSON.stringify(m.payload.items));values.set(keys.projects,JSON.stringify(m.payload.projects));
  window.kypynNativeStorage=store;
  const id=owner;await check(id,g);
- for(const path of document.documentElement.dataset.nativeCloud==='notes'?['store.js?v=native1','notes.js?v=native1','personal.js?v=native1']:['tasks.js?v=native1']){if(!active(id,g))return;await script(path);}
+ for(const path of document.documentElement.dataset.nativeCloud==='notes'?['store.js?v=20261216-pinboard1','notes.js?v=20261216-pinboard1','personal.js?v=20261216-pinboard1']:['tasks.js?v=native1']){if(!active(id,g))return;await script(path);}
  if(!active(id,g))return;main.hidden=false;main.inert=false;say('Private cloud mode · revision '+revision+' · local records are not imported.');
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&owner){const id=owner,g=generation;check(id,g).catch(()=>{if(active(id,g))clear('Account verification failed. Reload after signing in.');});}});
  window.addEventListener('pagehide',e=>{if(e.persisted)clear('Private workspace locked.');});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

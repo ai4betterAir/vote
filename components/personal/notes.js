@@ -1,4 +1,64 @@
 const papers = new Map();
+const hasDraft = paper => paper.card.isConnected && (paper.baseline
+  ? paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle
+  : !!(paper.input.value.trim() || paper.title.value.trim()));
+// Only compare the current record with the exact last-read/saved record.
+// Never silently overwrite, delete or convert a newer note from another tab.
+const sameRecord = (a,b) => a == null ? b == null : b != null && JSON.stringify(a) === JSON.stringify(b);
+const conflictMessage = 'Changed elsewhere. Duplicate your draft or reload the saved note.';
+function mutateRecord(paper, transform) {
+  let next = null, changed = false, conflict = false;
+  const ok = save(items => {
+    const index = items.findIndex(note => note.id === paper.id);
+    const current = index < 0 ? null : items[index];
+    if (current?.task || !sameRecord(current,paper.baseline)) { conflict = true; return false; }
+    next = transform(current);
+    if (next === null) { if(index >= 0) items.splice(index,1); }
+    else if (index >= 0) items[index] = next;
+    else items.push(next);
+    changed = true;
+  });
+  if (!ok || !changed) {
+    if (conflict) { paper.conflicted = true; paper.status.textContent = conflictMessage; }
+    else paper.status.textContent = 'Save could not be confirmed. Your draft remains open.';
+    return false;
+  }
+  paper.baseline = next === null ? null : {...next};
+  paper.conflicted = false;
+  return true;
+}
+function warnDrafts(event) {
+  if ([...papers.values()].some(hasDraft)) { event.preventDefault(); event.returnValue = ''; }
+}
+function updateDraftControls() {
+  const drafts = [...papers.values()].filter(hasDraft);
+  const button = el('#saveDrafts');
+  if (button) {
+    button.hidden = !drafts.length;
+    button.textContent = 'Save drafts (' + drafts.length + ')';
+    button.disabled = !drafts.some(p => p.title.value.trim() || p.input.value.trim());
+  }
+  window.removeEventListener('beforeunload',warnDrafts);
+  if (drafts.length) window.addEventListener('beforeunload',warnDrafts);
+}
+function saveDrafts() {
+  let saved = 0, remaining = 0;
+  for (const paper of papers.values()) {
+    if (!hasDraft(paper)) continue;
+    if (paper.commit()) saved++; else remaining++;
+  }
+  el('#status').textContent = remaining
+    ? saved + ' saved; ' + remaining + ' draft(s) still need attention.'
+    : saved ? (window.kypynNativeStorage ? 'Drafts queued for cloud sync.' : 'All drafts saved.') : '';
+  updateDraftControls();
+}
+el('#saveDrafts')?.addEventListener('click',saveDrafts);
+document.addEventListener('keydown',event=>{
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' &&
+      event.target.closest?.('.paper') && [...papers.values()].some(hasDraft)) {
+    event.preventDefault(); saveDrafts();
+  }
+});
 const noteColors = [
   ['green','Green','#63d44b'],['lime','Lime','#d8ef54'],['crimson','Crimson red','#bc123f'],
   ['blue','Sky blue','#84dcf4'],['orange','Amber orange','#ffb64e'],['purple','Violet','#ce8af4'],
@@ -73,18 +133,19 @@ function arrange() {
   const heading=el('#pin-view-title');if(heading)heading.textContent=activeFilter.startsWith('tag:')?activeFilter.slice(4):({all:'All Notes',today:'Today',important:'Important',archived:'Archived'}[activeFilter]||'All Notes');
   const count=el('#pin-visible-count');if(count)count.textContent=visible.length+' '+(visible.length===1?'note':'notes');
   el('#older').hidden=true;
+  updateDraftControls();
 }
-function addPaper(item, legacyOrder = 0) {
+function addPaper(item, legacyOrder = 0, draft = null) {
   const id = item?.id || crypto.randomUUID();
   const card = document.createElement('article');
   card.className = 'paper';
-  card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><input class="note-title" aria-label="Note title" placeholder="Rename…" title="Rename this note" maxlength="120"><button type="button" aria-label="Delete this note">×</button></header><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><span role="status"></span></footer>';
-  const [add, remove, commit, convert] = card.querySelectorAll('button');
+  card.innerHTML = '<header><button type="button" aria-label="Add another note">+</button><input class="note-title" aria-label="Note title" placeholder="Rename…" title="Rename this note" maxlength="120"><button type="button" aria-label="Delete this note">×</button></header><textarea aria-label="Note text" placeholder="Write your note…"></textarea><footer><button type="button">Save</button><button type="button">Turn into a task</button><button type="button">Duplicate</button><span role="status"></span></footer>';
+  const [add, remove, commit, convert, duplicate] = card.querySelectorAll('button');
   const input = card.querySelector('textarea');
   const status = card.querySelector('span');
   const title = card.querySelector('.note-title');
   title.value = item?.title || '';
-  const paper = {card, input, title, saved:item?.text, savedTitle:title.value};
+  const paper = {card, input, title, status, baseline:item ? {...item} : null, saved:item?.text, savedTitle:title.value};
   paper.id = id;
   paper.order = item?.createdAt ?? (item ? legacyOrder : Date.now());
   paper.pinned = !!item?.pinned;
@@ -96,7 +157,7 @@ function addPaper(item, legacyOrder = 0) {
   tagSelect.append(new Option('No tag',''));tags.forEach(tag=>tagSelect.append(new Option(tag,tag)));
   tagSelect.onchange=()=>{
     const next=normalizeTag(tagSelect.value);
-    if(paper.saved!==undefined&&!save(items=>{const current=items.find(n=>n.id===id&&!n.task);if(!current)throw Error('Note unavailable');current.tag=next;})){tagSelect.value=paper.tag;return;}
+    if(paper.baseline&&!mutateRecord(paper,current=>({...current,tag:next}))){tagSelect.value=paper.tag;return;}
     paper.tag=next;refresh();arrange();
   };
   const archive=document.createElement('button');archive.type='button';archive.className='archive-note';
@@ -104,7 +165,7 @@ function addPaper(item, legacyOrder = 0) {
     if(paper.saved===undefined){status.textContent='Save this note before archiving.';return;}
     if(input.value!==paper.saved||title.value!==paper.savedTitle){status.textContent='Save changes before archiving.';return;}
     const next=!paper.archived;
-    if(!save(items=>{const current=items.find(n=>n.id===id&&!n.task);if(!current)throw Error('Note unavailable');current.archived=next;}))return;
+    if(!mutateRecord(paper,current=>({...current,archived:next})))return;
     paper.archived=next;refresh();arrange();
   };
   meta.append(tagSelect,archive);card.insertBefore(meta,card.querySelector('footer'));
@@ -123,11 +184,7 @@ function addPaper(item, legacyOrder = 0) {
     swatch.title = label; swatch.setAttribute('aria-label',label);
     swatch.onclick = () => {
       if (paper.color === key) return;
-      if (paper.saved !== undefined && !save(items => {
-        const current = items.find(note => note.id === id && !note.task);
-        if (!current) throw Error('Note unavailable');
-        current.color = key;
-      })) return;
+      if (paper.baseline && !mutateRecord(paper,current=>({...current,color:key}))) return;
       paper.color = key; refresh();
     };
     palette.append(swatch); return [key,swatch];
@@ -140,56 +197,64 @@ function addPaper(item, legacyOrder = 0) {
   card.querySelector('header').insertBefore(pin, remove);
   pin.onclick = () => {
     const next = !paper.pinned;
-    if (paper.saved !== undefined && !save(items => {
-      const current = items.find(note => note.id === id && !note.task);
-      if (!current) throw Error('Note unavailable');
-      current.pinned = next;
-    })) return;
+    if (paper.baseline && !mutateRecord(paper,current=>({...current,pinned:next}))) return;
     paper.pinned = next;
     refresh();
     arrange();
   };
   papers.set(id, paper);
   input.value = item?.text || '';
+  if (draft) {
+    title.value = draft.title;
+    input.value = draft.text;
+    paper.tag = normalizeTag(draft.tag);
+    if (validColor(draft.color)) paper.color = draft.color;
+  }
   function refresh() {
     const clean = input.value === paper.saved && title.value === paper.savedTitle;
     pin.setAttribute('aria-pressed', String(paper.pinned));
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
-    status.textContent = clean ? (window.kypynNativeStorage?'✓ In working copy':'✓ Saved') : 'Unsaved';
+    status.textContent = paper.conflicted ? conflictMessage : clean ? (window.kypynNativeStorage?'✓ In working copy':'✓ Saved on this device') : 'Unsaved';
     commit.disabled = clean || !(input.value.trim() || title.value.trim());
     convert.disabled = !clean;
     convert.hidden = !clean;
     commit.hidden = clean;
+    duplicate.disabled = !(input.value.trim() || title.value.trim());
     card.dataset.pinned = String(paper.pinned);
     card.dataset.color = paper.color;
     card.dataset.archived=String(paper.archived);tagSelect.value=paper.tag;archive.textContent=paper.archived?'Restore':'Archive';archive.disabled=paper.saved===undefined;convert.disabled=!clean||paper.archived;convert.hidden=!clean||paper.archived;
     for (const [key,swatch] of swatches) swatch.setAttribute('aria-pressed',String(key === paper.color));
+    updateDraftControls();
   }
   paper.refresh = refresh;
   refresh();
   input.oninput = title.oninput = refresh;
   add.onclick = newNote;
-  commit.onclick = () => {
-    if (!(input.value.trim() || title.value.trim())) return;
-    let conflict = false;
-    if (!save(items => {
-      const current = items.find(note => note.id === id);
-      if (current?.task || current?.text !== paper.saved || (current?.title || '') !== paper.savedTitle) { conflict = true; return; }
-      if (current) Object.assign(current, {text:input.value, title:title.value, color:paper.color, tag:paper.tag, archived:paper.archived});
-      else items.push({id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,tag:paper.tag,archived:paper.archived,createdAt:paper.order});
-    })) return;
-    if (conflict) { status.textContent = 'Changed elsewhere. Copy your draft into a new note.'; return; }
+  paper.commit = commit.onclick = () => {
+    if (!hasDraft(paper) || !(input.value.trim() || title.value.trim())) return false;
+    if (!mutateRecord(paper,current=>current
+      ? {...current,text:input.value,title:title.value,color:paper.color,tag:paper.tag,archived:paper.archived,pinned:paper.pinned}
+      : {id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,tag:paper.tag,archived:paper.archived,createdAt:paper.order})) return false;
     paper.savedTitle = title.value;
     paper.saved = input.value;
     refresh();arrange();
+    return true;
+  };
+  duplicate.onclick = () => {
+    if (duplicate.disabled) return;
+    const suffix = ' (copy)';
+    const draft = {title:(title.value.trim() || 'Untitled note').slice(0,120-suffix.length)+suffix,
+      text:input.value,tag:paper.tag,color:paper.color};
+    el('#findNotes').value = '';
+    const copy = addPaper(undefined,0,draft);
+    selectFilter('all');
+    copy.focus();
+    copy.scrollIntoView({block:'nearest'});
   };
   remove.onclick = () => {
-    if ((paper.saved !== undefined || input.value.trim() || title.value.trim()) && !confirm('Delete this note?')) return;
-    if (paper.saved !== undefined && !save(items => {
-      const index = items.findIndex(note => note.id === id && !note.task);
-      if (index >= 0) items.splice(index,1);
-    })) return;
+    if ((paper.baseline || input.value.trim() || title.value.trim()) && !confirm('Delete this note?')) return;
+    if (paper.baseline && !mutateRecord(paper,()=>null)) return;
     card.remove();
     papers.delete(id);
     if (!papers.size) newNote();
@@ -197,38 +262,49 @@ function addPaper(item, legacyOrder = 0) {
   };
   convert.onclick = () => {
     if (convert.disabled) return;
-    if (save(items => {
-      const current = items.find(note => note.id === id && !note.task);
-      if (current) {
-        current.task = true;
-        if (!current.text.trim()) current.text = current.title;
-      }
-    })) { card.remove(); papers.delete(id); if(window.kypynNativeFlush){void window.kypynNativeFlush().then(ok=>{if(ok)location.assign('../my-to-do/cloud.html');});}else location.assign('../my-to-do/' + location.search); }
+    if (!mutateRecord(paper,current=>({...current,task:true,text:current.text.trim()?current.text:current.title}))) return;
+    card.remove();
+    papers.delete(id);
+    arrange();
+    if(window.kypynNativeFlush){
+      void window.kypynNativeFlush().then(ok=>{
+        if(ok && ![...papers.values()].some(hasDraft)) location.assign('../my-to-do/cloud.html');
+        else if(ok) el('#status').textContent='Task created. Save remaining drafts before opening My To-Do.';
+      });
+    } else if (![...papers.values()].some(hasDraft)) location.assign('../my-to-do/' + location.search);
+    else el('#status').textContent='Task created. Save remaining drafts before opening My To-Do.';
   };
   el('#board').append(card);
   if (!item) openedId = id;
+  updateDraftControls();
   return input;
 }
 function showNotes() {
   try {
     const saved = new Map(read().filter(item => !item.task).map(item => [item.id,item]));
     for (const [id,paper] of papers) {
-      if (paper.saved === undefined || paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle) continue;
-      if (!saved.has(id)) { paper.card.remove(); papers.delete(id); continue; }
-      paper.saved = saved.get(id).text;
+      if (!paper.baseline) continue;
+      const item = saved.get(id);
+      if (hasDraft(paper)) {
+        if (!sameRecord(item??null,paper.baseline)) { paper.conflicted=true; paper.status.textContent=conflictMessage; }
+        continue;
+      }
+      if (!item) { paper.card.remove(); papers.delete(id); continue; }
+      paper.baseline = {...item};
+      paper.conflicted = false;
+      paper.saved = item.text;
       paper.input.value = paper.saved;
-      paper.savedTitle = saved.get(id).title || '';
+      paper.savedTitle = item.title || '';
       paper.title.value = paper.savedTitle;
+      paper.pinned = !!item.pinned;
+      if (validColor(item.color)) paper.color = item.color;
+      paper.tag=normalizeTag(item.tag);
+      paper.archived=!!item.archived;
       paper.refresh();
     }
     let legacyOrder = 0;
     for (const [id,item] of saved) {
       if (!papers.has(id)) addPaper(item, legacyOrder);
-      const paper = papers.get(id);
-      paper.pinned = !!item.pinned;
-      if (validColor(item.color)) paper.color = item.color;
-      paper.tag=normalizeTag(item.tag);paper.archived=!!item.archived;
-      paper.refresh();
       legacyOrder++;
     }
     nextColorIndex = Math.max(nextColorIndex, legacyOrder);
