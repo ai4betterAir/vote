@@ -54,7 +54,7 @@ async function start(){
  window.kypynNativeStorage=store;
  const id=owner;await check(id,g);
  const restored=restorePending(m);
- for(const path of ['board.js?v=20261216-wb31']){if(!active(id,g))return;await script(path);}
+ for(const path of ['board.js?v=20261216-wb32']){if(!active(id,g))return;await script(path);}
  if(!active(id,g))return;if(!window.kypynNativeBoardReady){if(restored){brokenPending=sessionStorage.getItem(pendingKey(id))||JSON.stringify({revision,payload:snapshot()});conflict=true;say('Recovered board data could not be opened safely. Export recovery data, then reload the cloud version.');return;}throw Error('Board failed to initialize');}main.hidden=false;main.inert=false;
  if(brokenPending!==null)say('Unrecognised session recovery data. Export it before reloading; cloud sync is blocked.');
  else if(restored){say(conflict?'Cloud conflict: recovered pending copy differs from the current cloud revision. Export before reloading.':'Recovered pending cloud copy. Sync now or wait for reconnection.');if(!conflict&&navigator.onLine)timer=setTimeout(()=>void flush(),1000);}

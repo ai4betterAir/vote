@@ -27,3 +27,10 @@ Baseline: Kypyn main branch at 37f118be4fd37d00e2c9b91ada95b6b2b9b36330. Preserv
 ### Verification and gates
 
 Chromium/WebKit Playwright suite: legacy migration, strokes and move/clear undo/redo, board switching, whole-collection export, stale tab protection, quota failure, corrupt state preservation, demo isolation, mock cloud session recovery/conflict/account isolation, legacy storage backup import/export. Mocked accounts, no production RPCs. Real staging account and physical iOS/Android input, accessibility, attachment backup and low-memory performance remain release gates.
+
+## 3.2 Drawing tools and single-object editing (development)
+- Expose existing pencil, marker, brush, highlighter, eraser, line, triangle and sticky tools instead of hiding them. Visible colour swatches and picker, width, opacity, text size, sticky background, optional shape fill. Existing toolbar and visual hierarchy retained.
+- Single-object selection outline, geometric hit-testing for paths/ellipses; apply style, edit text or note, duplicate, delete and deselect. Changes participate in existing undo/redo. Text edits use a labelled dialog, cancelled edits do not persist. Sticky text wraps/clips visually with an ellipsis while full original text is editable.
+- Shift constrains straight lines/arrows to 45-degree increments and rectangles/ellipses/triangles to equal dimensions. Eraser uses destination-out so the dotted background is visible underneath; undo restores ink. Selection outline is excluded from raster exports.
+- Same device and private-cloud UI; no new schema or production rollout. Single-object selection only; resizing, rotation, groups and touch/physical device validation are future improvements. Private cloud image limits remain unchanged.
+- Automated browser coverage extends 3.1 with visible controls, styling, shape constraint, selection, delete/duplicate history, note editing, eraser and reload.

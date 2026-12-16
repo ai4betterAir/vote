@@ -115,5 +115,40 @@ for(const engine of [chromium,webkit]){
   assert.equal((await saved(backup)).boards.length,1);assert.deepEqual(current(await saved(backup)).strokes,[fixture]);
   assert.equal(await backup.evaluate(legacy=>localStorage.getItem(legacy),legacy),JSON.stringify([fixture]));
   console.log('PASS '+engine.name()+': whole-collection folder/JSON backup and explicit legacy restore');
+  // 3.2: verify visible tools, style controls, constrained shapes, selection editing and persistence.
+  const editor=backup;
+  for(const id of ['pencil','marker','brush','highlighter','eraser','line','triangle','sticky','ink','width','opacity','fontSize','stickyInk','shapeFill','fillInk'])assert.equal(await editor.locator('#'+id).isVisible(),true,id+' visible');
+  await editor.getByRole('button',{name:'Purple',exact:true}).click();
+  await editor.locator('#width').fill('12');await editor.locator('#opacity').fill('70');
+  await gesture(editor,'marker',400,100,500,130);await save(editor);
+  let v=current(await saved(editor)).strokes;assert.equal(v.at(-1).kind,'marker');assert.equal(v.at(-1).ink,'#783dd8');assert.equal(v.at(-1).width,12);assert.equal(v.at(-1).opacity,.7);
+  await editor.locator('#shapeFill').check();await editor.locator('#fillInk').fill('#e5f4d6');
+  await editor.keyboard.down('Shift');await gesture(editor,'ellipse',600,100,750,180);await editor.keyboard.up('Shift');await save(editor);
+  v=current(await saved(editor)).strokes;let shape=v.at(-1);assert.equal(shape.kind,'ellipse');assert.equal(shape.fill,'#e5f4d6');assert.ok(Math.abs(Math.abs(shape.points[1][0]-shape.points[0][0])-Math.abs(shape.points[1][1]-shape.points[0][1]))<1);
+  await gesture(editor,'select',660,160,660,160);assert.match(await editor.locator('#selectionInfo').innerText(),/ellipse/);
+  await editor.getByRole('button',{name:'Blue',exact:true}).click();await editor.locator('#shapeFill').uncheck();await editor.locator('#applyStyle').click();await save(editor);
+  v=current(await saved(editor)).strokes;assert.equal(v.at(-1).ink,'#2563eb');assert.equal(v.at(-1).fill,null);
+  await editor.locator('#undo').click();await save(editor);assert.equal(current(await saved(editor)).strokes.at(-1).fill,'#e5f4d6');
+  await editor.locator('#redo').click();await save(editor);assert.equal(current(await saved(editor)).strokes.at(-1).fill,null);
+  await gesture(editor,'select',660,160,660,160);await editor.locator('#duplicateObject').click();await save(editor);assert.equal(current(await saved(editor)).strokes.length,4);
+  await editor.locator('#deleteObject').click();await save(editor);assert.equal(current(await saved(editor)).strokes.length,3);
+  await editor.locator('#undo').click();await save(editor);assert.equal(current(await saved(editor)).strokes.length,4);
+  await editor.locator('#redo').click();await save(editor);assert.equal(current(await saved(editor)).strokes.length,3);
+  await gesture(editor,'sticky',60,360,60,360);await editor.locator('#wbTextValue').fill('Planning note');await editor.getByRole('button',{name:'Apply text',exact:true}).click();await save(editor);
+  assert.equal(current(await saved(editor)).strokes.at(-1).text,'Planning note');
+  await gesture(editor,'select',85,380,85,380);await editor.locator('#editText').click();await editor.locator('#wbTextValue').fill('Updated note');await editor.getByRole('button',{name:'Apply text',exact:true}).click();await save(editor);
+  assert.equal(current(await saved(editor)).strokes.at(-1).text,'Updated note');
+  await editor.locator('#undo').click();await save(editor);assert.equal(current(await saved(editor)).strokes.at(-1).text,'Planning note');
+  await editor.locator('#redo').click();await save(editor);assert.equal(current(await saved(editor)).strokes.at(-1).text,'Updated note');
+  await gesture(editor,'text',400,300,400,300);await editor.locator('#wbTextValue').fill('Cancelled');await editor.locator('#wbTextCancel').click();await save(editor);assert.equal(current(await saved(editor)).strokes.length,4);
+  // Eraser removes painted ink, not the board's dotted background; undo restores the ink.
+  await editor.locator('#width').fill('30');await editor.locator('#opacity').fill('100');await editor.getByRole('button',{name:'Orange',exact:true}).click();
+  await gesture(editor,'pen',420,250,550,250);await save(editor);
+  const pixel=()=>editor.locator('#board').evaluate(c=>Array.from(c.getContext('2d').getImageData(480,250,1,1).data));
+  const inkPixel=await pixel();await gesture(editor,'eraser',480,220,480,280);await save(editor);assert.notDeepEqual(await pixel(),inkPixel);
+  await editor.locator('#undo').click();await save(editor);assert.deepEqual(await pixel(),inkPixel);
+  const final=await saved(editor);await editor.reload();assert.deepEqual(await saved(editor),final);assert.equal(await editor.locator('#selectionInfo').innerText(),'No object selected');
+  console.log('PASS '+engine.name()+': visible drawing tools, custom style, constrained shapes, duplicate/delete undo, editable sticky notes, eraser and reload');
+
  }finally{await ctx.close();await browser.close();}
 }

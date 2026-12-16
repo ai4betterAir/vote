@@ -20,3 +20,23 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inh
 .wb-edit-actions :focus-visible{outline:3px solid #087e83;outline-offset:3px}
 .wb-toolbar .mobile-board-quick{display:none!important}
 @media(max-width:700px),(pointer:coarse){.wb-edit-actions{padding:8px 10px}.wb-edit-actions button{min-height:44px;min-width:44px}.wb-edit-actions #status{font-size:13px}}
+
+/* 3.2: compact drawing options inside the existing board. */
+.wb-drawing-options{padding:9px 16px;border-bottom:1px solid #e1eeeb;background:#f7fbfa;display:grid;gap:8px}
+.wb-more-tools,.wb-style-controls,.wb-selection-actions,.wb-swatches{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wb-drawing-options button{font:600 13px system-ui,Arial,sans-serif;min-height:36px;border:1px solid #bdd8d4;border-radius:8px;padding:5px 10px;background:#fff;color:#175448;cursor:pointer}
+.wb-more-tools button[aria-pressed=true]{background:#087e73;color:white;border-color:#087e73}
+.wb-drawing-options button:disabled{opacity:.48;cursor:default}
+.wb-style-controls label{display:flex;align-items:center;gap:5px;font-size:12px;color:#244b47;font-weight:600;min-height:36px}
+.wb-style-controls input[type=color]{width:33px;height:32px;cursor:pointer;padding:2px;border:1px solid #b8d6d2;border-radius:6px;background:#fff}
+.wb-style-controls input[type=range]{width:90px;accent-color:#087e73}
+.wb-style-controls input[type=number]{width:55px;padding:5px;border:1px solid #bdd8d4;border-radius:6px;background:white;color:#15233b}
+.wb-style-controls output{font-size:12px;min-width:38px}
+.wb-swatches button{background:var(--swatch);width:30px;min-height:30px;padding:0;border:2px solid white;box-shadow:0 0 0 1px #b8d6d2}
+.wb-swatches button[aria-pressed=true]{box-shadow:0 0 0 2px #094f48}
+.wb-selection-actions #selectionInfo{font-size:12px;color:#315c53;font-weight:650;margin-right:6px}
+.wb-drawing-options :focus-visible,#wbTextDialog :focus-visible{outline:3px solid #087e83;outline-offset:2px}
+#wbTextDialog{border:1px solid #bdd8d4;border-radius:16px;padding:20px;width:min(440px,90vw);color:#15233b;box-shadow:0 12px 40px #153c5433}
+#wbTextDialog::backdrop{background:#132a4266}#wbTextDialog form{display:grid;gap:10px}#wbTextDialog h2{margin:0;font-size:20px}#wbTextValue{font:inherit;min-width:0;width:100%;box-sizing:border-box;border:1px solid #bdd8d4;border-radius:8px;padding:10px;resize:vertical}
+.wb-text-actions{display:flex;justify-content:flex-end;gap:8px}.wb-text-actions button{min-height:40px;padding:8px 14px;border:1px solid #bdd8d4;border-radius:8px;cursor:pointer}
+@media(max-width:700px),(pointer:coarse){.wb-drawing-options{padding:8px 10px}.wb-drawing-options button{min-height:44px;min-width:44px}.wb-style-controls input[type=color]{width:44px;height:44px}.wb-style-controls label{min-height:44px}.wb-style-controls input[type=range]{max-width:78px}}
