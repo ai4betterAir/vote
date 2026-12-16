@@ -3,9 +3,22 @@ const images=window.kypynPinImages;
 const recovery=window.kypynPinRecovery;
 let locked=false, recoveryInitialized=false;
 const AUTO_DELAY=1800;
+// Batch structural updates; do not defer recovery journal writes or conflict checks.
+let batchDepth=0,arrangePending=false,controlsPending=false;
+function withBoardBatch(fn){
+  batchDepth++;
+  try{return fn();}finally{
+    batchDepth--;
+    if(!batchDepth){
+      const needsArrange=arrangePending,needsControls=controlsPending;
+      arrangePending=false;controlsPending=false;
+      if(needsArrange)arrange();else if(needsControls)updateDraftControls();
+    }
+  }
+}
 const hasContent=paper=>!!(paper.input.value.trim()||paper.title.value.trim()||paper.image);
 const hasDraft = paper => !paper.deleted && paper.card.isConnected && (paper.imageBusy || (paper.baseline
-  ? paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle || !images.same(paper.image,images.validRef(paper.baseline.pinImage))
+  ? paper.input.value !== paper.saved || paper.title.value !== paper.savedTitle || !images.same(paper.image,paper.savedImage)
   : hasContent(paper)));
 const saveable=paper=>!paper.deleted&&hasDraft(paper)&&hasContent(paper)&&!paper.imageBusy;
 // Only compare the current record with the exact last-read/saved record.
@@ -30,6 +43,7 @@ function mutateRecord(paper, transform) {
     return false;
   }
   paper.baseline = next === null ? null : {...next};
+  paper.savedImage=images.validRef(next?.pinImage);
   paper.conflicted = false;
   return true;
 }
@@ -60,7 +74,7 @@ autoLabel.append(autoCheck,document.createTextNode(' Auto-save'));
 el('#saveDrafts')?.after(autoLabel);
 autoCheck.onchange=()=>{
   recovery.setAuto(autoCheck.checked);
-  for(const paper of papers.values())paper.refresh();
+  withBoardBatch(()=>{for(const paper of papers.values())paper.refresh();});
 };
 const recoverButton=document.createElement('button');
 recoverButton.type='button';recoverButton.className='pin-recover';recoverButton.hidden=true;
@@ -68,15 +82,15 @@ autoLabel.after(recoverButton);
 function updateRecoveryButton(){
   const count=recovery.entries(false).length;
   recoverButton.hidden=!count;
-  recoverButton.textContent='Recover drafts ('+count+')';
+  announce(recoverButton,'Recover drafts ('+count+')');
 }
 recoverButton.onclick=()=>{
   const entries=recovery.entries(false);
   if(!entries.length){updateRecoveryButton();return;}
   if(!confirm('Recover '+entries.length+' draft(s) from another browser tab as separate notes? Review and save them; existing saved notes will not be overwritten.'))return;
-  restoreEntries(entries,true);selectFilter('all');updateRecoveryButton();
+  withBoardBatch(()=>{restoreEntries(entries,true);selectFilter('all');});updateRecoveryButton();
 };
-window.addEventListener('storage',updateRecoveryButton);
+window.addEventListener('storage',event=>{if(recovery.isExternalDraftKey(event.key))updateRecoveryButton();});
 window.addEventListener('kypyn-pinboard-lock',()=>{
   locked=true;for(const paper of papers.values())clearTimeout(paper.autoTimer);
 });
@@ -84,30 +98,56 @@ function warnDrafts(event) {
   if ([...papers.values()].some(hasDraft)) { event.preventDefault(); event.returnValue = ''; }
 }
 function updateDraftControls() {
+  if(batchDepth){controlsPending=true;return;}
   const drafts = [...papers.values()].filter(hasDraft);
   const button = el('#saveDrafts');
   if (button) {
     const hadFocus=document.activeElement===button;
     button.hidden = !drafts.length;
-    button.textContent = 'Save drafts (' + drafts.length + ')';
+    announce(button,'Save drafts (' + drafts.length + ')');
     button.disabled = !drafts.some(saveable);
     if(hadFocus&&(button.disabled||button.hidden))el('#newNote')?.focus({preventScroll:true});
   }
   window.removeEventListener('beforeunload',warnDrafts);
   if (drafts.length) window.addEventListener('beforeunload',warnDrafts);
-  updateRecoveryButton();
   updateMoveControls();
 }
+function draftRecord(paper,current){
+  const content={text:paper.input.value,title:paper.title.value,color:paper.color,tag:paper.tag,
+    archived:paper.archived,pinned:paper.pinned,pinImage:paper.image};
+  return current?{...current,...content}:{id:paper.id,task:false,done:false,date:'',createdAt:paper.order,...content};
+}
+function markConflict(paper){paper.conflicted=true;clearTimeout(paper.autoTimer);announce(paper.status,conflictMessage);}
+function finishCommit(paper,next){
+  paper.baseline={...next};paper.savedImage=images.validRef(next.pinImage);
+  paper.savedTitle=paper.title.value;paper.saved=paper.input.value;paper.conflicted=false;paper.recoveryHold=false;paper.refresh();
+}
 function saveDrafts() {
-  let saved = 0, remaining = 0;
-  for (const paper of papers.values()) {
-    if (!hasDraft(paper)) continue;
-    if (paper.commit()) saved++; else remaining++;
-  }
-  el('#status').textContent = remaining
-    ? saved + ' saved; ' + remaining + ' draft(s) still need attention.'
-    : saved ? (window.kypynNativeStorage ? 'Drafts queued for cloud sync.' : 'All drafts saved.') : '';
-  updateDraftControls();
+  const drafts=[...papers.values()].filter(hasDraft);
+  const candidates=drafts.filter(saveable),prepared=[],conflicted=[];
+  // One read/compare/write for the compatible drafts; a quota error leaves every draft open.
+  const ok=candidates.length>0&&save(items=>{
+    const index=new Map(),duplicates=new Set();
+    items.forEach((item,i)=>{if(index.has(item.id))duplicates.add(item.id);else index.set(item.id,i);});
+    for(const paper of candidates){
+      const i=index.get(paper.id),current=i===undefined?null:items[i];
+      if(duplicates.has(paper.id)||current?.task||!sameRecord(current,paper.baseline)){conflicted.push(paper);continue;}
+      const next=draftRecord(paper,current);
+      if(i===undefined)items.push(next);else items[i]=next;
+      prepared.push({paper,next});
+    }
+    return prepared.length>0;
+  });
+  withBoardBatch(()=>{
+    for(const paper of conflicted)markConflict(paper);
+    if(ok)for(const {paper,next} of prepared)finishCommit(paper,next);
+    else for(const {paper} of prepared)announce(paper.status,'Save could not be confirmed. Your draft remains open.');
+    arrange();
+  });
+  const saved=ok?prepared.length:0,remaining=drafts.length-saved;
+  el('#status').textContent=remaining
+    ? saved+' saved; '+remaining+' draft(s) still need attention.'
+    : saved?(window.kypynNativeStorage?'Drafts queued for cloud sync.':'All drafts saved.'):'';
 }
 el('#saveDrafts')?.addEventListener('click',saveDrafts);
 document.addEventListener('keydown',event=>{
@@ -147,18 +187,19 @@ function addFilter(parent,value,label){
 const extraFilters=[['image','With image'],['untagged','No category'],['trash','Trash']];
 const customButtons=new Map();
 function syncCategories(){
-  const names=categoryNames(),custom=names.filter(t=>!tags.includes(t));
+  const names=categoryNames(),nameSet=new Set(names),custom=names.filter(t=>!tags.includes(t)),baseSig=JSON.stringify(names);
   for(const [cat,button] of customButtons)if(!custom.includes(cat)){button.remove();customButtons.delete(cat);}
   for(const cat of custom)if(!customButtons.has(cat))customButtons.set(cat,addFilter(categorySidebar,'tag:'+cat,cat));
   for(const paper of papers.values()){
     const menu=paper.tagSelect;if(!menu)continue;
-    const options=[...names];if(paper.tag&&!options.includes(paper.tag))options.push(paper.tag);
-    const sig=JSON.stringify(options);
+    const extra=paper.tag&&!nameSet.has(paper.tag)?paper.tag:null,sig=baseSig+(extra?JSON.stringify(extra):'');
     if(menu.dataset.categories!==sig){
+      const options=extra?[...names,extra]:names;
       menu.replaceChildren(new Option('No category',''),...options.map(t=>new Option(t,t)),new Option('＋ New category…',createTagValue));menu.dataset.categories=sig;
     }
-    menu.value=paper.tag;
+    if(menu.value!==paper.tag)menu.value=paper.tag;
   }
+  return nameSet;
 }
 const manualHint=document.createElement('p');manualHint.className='pin-manual-hint';manualHint.hidden=true;
 el('#board')?.before(manualHint);
@@ -171,13 +212,17 @@ const manualList=()=>[...papers.values()].filter(p=>p.card.isConnected&&!p.delet
 function movable(){
   return manualMode()&&!locked&&![...papers.values()].some(p=>!p.deleted&&!p.archived&&hasDraft(p));
 }
+let previousManualMode=false;
 function updateMoveControls(){
-  const mode=manualMode(),can=movable(),list=manualList();
+  const mode=manualMode(),can=mode&&movable(),list=mode?manualList():[];
   manualHint.hidden=el('#pinSort')?.value!=='manual';
-  manualHint.textContent=!mode?'To rearrange, use All Notes and clear search.':!can?'Save pending drafts before rearranging notes.':'Drag the handle or use the arrows to change note order.';
+  announce(manualHint,!mode?'To rearrange, use All Notes and clear search.':!can?'Save pending drafts before rearranging notes.':'Drag the handle or use the arrows to change note order.');
+  if(!mode&&!previousManualMode)return;
+  previousManualMode=mode;
+  const positions=new Map(list.map((p,i)=>[p,i]));
   for(const p of papers.values()){
     if(!p.moveControls)continue;
-    const index=list.indexOf(p),show=mode&&index>=0;
+    const index=positions.get(p)??-1,show=mode&&index>=0;
     p.moveControls.hidden=!show;p.dragHandle.disabled=!show||!can;
     p.earlier.disabled=!can||index<=0;p.later.disabled=!can||index<0||index>=list.length-1;
   }
@@ -189,15 +234,15 @@ function moveNote(source,target){
   ordered.splice(from,1);ordered.splice(to,0,source);
   let stale=false;
   const success=save(items=>{
-    const active=items.filter(x=>!x.task&&!x.archived&&!trashTime(x));
-    if(active.length!==ordered.length||ordered.some(p=>!sameRecord(active.find(x=>x.id===p.id),p.baseline))){stale=true;return false;}
+    const active=new Map();let count=0;
+    items.forEach((x,i)=>{if(!x.task&&!x.archived&&!trashTime(x)){count++;active.set(x.id,i);}});
+    if(count!==ordered.length||active.size!==count||ordered.some(p=>!sameRecord(items[active.get(p.id)],p.baseline))){stale=true;return false;}
     for(let i=0;i<ordered.length;i++){
-      const index=items.findIndex(x=>x.id===ordered[i].id);items[index]={...items[index],pinRank:i};
+      const index=active.get(ordered[i].id);items[index]={...items[index],pinRank:i};
     }
   });
   if(!success){el('#status').textContent=stale?'Note order changed elsewhere. Reload the latest notes before rearranging.':'Note order could not be saved.';return false;}
-  ordered.forEach((p,i)=>{p.rank=i;p.baseline={...p.baseline,pinRank:i};p.refresh();});
-  arrange();el('#status').textContent=window.kypynNativeStorage?'Note order queued for cloud sync.':'Note order saved on this device.';return true;
+  withBoardBatch(()=>{ordered.forEach((p,i)=>{p.rank=i;p.baseline={...p.baseline,pinRank:i};p.refresh();});arrange();});el('#status').textContent=window.kypynNativeStorage?'Note order queued for cloud sync.':'Note order saved on this device.';return true;
 }
 let dragging=null,dropTarget=null,touch=null;
 function targetAt(element){const card=element?.closest?.('.paper');return card?papers.get(card.dataset.noteId):null;}
@@ -298,23 +343,41 @@ function focusBoardHeading(){const h=el('#pin-view-title');if(h&&!h.closest('[hi
 function usableFocus(control){return control?.isConnected&&!control.disabled&&!control.closest('[hidden],[inert]')&&control.getClientRects().length>0;}
 function announce(element,text){if(element&&element.textContent!==text)element.textContent=text;}
 function arrange() {
+  if(batchDepth){arrangePending=true;return;}
   const previous=document.activeElement, wasNote=previous?.closest('.paper'), wasFilter=previous?.matches('[data-filter]');
-  syncCategories();
-  if(activeFilter.startsWith('tag:')&&!categoryNames().includes(activeFilter.slice(4)))activeFilter='all';
+  const names=syncCategories();
+  if(activeFilter.startsWith('tag:')&&!names.has(activeFilter.slice(4)))activeFilter='all';
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===activeFilter)));
   const query = searchText(el('#findNotes').value.trim()),terms=query.split(/\s+/).filter(Boolean);
   clearSearch.hidden=!query;
   const sort = document.getElementById('pinSort')?.value || 'newest';
   const newest = [...papers.values()].sort((a,b) => sort==='manual' ? manualCompare(a,b) : sort==='oldest' ? a.order-b.order : sort==='title' ? a.title.value.localeCompare(b.title.value) || b.order-a.order : sort==='pinned' ? Number(b.pinned)-Number(a.pinned) || b.order-a.order : b.order-a.order);
-  const cards=[...el('#board').querySelectorAll('.paper')];
-  if(cards.some((card,i)=>card!==newest[i]?.card))for (const paper of newest) el('#board').append(paper.card);
-  const visible = newest.filter(paper => matchesFilter(paper,activeFilter) && terms.every(term=>searchText([paper.title.value,paper.input.value,paper.tag,noteColors.find(c=>c[0]===paper.color)?.[1],paper.color].join(' ')).includes(term)));
-  const set = new Set(visible);
-  for (const paper of newest) paper.card.hidden = !set.has(paper);
+  const board=el('#board');
+  let cursor=board.querySelector('.paper');
+  for(const paper of newest){if(paper.card===cursor)cursor=cursor.nextElementSibling;else board.insertBefore(paper.card,cursor);}
+  const visible=[],counts=new Map(),today=new Date().toDateString();
+  const inc=name=>counts.set(name,(counts.get(name)||0)+1);
+  for(const paper of newest){
+    // Filter counters are independent of the search text, as before.
+    if(paper.deleted)inc('trash');
+    else if(paper.archived)inc('archived');
+    else{inc('all');if(localDay(paper.order)===today)inc('today');if(paper.pinned)inc('important');if(paper.image)inc('image');inc(paper.tag?'tag:'+paper.tag:'untagged');}
+    let show=matchesFilter(paper,activeFilter);
+    if(show&&terms.length){
+      const fields=[paper.title.value,paper.input.value,paper.tag,paper.color];
+      if(!paper.searchFields||fields.some((v,i)=>v!==paper.searchFields[i])){
+        paper.searchFields=fields;
+        paper.searchIndex=searchText([...fields,noteColors.find(c=>c[0]===paper.color)?.[1]].join(' '));
+      }
+      show=terms.every(term=>paper.searchIndex.includes(term));
+    }
+    if(show)visible.push(paper);
+    if(paper.card.hidden===show)paper.card.hidden=!show;
+  }
   announce(el('#matchCount'),query ? visible.length + (visible.length === 1 ? ' match' : ' matches') : '');
   document.querySelectorAll('[data-filter]').forEach(button => {
     const count=button.querySelector('output');
-    if(count){count.setAttribute('aria-live','off');announce(count,String(newest.filter(p=>matchesFilter(p,button.dataset.filter)).length));}
+    if(count){count.setAttribute('aria-live','off');announce(count,String(counts.get(button.dataset.filter)||0));}
   });
   const empty=el('#emptyBoard');if(empty){empty.hidden=visible.length>0;empty.querySelector('strong').textContent=activeFilter==='trash'?'Trash is empty':query?'No matching notes':'No notes to display';empty.querySelector('p').textContent=activeFilter==='trash'?'Saved notes moved to Trash can be restored here.':query?'Try another search or clear the current filter.':'Capture a new idea or choose another filter.';empty.querySelector('button').hidden=activeFilter==='trash';}
   const heading=el('#pin-view-title');if(heading)heading.textContent=activeFilter.startsWith('tag:')?activeFilter.slice(4):({all:'All Notes',today:'Today',important:'Important',archived:'Archived',image:'With image',untagged:'No category',trash:'Trash'}[activeFilter]||'All Notes');
@@ -405,7 +468,7 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   };
   papers.set(id, paper);
   input.value = item?.text || '';
-  paper.image=images.validRef(item?.pinImage);
+  paper.savedImage=images.validRef(item?.pinImage);paper.image=paper.savedImage;
   paper.imageBusy=false;
   if (draft) {
     title.value = draft.title;
@@ -420,7 +483,7 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   function refresh() {
     const previous=document.activeElement, wasInCard=card.contains(previous);
     card.setAttribute('aria-label','Sticky note: '+(title.value.trim()||'Untitled'));
-    const clean = !!paper.baseline && input.value === paper.saved && title.value === paper.savedTitle && images.same(paper.image,images.validRef(paper.baseline.pinImage)) && !paper.imageBusy;
+    const clean = !!paper.baseline && input.value === paper.saved && title.value === paper.savedTitle && images.same(paper.image,paper.savedImage) && !paper.imageBusy;
     pin.setAttribute('aria-pressed', String(paper.pinned));
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
@@ -444,18 +507,12 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
     if(wasInCard&&!usableFocus(previous)){if(usableFocus(title))title.focus({preventScroll:true});else focusBoardHeading();}
   }
   paper.refresh = refresh;
-  refresh();
   input.oninput = title.oninput = () => {paper.recoveryHold=false;refresh();};
   add.onclick = newNote;
   paper.commit = commit.onclick = (options) => {
     if (!saveable(paper)) return false;
-    if (!mutateRecord(paper,current=>current
-      ? {...current,text:input.value,title:title.value,color:paper.color,tag:paper.tag,archived:paper.archived,pinned:paper.pinned,pinImage:paper.image}
-      : {id,title:title.value,text:input.value,task:false,done:false,date:'',pinned:paper.pinned,color:paper.color,tag:paper.tag,archived:paper.archived,createdAt:paper.order,pinImage:paper.image})) return false;
-    paper.savedTitle = title.value;
-    paper.saved = input.value;
-    paper.recoveryHold=false;
-    refresh();if(!options?.automatic)arrange();
+    if (!mutateRecord(paper,current=>draftRecord(paper,current))) return false;
+    finishCommit(paper,paper.baseline);if(!options?.automatic)arrange();
     return true;
   };
   duplicate.onclick = () => {
@@ -508,7 +565,8 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   return input;
 }
 function showNotes() {
-  try {
+ try {
+  withBoardBatch(()=>{
     const initialRecovery=!recoveryInitialized?recovery.entries(true):[];
     const saved = new Map(read().filter(item => item&&!item.task).map(item => [item.id,item]));
     for (const [id,paper] of papers) {
@@ -519,6 +577,7 @@ function showNotes() {
         continue;
       }
       if (!item) { clearTimeout(paper.autoTimer);recovery.clear(paper);paper.imageControl.dispose();paper.card.remove(); papers.delete(id); continue; }
+      if(!paper.conflicted&&sameRecord(item,paper.baseline))continue;
       paper.baseline = {...item};
       paper.conflicted = false;
       paper.saved = item.text;
@@ -529,7 +588,7 @@ function showNotes() {
       if (validColor(item.color)) paper.color = item.color;
       paper.tag=normalizeTag(item.tag);
       paper.archived=!!item.archived;
-      paper.deleted=trashTime(item);paper.rank=rankOf(item);paper.image=images.validRef(item.pinImage);
+      paper.deleted=trashTime(item);paper.rank=rankOf(item);paper.savedImage=images.validRef(item.pinImage);paper.image=paper.savedImage;
       paper.refresh();
     }
     let legacyOrder = 0;
@@ -542,9 +601,11 @@ function showNotes() {
     if (!papers.size) addPaper();
     arrange();
     el('#status').textContent = '';
-  } catch {
-    el('#status').textContent = 'Browser storage is unavailable.';
-  }
+  });
+  updateRecoveryButton();
+ }catch{
+   el('#status').textContent='Browser storage is unavailable.';
+ }
 }
 function restoreEntries(entries,otherTab){
   for(const source of entries){

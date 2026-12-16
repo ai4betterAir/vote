@@ -13,7 +13,7 @@
       ref.data.length<=localPrefix.length+Math.ceil(OUTPUT_MAX/3)*4&&
       /^[A-Za-z0-9+/]+={0,2}$/.test(ref.data.slice(localPrefix.length))?{kind:'local',data:ref.data}:null;
   };
-  const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+  const same=(a,b)=>a===b||(!a&&!b)||!!(a&&b&&a.kind===b.kind&&(a.kind==='local'?a.data===b.data:a.name===b.name));
   function signature(bytes,type){
     if(type==='image/jpeg')return bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
     if(type==='image/png')return [137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n);

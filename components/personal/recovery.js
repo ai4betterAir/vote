@@ -55,5 +55,6 @@
   function clear(paper){try{storage?.removeItem(path(paper.id));}catch{}}
   function discard(entry){try{if(storage?.getItem(entry.name)===entry.raw)storage.removeItem(entry.name);}catch{}}
   function setAuto(value){auto=!!value;try{storage?.setItem(prefix+'autosave',auto?'on':'off');}catch{}}
-  window.kypynPinRecovery={entries,put,clear,discard,setAuto,get auto(){return auto;},scope};
+  const isExternalDraftKey=name=>name===null||(typeof name==='string'&&name.startsWith(draftPrefix)&&!name.startsWith(tabPrefix));
+  window.kypynPinRecovery={entries,put,clear,discard,setAuto,isExternalDraftKey,get auto(){return auto;},scope};
 })();

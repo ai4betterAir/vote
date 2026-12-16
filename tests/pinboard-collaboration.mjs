@@ -97,5 +97,15 @@ for(const engine of [chromium,webkit]){
   const d=await open(D);assert.equal(await d.locator('#boardList button').count(),0);assert.equal(await d.locator('#inviteInbox button').count(),0);
   const unavailable=await context.newPage();await unavailable.addInitScript(()=>sessionStorage.setItem('mock.team.unavailable','yes'));await unavailable.goto(base+'components/personal/team.html');await unavailable.locator('#teamStatus').getByText('service is not enabled',{exact:false}).waitFor();assert.equal(await unavailable.locator('#teamApp').isVisible(),false);
   console.log('PASS '+engine.name()+': access revocation, account switch lock and unavailable backend gating');
+  // Seed a board at the supported 100-note limit in the mock only; exercise the normal editor/save UI.
+  await a.evaluate(A=>{const s=JSON.parse(localStorage.getItem('mock.team.data'));s.boards.push({id:crypto.randomUUID(),owner:A,title:'Scale board',notes:Array.from({length:100},(_,i)=>({id:crypto.randomUUID(),title:'Shared '+i,text:'Test note '+i,color:'green',tag:'Work'})),revision:1,updated_at:new Date().toISOString(),members:{},versions:[],activity:[]});localStorage.setItem('mock.team.data',JSON.stringify(s));},A);
+  await a.locator('#refreshBoards').click();await a.getByRole('button',{name:'Scale board · Owner'}).click();
+  await a.locator('#boardRole').getByText('Owner',{exact:true}).waitFor();
+  assert.equal(await a.locator('#sharedNotes .note').count(),100);assert.equal(await a.locator('#addSharedNote').isDisabled(),true);
+  await a.locator('#sharedNotes .note').last().getByRole('textbox',{name:'Shared note text'}).fill('Final note updated');
+  await a.locator('#saveBoard').click();await a.locator('#boardState').getByText(/^Saved revision 2/).waitFor();
+  const scale=await a.evaluate(()=>JSON.parse(localStorage.getItem('mock.team.data')).boards.find(b=>b.title==='Scale board'));
+  assert.equal(scale.notes.length,100);assert.equal(scale.notes[99].text,'Final note updated');
+  console.log('PASS '+engine.name()+': 100-note team board, add limit and revision-safe saving');
  }finally{await context.close();await browser.close();}
 }
