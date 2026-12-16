@@ -5,6 +5,9 @@ on:
     paths:
       - 'components/personal/**'
       - 'assets/kypyn-native-notes-tasks.js'
+      - 'assets/kypyn-team-pinboard.js'
+      - 'database/kypyn-pinboard-collaboration-proposal.sql'
+      - 'tests/pinboard-collaboration*'
       - 'assets/kypy-share.js'
       - 'assets/surma-cloud-data.js'
       - 'assets/kypyn-reviewed-import.js'
@@ -63,3 +66,40 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           node tests/pinboard-organisation.mjs
+
+
+      - name: Check Team Pinboards collaboration UI (mocked accounts)
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-collaboration.mjs
+
+  pinboard-permissions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_DB: pinboard_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pinboard_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: pinboard_test
+      PGUSER: postgres
+      PGPASSWORD: pinboard_test_only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test proposed collaboration SQL in isolated PostgreSQL
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          psql -v ON_ERROR_STOP=1 -f tests/pinboard-collaboration-fixture.sql -f database/kypyn-pinboard-collaboration-proposal.sql -f tests/pinboard-collaboration-permissions.sql

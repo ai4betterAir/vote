@@ -21,7 +21,7 @@ const list=p=>p.locator('.paper:visible');
 const card=(p,id)=>p.locator('.paper[data-note-id="'+id+'"]');
 const ids=p=>list(p).evaluateAll(nodes=>nodes.map(n=>n.dataset.noteId));
 const rows=p=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),key);
-const clickFilter=(p,name)=>p.locator('[data-filter="'+name+'"]').click();
+const clickFilter=async(p,name)=>{const filter=p.locator('[data-filter="'+name+'"]');if(!await filter.isVisible()){const toggle=p.getByRole('button',{name:'Workspace filters & navigation'});await toggle.click();}await filter.click();};
 const saveStatus=p=>p.locator('#nativeCloudStatus').getByText(/^Saved to cloud · revision \d+$/).waitFor();
 for(const engine of [chromium,webkit]){
  const browser=await engine.launch();

@@ -33,3 +33,7 @@
  .note-meta select,.note-meta button,.pin-image-actions button{min-height:44px}
  .paper header button:last-child{min-height:44px;min-width:30px}
 }
+
+.pin-team-link{color:#155c50;border:1px solid #9fc6bc;background:white;border-radius:10px;padding:10px 12px;text-decoration:none;font-weight:650;white-space:nowrap}
+.pin-team-link:focus-visible{outline:3px solid #14766a;outline-offset:2px}
+@media(max-width:700px){.pin-team-link{min-height:44px;display:inline-flex;align-items:center}}
