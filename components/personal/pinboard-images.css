@@ -1,0 +1,67 @@
+.pin-image-box{display:grid;gap:6px;margin:3px 0 7px;min-width:0}
+.pin-image-box [hidden]{display:none!important}
+.pin-image-preview{display:block;width:100%;max-height:160px;object-fit:contain;background:#ffffff88;border:1px solid #ffffffb0;border-radius:8px}
+.pin-image-actions{display:flex;flex-wrap:wrap;gap:5px}
+.pin-image-actions button{background:#ffffffaa;border:1px solid #ffffff8a;border-radius:7px;font-weight:650;font-size:11px;padding:7px 9px;color:#173949}
+.pin-image-actions button:disabled{opacity:.55;cursor:default}
+.pin-image-status{font-size:11px;color:#234b54;overflow-wrap:anywhere;line-height:1.4}
+.pin-image-status:empty{display:none}
+@media(max-width:700px){.pin-image-actions button{min-height:36px}}
+
+.pin-autosave{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#fff;border:1px solid #9fc6bc;color:#165f4b;border-radius:11px;min-height:43px;padding:8px 12px;font-weight:650;font-size:13px}
+.pin-autosave input{accent-color:#16765e;width:18px;height:18px;margin:0}
+.board-actions .pin-recover{background:#fff;border:1px solid #9fc6bc;color:#165f4b;border-radius:11px;min-height:43px;padding:8px 12px;font-weight:650}
+
+/* Organisation controls follow the existing Pinboard palette. */
+.pin-manual-hint{margin:0 0 14px;color:#365d64;font-size:13px}
+.pin-move-controls{display:flex;justify-content:flex-end;gap:5px;margin:3px 0 7px}
+.pin-move-controls button,.find-notes .pin-clear-search{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border:1px solid #ffffffba;background:#ffffffb0;border-radius:8px;color:#173949;font-size:17px;font-weight:700;cursor:pointer}
+.pin-move-controls button:disabled{opacity:.48;cursor:default}
+.pin-move-controls .pin-drag-handle{touch-action:none;cursor:grab;user-select:none;font-size:22px}
+.pin-move-controls .pin-drag-handle:active{cursor:grabbing}
+.paper.pin-dragging{opacity:.68}
+.paper.pin-drop-target{outline:3px solid #0c7769;outline-offset:3px}
+.paper[data-deleted=true] .note-title,.paper[data-deleted=true] textarea{cursor:default}
+.paper[data-deleted=true] .note-palette{opacity:.6}
+.find-notes .pin-clear-search{border-color:#d3e6e3;font-size:19px;background:white;flex:none}
+.filter-list button span{min-width:0;overflow-wrap:anywhere;text-align:left}
+.note-meta select{max-width:68%;min-width:0;text-overflow:ellipsis}
+.pin-move-controls button:focus-visible,.pin-clear-search:focus-visible{outline:3px solid #146d65;outline-offset:2px}
+@media(max-width:700px){
+ .pin-move-controls button,.find-notes .pin-clear-search{min-width:44px;min-height:44px}
+ .filter-list button{min-height:44px}
+ .note-meta select,.note-meta button,.pin-image-actions button{min-height:44px}
+ .paper header button:last-child{min-height:44px;min-width:30px}
+}
+
+.pin-team-link{color:#155c50;border:1px solid #9fc6bc;background:white;border-radius:10px;padding:10px 12px;text-decoration:none;font-weight:650;white-space:nowrap}
+.pin-team-link:focus-visible{outline:3px solid #14766a;outline-offset:2px}
+@media(max-width:700px){.pin-team-link{min-height:44px;display:inline-flex;align-items:center}}
+
+/* 2.6: maintain the palette while strengthening focus, contrast and narrow-screen reflow. */
+.pin-hero{flex-wrap:wrap;overflow:visible!important}
+.pin-hero>div{min-width:0}
+.pin-team-link{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.paper header{grid-template-columns:minmax(28px,auto) minmax(0,1fr) minmax(28px,auto)!important;padding-right:8px}
+.paper header button:first-child{display:none!important}
+.paper header button:is(.pushpin,:last-child){min-height:32px;min-width:32px}
+.paper :is(input,textarea,select,button){scroll-margin-block:16px 96px}
+.paper:focus-within{overflow:visible}
+#pin-view-title:focus,#nativeCloudGate:focus{outline:3px solid #155c50;outline-offset:4px}
+#newNote,.filter-list button[aria-pressed=true],.view-toggle button[aria-pressed=true],.pin-links .navy-current{background:#006b57!important;color:white!important}
+.find-notes output,#pin-visible-count,.storage-info{color:#354f55}
+.toolbar-swatch,.note-swatch{min-width:24px;min-height:24px;width:24px;height:24px;border:2px solid #42576a}
+.toolbar-swatch[aria-pressed=true],.note-swatch[aria-pressed=true]{outline:3px solid #173949!important;outline-offset:2px}
+.pin-move-controls{flex-wrap:wrap}
+@media(max-width:700px),(pointer:coarse){
+ .paper header button:is(.pushpin,:last-child){min-width:44px;min-height:44px}
+ .paper header{padding-right:0}
+ .paper footer button,.pin-image-actions button,.note-meta button,.note-meta select{min-height:44px;min-width:44px}
+ .toolbar-swatch,.note-swatch{min-width:44px;min-height:44px;width:44px;height:44px;border:1px solid #526f76;background:radial-gradient(circle,var(--swatch) 0 10px,transparent 11px)!important}
+ .paper input.note-title,.paper textarea,.paper select,#findNotes,#pinSort{font-size:16px}
+ .board-actions,.note-palette,.note-meta{flex-wrap:wrap;min-width:0}
+ .note-meta select{max-width:100%}
+ .pin-hero .pin-team-link{flex:0 1 auto}
+}
+@media(max-width:380px){.pin-hero{gap:8px}.pin-hero>div:not(.pin-heading-icon){flex:1 1 155px}.pin-canvas{padding:10px!important}.board-actions>*{max-width:100%}.find-notes{min-width:0}.pin-sort-label{flex-wrap:wrap}.paper{padding:12px 10px!important}.pin-canvas-head{flex-wrap:wrap}}
+@media(forced-colors:active){.toolbar-swatch[aria-pressed=true],.note-swatch[aria-pressed=true]{outline:3px solid Highlight!important}.paper{border:1px solid CanvasText}}

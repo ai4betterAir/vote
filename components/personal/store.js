@@ -7,7 +7,7 @@ function read() {
 function save(change) {
   try {
     const items = read();
-    change(items);
+    if (change(items) === false) return false;
     kypynDataStore.setItem(key, JSON.stringify(items));
     return true;
   } catch {

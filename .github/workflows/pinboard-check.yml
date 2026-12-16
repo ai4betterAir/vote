@@ -1,0 +1,112 @@
+name: Kypyn Pinboard reliability
+on:
+  push:
+    branches: [main, 'kypyn/pinboard-improvements']
+    paths:
+      - 'components/personal/**'
+      - 'assets/kypyn-native-notes-tasks.js'
+      - 'assets/kypyn-team-pinboard.js'
+      - 'database/kypyn-pinboard-collaboration-proposal.sql'
+      - 'tests/pinboard-collaboration*'
+      - 'assets/kypy-share.js'
+      - 'assets/surma-cloud-data.js'
+      - 'assets/kypyn-reviewed-import.js'
+      - 'tests/pinboard-reliability.mjs'
+      - 'tests/native-cloud-notes-tasks.mjs'
+      - 'tests/pinboard-images.mjs'
+      - 'tests/pinboard-autosave.mjs'
+      - 'tests/pinboard-organisation.mjs'
+      - 'tests/pinboard-scale.mjs'
+      - '.github/workflows/pinboard-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Build local authentication SDK
+        run: |
+          mkdir -p assets/vendor
+          npm install --prefix /tmp/kypy-sdk --no-audit --no-fund --save-exact @supabase/supabase-js@2.120.0 esbuild@0.25.12
+          printf 'export { createClient } from "@supabase/supabase-js";\n' > /tmp/kypy-sdk/entry.mjs
+          /tmp/kypy-sdk/node_modules/.bin/esbuild /tmp/kypy-sdk/entry.mjs --bundle --platform=browser --format=esm --minify --outfile=assets/vendor/supabase.mjs
+      - name: Check local and demo Pinboard reliability
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/kypy-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node tests/pinboard-reliability.mjs
+      - name: Check mocked private cloud notes and tasks
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/native-cloud-notes-tasks.mjs
+      - name: Check Pinboard raster attachments and account isolation
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-images.mjs
+
+      - name: Check Pinboard autosave and recovery
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-autosave.mjs
+
+      - name: Check Pinboard organisation, touch and Trash
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-organisation.mjs
+
+
+      - name: Check Team Pinboards collaboration UI (mocked accounts)
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-collaboration.mjs
+
+      - name: Check large Pinboards, bulk saves and storage pressure
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/pinboard-scale.mjs
+
+  pinboard-permissions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_DB: pinboard_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pinboard_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: pinboard_test
+      PGUSER: postgres
+      PGPASSWORD: pinboard_test_only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test proposed collaboration SQL in isolated PostgreSQL
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          psql -v ON_ERROR_STOP=1 -f tests/pinboard-collaboration-fixture.sql -f database/kypyn-pinboard-collaboration-proposal.sql -f tests/pinboard-collaboration-permissions.sql

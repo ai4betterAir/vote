@@ -21,11 +21,12 @@ try{
  await page.addInitScript(()=>{if(!localStorage.getItem('seedlin.personal.v1'))localStorage.setItem('seedlin.personal.v1',JSON.stringify([{id:'legacy',title:'Legacy only',text:'Do not import'}]));});
  await page.goto('http://127.0.0.1:8080/components/personal/cloud.html');
  await page.locator('#nativeCloudStatus').getByText('Private cloud mode',{exact:false}).waitFor();
+ await page.getByRole('checkbox',{name:'Automatic saving'}).uncheck();
  const paper=page.locator('.paper').first();
  await paper.getByRole('textbox',{name:'Note title'}).fill('Native cloud note');
  await paper.getByRole('textbox',{name:'Note text'}).fill('Private A');
  await paper.getByRole('button',{name:'Save',exact:true}).click();
- await page.locator('#nativeCloudStatus').getByText('Saved to cloud',{exact:false}).waitFor();
+ await page.locator('#nativeCloudStatus').getByText(/^Saved to cloud · revision \d+$/).waitFor();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('seedlin.personal.v1'))[0].title),'Legacy only');
  await paper.getByRole('button',{name:'Turn into a task'}).click();
  await page.waitForURL('**/components/my-to-do/cloud.html');
