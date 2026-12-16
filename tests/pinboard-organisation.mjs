@@ -58,7 +58,11 @@ for(const engine of [chromium,webkit]){
   if(engine===webkit)await earlier.tap();else await earlier.click();
   assert.deepEqual(await ids(p),['c','a','b']);
   if(engine===chromium){
-   await card(p,'b').getByRole('button',{name:'Drag to rearrange note'}).dragTo(card(p,'c'));
+   const handle=card(p,'b').getByRole('button',{name:'Drag to rearrange note'});
+   await handle.scrollIntoViewIfNeeded();await card(p,'c').scrollIntoViewIfNeeded();
+   const source=await handle.boundingBox(),target=await card(p,'c').boundingBox();
+   assert.ok(source&&target);await p.mouse.move(source.x+source.width/2,source.y+source.height/2);
+   await p.mouse.down();await p.mouse.move(target.x+20,target.y+20,{steps:12});await p.mouse.up();
    assert.deepEqual(await ids(p),['b','c','a']);
   }
   const order=await ids(p);await p.reload();assert.deepEqual(await ids(p),order);

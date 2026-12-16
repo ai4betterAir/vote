@@ -176,7 +176,7 @@ function updateMoveControls(){
   for(const p of papers.values()){
     if(!p.moveControls)continue;
     const index=list.indexOf(p),show=mode&&index>=0;
-    p.moveControls.hidden=!show;p.dragHandle.draggable=show&&can;p.dragHandle.disabled=!show||!can;
+    p.moveControls.hidden=!show;p.dragHandle.disabled=!show||!can;
     p.earlier.disabled=!can||index<=0;p.later.disabled=!can||index<0||index>=list.length-1;
   }
 }
@@ -205,9 +205,7 @@ function highlight(target){
   if(dropTarget)dropTarget.card.classList.add('pin-drop-target');
 }
 function stopDrag(){highlight(null);if(dragging)dragging.card.classList.remove('pin-dragging');dragging=null;touch=null;}
-el('#board')?.addEventListener('dragover',event=>{if(!dragging||!movable())return;event.preventDefault();highlight(targetAt(event.target));if(event.dataTransfer)event.dataTransfer.dropEffect='move';});
-el('#board')?.addEventListener('drop',event=>{if(!dragging)return;event.preventDefault();const from=dragging,to=targetAt(event.target);stopDrag();moveNote(from,to);});
-window.addEventListener('dragend',stopDrag);
+window.addEventListener('blur',stopDrag);
 function initMoveControls(paper,meta){
   const controls=document.createElement('div');controls.className='pin-move-controls';controls.hidden=true;
   const make=(label,content)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.textContent=content;return b;};
@@ -215,9 +213,10 @@ function initMoveControls(paper,meta){
   const earlier=make('Move note earlier','↑'),later=make('Move note later','↓');
   function step(offset,button){const list=manualList(),target=list[list.indexOf(paper)+offset];if(moveNote(paper,target)){(button.disabled?(offset<0?later:earlier):button).focus();}}
   earlier.onclick=()=>step(-1,earlier);later.onclick=()=>step(1,later);
-  handle.addEventListener('dragstart',event=>{if(!movable()||!manualList().includes(paper)){event.preventDefault();return;}dragging=paper;paper.card.classList.add('pin-dragging');event.dataTransfer?.setData('text/plain',paper.id);if(event.dataTransfer)event.dataTransfer.effectAllowed='move';});
+  handle.addEventListener('dragstart',event=>event.preventDefault());
   handle.addEventListener('pointerdown',event=>{
-    if(event.pointerType==='mouse'||handle.disabled||!movable())return;
+    if(event.button!==0||handle.disabled||!movable()||!manualList().includes(paper))return;
+    event.preventDefault();stopDrag();handle.focus({preventScroll:true});
     touch={id:event.pointerId,x:event.clientX,y:event.clientY,paper};handle.setPointerCapture?.(event.pointerId);
   });
   handle.addEventListener('pointermove',event=>{
@@ -225,7 +224,11 @@ function initMoveControls(paper,meta){
     if(!dragging&&Math.hypot(event.clientX-touch.x,event.clientY-touch.y)>8){dragging=paper;paper.card.classList.add('pin-dragging');}
     if(dragging){event.preventDefault();highlight(targetAt(document.elementFromPoint(event.clientX,event.clientY)));}
   });
-  handle.addEventListener('pointerup',event=>{if(touch?.id!==event.pointerId)return;const from=dragging,to=dropTarget;stopDrag();moveNote(from,to);});
+  handle.addEventListener('pointerup',event=>{
+    if(touch?.id!==event.pointerId)return;
+    const from=dragging,to=targetAt(document.elementFromPoint(event.clientX,event.clientY))||dropTarget;
+    stopDrag();moveNote(from,to);
+  });
   handle.addEventListener('pointercancel',stopDrag);handle.addEventListener('lostpointercapture',stopDrag);
   controls.append(handle,earlier,later);meta.after(controls);Object.assign(paper,{moveControls:controls,dragHandle:handle,earlier,later});
 }
