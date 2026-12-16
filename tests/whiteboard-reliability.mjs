@@ -102,11 +102,15 @@ for(const engine of [chromium,webkit]){
   // Existing folder/JSON backup adapter now exports the canonical collection and accepts legacy drawings.
   const backup=await ctx.newPage();await backup.goto(base+'components/whiteboard/');
   await backup.locator('.kypy-storage-trigger').waitFor({state:'attached'});await backup.evaluate(()=>document.querySelector('.kypy-storage-trigger').click());
-  const exported=backup.waitForEvent('download');await backup.getByRole('button',{name:'Export JSON backup'}).click();
+  const exported=backup.waitForEvent('download');assert.equal(await backup.getByRole('button',{name:'Restore selected backup'}).isVisible(),false);await backup.getByRole('button',{name:'Export JSON backup'}).click();
   assert.deepEqual(JSON.parse(await readFile(await (await exported).path(),'utf8')),good);
-  backup.once('dialog',d=>d.accept());const oldBackup=backup.waitForEvent('download');
   await backup.locator('.kypy-storage-dialog input[accept=".json,application/json"]').setInputFiles({name:'legacy-drawing.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify([fixture]))});
+  await backup.getByRole('button',{name:'Download current board backup'}).waitFor();
+  assert.equal(await backup.getByRole('button',{name:'Restore selected backup'}).isDisabled(),true);
+  assert.deepEqual(await saved(backup),good);
+  const oldBackup=backup.waitForEvent('download');await backup.getByRole('button',{name:'Download current board backup'}).click();
   const downloaded=await oldBackup;assert.deepEqual(JSON.parse(await readFile(await downloaded.path(),'utf8')),good);
+  backup.once('dialog',d=>d.accept());await backup.getByRole('button',{name:'Restore selected backup'}).click();
   await backup.waitForFunction(()=>document.querySelector('#boardTitle')?.value==='My Whiteboard');
   assert.equal((await saved(backup)).boards.length,1);assert.deepEqual(current(await saved(backup)).strokes,[fixture]);
   assert.equal(await backup.evaluate(legacy=>localStorage.getItem(legacy),legacy),JSON.stringify([fixture]));
