@@ -1,0 +1,33 @@
+name: Kypyn WeavlyBoard reliability
+on:
+  push:
+    branches: [main, 'kypyn/whiteboard-improvements']
+    paths:
+      - 'components/whiteboard/**'
+      - 'assets/kypyn-native-boards.js'
+      - 'assets/kypy-storage.js'
+      - 'tests/whiteboard-reliability.mjs'
+      - '.github/workflows/whiteboard-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  whiteboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependency
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Check WeavlyBoard reliability and account isolation
+        run: |
+          mkdir -p assets/vendor
+          touch assets/vendor/supabase.mjs
+          python3 -m http.server 8083 --bind 127.0.0.1 >/tmp/kypyn-whiteboard.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8083/ >/dev/null && break; sleep 1; done
+          node tests/whiteboard-reliability.mjs
