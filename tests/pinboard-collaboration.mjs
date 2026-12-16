@@ -49,6 +49,8 @@ for(const engine of [chromium,webkit]){
  try{
   const open=async id=>{const p=await context.newPage();await p.addInitScript(id=>{if(!sessionStorage.getItem('mock.team.user'))sessionStorage.setItem('mock.team.user',id);},id);await p.goto(base+'components/personal/team.html');await p.locator('#teamApp').waitFor({state:'visible'});return p;};
   const a=await open(A);
+  await a.getByRole('link',{name:'Skip to main content'}).focus();await a.keyboard.press('Enter');assert.equal(await a.evaluate(()=>document.activeElement?.id),'mainContent');
+  await a.locator('#newBoard').focus();await a.keyboard.press('Enter');assert.equal(await a.evaluate(()=>document.activeElement?.id),'newTitle');await a.locator('#cancelCreate').focus();await a.keyboard.press('Enter');assert.equal(await a.evaluate(()=>document.activeElement?.id),'newBoard');
   await a.evaluate(()=>localStorage.setItem('seedlin.personal.v1',JSON.stringify([{id:'device-private',title:'Unselected device note',text:'Do not upload'}])));
   await a.locator('#newBoard').click();await a.locator('#newTitle').fill('Shared planning');
   await a.locator('#reviewCloud').click();await a.locator('#sourceList input[type=checkbox]').waitFor();
@@ -60,11 +62,22 @@ for(const engine of [chromium,webkit]){
   assert.notEqual(shared.notes[0].id,'private-a');assert.equal(await a.evaluate(()=>JSON.parse(localStorage.getItem('seedlin.personal.v1'))[0].title),'Unselected device note');
   const invite=async(email,role)=>{await a.locator('#inviteEmail').fill(email);await a.locator('#inviteRole').selectOption(role);a.once('dialog',d=>d.accept());await a.getByRole('button',{name:'Invite',exact:true}).click();await a.locator('#pendingInvites').getByText(email,{exact:false}).waitFor();};
   await invite('viewer@example.invalid','viewer');await invite('editor@example.invalid','editor');
+  // Verify that background permission refresh does not replace an active member control.
   const b=await open(B);await b.getByRole('button',{name:'Accept',exact:true}).click();await b.locator('#boardRole').getByText('Can view',{exact:true}).waitFor();
   assert.equal(await b.getByRole('textbox',{name:'Shared note text'}).getAttribute('readonly'),'');assert.equal(await b.locator('#saveBoard').isVisible(),false);assert.equal(await b.locator('#ownerPanel').isVisible(),false);
   const c=await open(C);await c.getByRole('button',{name:'Accept',exact:true}).click();await c.locator('#boardRole').getByText('Can edit',{exact:true}).waitFor();
   await c.getByRole('textbox',{name:'Shared note text'}).fill('Edited by teammate');await c.locator('#saveBoard').click();await c.locator('#boardState').getByText(/^Saved revision 2/).waitFor();
   await a.locator('#refreshBoard').click();await a.waitForFunction(()=>document.querySelector('[aria-label="Shared note text"]')?.value==='Edited by teammate');
+  const permission=a.getByRole('combobox',{name:'Permission for viewer@example.invalid'});
+  await permission.focus();
+  // A visibility-change refresh uses the same access routine as the background poll.
+  await a.evaluate(()=>{document.activeElement.dataset.focusProbe='retained';document.dispatchEvent(new Event('visibilitychange'));});
+  await a.waitForFunction(()=>!document.getElementById('refreshBoard').disabled);
+  assert.equal(await a.evaluate(()=>document.activeElement?.dataset.focusProbe),'retained');
+  const priorViewport=a.viewportSize();await a.setViewportSize({width:320,height:720});
+  assert.ok(await a.locator('#mainContent').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'team main reflows at 320 CSS px');
+  await a.setViewportSize(priorViewport);
+  console.log('PASS '+engine.name()+': team skip navigation, create/cancel focus, polling focus and narrow layout');
   await a.getByRole('textbox',{name:'Shared note text'}).fill('Owner unsaved');await c.getByRole('textbox',{name:'Shared note text'}).fill('Newer teammate edit');await c.locator('#saveBoard').click();await c.locator('#boardState').getByText(/^Saved revision 3/).waitFor();
   // Remote text must not overwrite the owner's dirty working copy.
   await a.evaluate(()=>{const b=document.getElementById('saveBoard');if(!b.disabled)b.click();});await a.locator('#boardState').getByText('A newer revision exists',{exact:false}).waitFor();

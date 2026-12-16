@@ -72,7 +72,7 @@ async function start(){
    }
   });
  }
- for(const path of notesMode?['store.js?v=20261216-pinboard4','images.js?v=20261216-pinboard4','recovery.js?v=20261216-pinboard4','notes.js?v=20261216-pinboard4','personal.js?v=20261216-pinboard4']:['tasks.js?v=native1']){if(!active(id,g))return;await script(path);}
+ for(const path of notesMode?['store.js?v=20261216-pinboard4','images.js?v=20261216-pinboard4','recovery.js?v=20261216-pinboard4','notes.js?v=20261216-pinboard6','personal.js?v=20261216-pinboard4']:['tasks.js?v=native1']){if(!active(id,g))return;await script(path);}
  if(!active(id,g))return;main.hidden=false;main.inert=false;
  if(restored){
    say(conflict?'Cloud conflict: recovered pending copy differs from the current cloud revision. Export before reloading.':'Recovered pending cloud copy. Sync now or wait for reconnection.');

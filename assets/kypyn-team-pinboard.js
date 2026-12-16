@@ -7,7 +7,15 @@ const MAX_NOTES=100,MAX_TEXT=4000,POLL=12000;
 let db,owner=null,generation=0,busy=false,locked=false,boardId=null,role=null,revision=null,draft=null,dirty=false,conflict=false,online=true,sources=[];
 let latestLists=[];
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-const say=t=>{status.textContent=t;};const boardSay=t=>{state.textContent=t;};
+const say=t=>{if(status.textContent!==t)status.textContent=t;};const boardSay=t=>{if(state.textContent!==t)state.textContent=t;};
+const usable=e=>e?.isConnected&&!e.disabled&&!e.closest('[hidden],[inert]')&&e.getClientRects().length>0;
+const focusHeading=()=>$('boardHeading').focus();
+let managementSignature='';
+function focusAfterRedraw(container,previous,key){
+ if(!previous||usable(previous))return;
+ const next=key&&[...container.querySelectorAll('[data-focus-key]')].find(e=>e.dataset.focusKey===key);
+ if(usable(next))next.focus({preventScroll:true});else if(!$('boardPane').hidden)focusHeading();
+}
 const button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
 const empty=(parent,text)=>{parent.replaceChildren(node('p',text));};
 const canEdit=()=>role==='owner'||role==='editor';
@@ -26,15 +34,16 @@ function updateControls(){
 }
 function clearSource(){sources=[];$('sourceList').replaceChildren();$('newTitle').value='';}
 function clearBoard(){
- boardId=null;role=null;revision=null;draft=null;dirty=false;conflict=false;
+ boardId=null;role=null;revision=null;draft=null;dirty=false;conflict=false;managementSignature='';
  $('boardTitle').value='';$('boardHeading').textContent='Board';$('boardRole').textContent='';
  for(const id of ['sharedNotes','members','pendingInvites','versions','activity'])$(id).replaceChildren();
  $('inviteEmail').value='';$('ownerPanel').hidden=true;$('historyPanel').hidden=true;
  $('boardPane').hidden=true;boardSay('');$('welcomePane').hidden=false;updateControls();
 }
 function lock(message){
+ const hadFocus=app.contains(document.activeElement);
  generation++;locked=true;owner=null;busy=false;clearBoard();clearSource();latestLists=[];
- $('boardList').replaceChildren();$('inviteInbox').replaceChildren();$('createPane').hidden=true;app.hidden=true;app.inert=true;say(message);
+ $('boardList').replaceChildren();$('inviteInbox').replaceChildren();$('createPane').hidden=true;app.hidden=true;app.inert=true;say(message);$('teamSignIn').hidden=false;if(hadFocus)status.focus();
 }
 async function check(id=owner,g=generation){
  if(locked||!id||id!==owner||g!==generation)throw fail('Account changed','AUTH');
@@ -51,7 +60,7 @@ async function rpc(action,args={}){
 function report(error){
  if(locked||error.code==='AUTH')return;
  if(error.code==='PGRST202'||error.code==='42883'){clearBoard();app.hidden=true;app.inert=true;say('Team Pinboards service is not enabled yet. Your personal notes remain unchanged.');return;}
- if(error.code==='42501'){clearBoard();say('Access unavailable or removed. Refresh your board list to continue.');return;}
+ if(error.code==='42501'){const wasBoard=$('boardPane').contains(document.activeElement);clearBoard();say('Access unavailable or removed. Refresh your board list to continue.');if(wasBoard)status.focus();return;}
  if(error.code==='OFFLINE'){online=false;boardSay('Connection unavailable. Changes are not saved; retry when connected.');return;}
  say(error.code==='22023'?'The operation was rejected. Check the board, note lengths or invitation details.':'Request not confirmed. Try refreshing before repeating an action.');
 }
@@ -78,6 +87,7 @@ function safeDetail(result,id){
 }
 function confirmDiscard(){return !dirty||confirm('Discard your unsaved shared-board changes? Download a draft first if you need a copy.');}
 function renderLists(boards,inbox){
+ const priorBoard=document.activeElement?.dataset.boardId;
  latestLists=boards;
  $('boardList').replaceChildren();$('inviteInbox').replaceChildren();
  if(!boards.length)empty($('boardList'),'No shared boards yet.');
@@ -95,6 +105,7 @@ function renderLists(boards,inbox){
   actions.append(button('Accept',()=>run(async()=>{if(!confirmDiscard())return;const r=await rpc('accept',{p_invite:inv.id});if(!r?.ok)throw fail('Invitation unavailable');await refreshLists();await openBoard(r.id);say('Invitation accepted.');})),button('Decline',()=>run(async()=>{if(!confirm('Decline this invitation?'))return;const r=await rpc('decline',{p_invite:inv.id});if(!r?.ok)throw fail('Invitation unavailable');await refreshLists();say('Invitation declined.');})));
   box.append(actions);$('inviteInbox').append(box);
  }
+ if(priorBoard){const next=[...$('boardList').querySelectorAll('button')].find(b=>b.dataset.boardId===priorBoard);if(usable(next))next.focus({preventScroll:true});else $('refreshBoards').focus();}
 }
 async function refreshLists(){
  const [boards,inbox]=await Promise.all([rpc('list'),rpc('inbox')]);
@@ -103,7 +114,8 @@ async function refreshLists(){
 }
 function markDirty(){if(!canEdit())return;dirty=true;boardSay(conflict?'Newer revision exists. Download this draft or refresh before saving.':'Unsaved changes — save when ready.');updateControls();}
 function drawNotes(){
- $('sharedNotes').replaceChildren();
+ const container=$('sharedNotes'),prev=container.contains(document.activeElement)?document.activeElement:null,key=prev?.dataset.focusKey;
+ container.replaceChildren();
  if(!draft.notes.length)empty($('sharedNotes'),canEdit()?'Add the first note to this board.':'No notes on this board.');
  for(const n of draft.notes){
   const card=node('article');card.className='note';card.dataset.color=n.color;card.dataset.noteId=n.id;
@@ -113,10 +125,14 @@ function drawNotes(){
   const color=node('select');color.setAttribute('aria-label','Shared note colour');color.disabled=!canEdit();colors.forEach(c=>color.add(new Option(c[0].toUpperCase()+c.slice(1),c)));color.value=n.color;
   title.oninput=()=>{n.title=title.value;markDirty();};text.oninput=()=>{n.text=text.value;markDirty();};category.oninput=()=>{n.tag=category.value;markDirty();};
   color.onchange=()=>{n.color=color.value;card.dataset.color=n.color;markDirty();};
-  card.append(title,text,category,color);
-  if(canEdit())card.append(button('Remove note',()=>{if(conflict||!confirm('Remove this note from the shared draft? Save to confirm.'))return;draft.notes=draft.notes.filter(x=>x.id!==n.id);drawNotes();markDirty();}));
-  $('sharedNotes').append(card);
+  card.setAttribute('aria-label','Shared sticky note: '+(n.title.trim()||'Untitled'));
+ [title,text,category,color].forEach((e,i)=>e.dataset.focusKey=n.id+':'+i);
+ title.addEventListener('input',()=>card.setAttribute('aria-label','Shared sticky note: '+(n.title.trim()||'Untitled')));
+ card.append(title,text,category,color);
+  if(canEdit()){const remove=button('Remove note',()=>{if(conflict||!confirm('Remove this note from the shared draft? Save to confirm.'))return;draft.notes=draft.notes.filter(x=>x.id!==n.id);drawNotes();markDirty();});remove.dataset.focusKey=n.id+':remove';card.append(remove);}
+  container.append(card);
  }
+ focusAfterRedraw(container,prev,key);
 }
 function actorLabel(id,memberMap){return id===owner?'You':memberMap.get(id)|| (id?'Member '+String(id).slice(0,8):'Former member');}
 function row(parent,label,...actions){const x=node('div');x.className='row';x.append(node('span',label),...actions);parent.append(x);}
@@ -125,6 +141,10 @@ async function ownerAction(action,args,success){
  await refreshAccess();say(success);
 }
 function drawManagement(detail){
+ const signature=JSON.stringify([role,detail.members,detail.invites,detail.versions,detail.activity]);
+ if(signature===managementSignature)return;
+ managementSignature=signature;
+ const prior=document.activeElement,own=$('ownerPanel'),hist=$('historyPanel'),container=own.contains(prior)?own:hist.contains(prior)?hist:null,key=prior?.dataset.focusKey;
  const memberMap=new Map(detail.members.map(m=>[m.user_id,m.email]));
  $('ownerPanel').hidden=role!=='owner';$('historyPanel').hidden=!canEdit();
  for(const id of ['members','pendingInvites','versions','activity'])$(id).replaceChildren();
@@ -134,7 +154,7 @@ function drawManagement(detail){
    if(!uuid.test(m.user_id)||!['viewer','editor'].includes(m.role))continue;
    const select=node('select');select.setAttribute('aria-label','Permission for '+String(m.email));select.add(new Option('Can view','viewer'));select.add(new Option('Can edit','editor'));select.value=m.role;
    select.onchange=()=>{const next=select.value;if(!confirm('Change permission for '+m.email+' to '+roleLabel(next)+'?')){select.value=m.role;return;}void run(()=>ownerAction('set_role',{p_member:m.user_id,p_role:next},'Permission updated.'));};
-   row($('members'),String(m.email),select,button('Remove access',()=>run(async()=>{if(confirm('Remove access for '+m.email+'?'))await ownerAction('remove_member',{p_member:m.user_id},'Member removed.');})));
+   select.dataset.focusKey=m.user_id+':permission';const remove=button('Remove access',()=>run(async()=>{if(confirm('Remove access for '+m.email+'?'))await ownerAction('remove_member',{p_member:m.user_id},'Member removed.');}));remove.dataset.focusKey=m.user_id+':remove';row($('members'),String(m.email),select,remove);
   }
   if(!detail.invites.length)empty($('pendingInvites'),'No invitations.');
   for(const i of detail.invites){
@@ -158,6 +178,7 @@ function drawManagement(detail){
   if(!detail.activity.length)empty($('activity'),'No recent activity.');
   for(const h of detail.activity)row($('activity'),String(h.action).replaceAll(':',' · ')+' — '+actorLabel(h.actor_id,memberMap)+' · '+stamp(h.occurred_at));
  }
+ if(container)focusAfterRedraw(container,prior,key);
 }
 function applyDetail(detail,message){
  boardId=detail.board.id;role=detail.role;revision=detail.board.revision;
@@ -169,7 +190,7 @@ function applyDetail(detail,message){
 }
 async function openBoard(id){
  if(!uuid.test(id))throw fail('Invalid board');clearBoard();
- const detail=safeDetail(await rpc('detail',{p_board:id}),id);applyDetail(detail);
+ const detail=safeDetail(await rpc('detail',{p_board:id}),id);applyDetail(detail);focusHeading();
 }
 async function refreshAccess(){
  const id=boardId;if(!id)return;
@@ -184,7 +205,7 @@ async function refreshAccess(){
 $('boardTitle').oninput=()=>{if(!draft||!canEdit())return;draft.title=$('boardTitle').value;markDirty();};
 $('refreshBoards').onclick=()=>run(async()=>{await refreshLists();say('Boards and invitations refreshed.');});
 $('newBoard').onclick=()=>{if(busy||!confirmDiscard())return;clearBoard();clearSource();$('welcomePane').hidden=true;$('createPane').hidden=false;$('newTitle').focus();};
-$('cancelCreate').onclick=()=>{clearSource();$('createPane').hidden=true;$('welcomePane').hidden=false;};
+$('cancelCreate').onclick=()=>{clearSource();$('createPane').hidden=true;$('welcomePane').hidden=false;$('newBoard').focus();};
 function reviewRows(items,kind){
  sources=[];$('sourceList').replaceChildren();let skipped=0;
  for(const x of items){
@@ -235,11 +256,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function start(){
  if(new URLSearchParams(location.search).has('demo')){location.replace('../../demo.html#home');return;}
  try{
-  db=await getAuthClient();if(!db)throw fail('No client','AUTH');
-  const r=await db.auth.getUser();if(r.error||!isVerifiedMember(r.data?.user)){say('Sign in with a verified Kypyn account, then reopen Team Pinboards.');return;}
+  db=await getAuthClient();if(!db){say('Account service is unavailable. Try again later.');$('teamSignIn').hidden=false;return;}
+  const r=await db.auth.getUser();if(r.error||!isVerifiedMember(r.data?.user)){say('Sign in with a verified Kypyn account, then reopen Team Pinboards.');$('teamSignIn').hidden=false;return;}
   owner=r.data.user.id;generation++;
   db.auth.onAuthStateChange((event,session)=>{if(owner&&(!session||session.user?.id!==owner))lock('Account changed. Reload after signing in.');});
-  await refreshLists();app.hidden=false;app.inert=false;updateControls();say('Private collaboration · verified account.');
+  await refreshLists();$('teamSignIn').hidden=true;app.hidden=false;app.inert=false;updateControls();say('Private collaboration · verified account.');
   setInterval(()=>{if(owner&&boardId&&!busy&&!locked&&document.visibilityState==='visible'&&navigator.onLine)void run(refreshAccess);},POLL);
  }catch(e){report(e);}
 }

@@ -45,7 +45,7 @@ function checkpoint(paper) {
   if(!kept&&meaningful&&!paper.conflicted)paper.status.textContent='Draft open; recovery storage unavailable.';
   if(!paper.conflicted&&paper.recoveryHold&&kept)paper.status.textContent='Recovered draft — review and save.';
   if(!paper.conflicted&&!paper.recoveryHold&&recovery.auto&&saveable(paper)){
-    if(kept)paper.status.textContent='Autosave pending…';
+    if(kept)announce(paper.status,'Autosave pending…');
     paper.autoTimer=setTimeout(()=>{
       if(!locked&&paper.card.isConnected&&recovery.auto&&!paper.conflicted&&!paper.recoveryHold&&saveable(paper))
         paper.commit({automatic:true});
@@ -87,9 +87,11 @@ function updateDraftControls() {
   const drafts = [...papers.values()].filter(hasDraft);
   const button = el('#saveDrafts');
   if (button) {
+    const hadFocus=document.activeElement===button;
     button.hidden = !drafts.length;
     button.textContent = 'Save drafts (' + drafts.length + ')';
     button.disabled = !drafts.some(saveable);
+    if(hadFocus&&(button.disabled||button.hidden))el('#newNote')?.focus({preventScroll:true});
   }
   window.removeEventListener('beforeunload',warnDrafts);
   if (drafts.length) window.addEventListener('beforeunload',warnDrafts);
@@ -292,7 +294,11 @@ document.getElementById('pinSort')?.addEventListener('change',()=>{
 try{const savedSort=kypynDataStore.getItem(key+'.pinboard-sort-v4');if([...el('#pinSort').options].some(o=>o.value===savedSort))el('#pinSort').value=savedSort;}catch{}
 const searchText=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase();
 
+function focusBoardHeading(){const h=el('#pin-view-title');if(h&&!h.closest('[hidden],[inert]'))h.focus();}
+function usableFocus(control){return control?.isConnected&&!control.disabled&&!control.closest('[hidden],[inert]')&&control.getClientRects().length>0;}
+function announce(element,text){if(element&&element.textContent!==text)element.textContent=text;}
 function arrange() {
+  const previous=document.activeElement, wasNote=previous?.closest('.paper'), wasFilter=previous?.matches('[data-filter]');
   syncCategories();
   if(activeFilter.startsWith('tag:')&&!categoryNames().includes(activeFilter.slice(4)))activeFilter='all';
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===activeFilter)));
@@ -305,16 +311,17 @@ function arrange() {
   const visible = newest.filter(paper => matchesFilter(paper,activeFilter) && terms.every(term=>searchText([paper.title.value,paper.input.value,paper.tag,noteColors.find(c=>c[0]===paper.color)?.[1],paper.color].join(' ')).includes(term)));
   const set = new Set(visible);
   for (const paper of newest) paper.card.hidden = !set.has(paper);
-  el('#matchCount').textContent = query ? visible.length + (visible.length === 1 ? ' match' : ' matches') : '';
+  announce(el('#matchCount'),query ? visible.length + (visible.length === 1 ? ' match' : ' matches') : '');
   document.querySelectorAll('[data-filter]').forEach(button => {
     const count=button.querySelector('output');
-    if(count)count.textContent=String(newest.filter(p=>matchesFilter(p,button.dataset.filter)).length);
+    if(count){count.setAttribute('aria-live','off');announce(count,String(newest.filter(p=>matchesFilter(p,button.dataset.filter)).length));}
   });
   const empty=el('#emptyBoard');if(empty){empty.hidden=visible.length>0;empty.querySelector('strong').textContent=activeFilter==='trash'?'Trash is empty':query?'No matching notes':'No notes to display';empty.querySelector('p').textContent=activeFilter==='trash'?'Saved notes moved to Trash can be restored here.':query?'Try another search or clear the current filter.':'Capture a new idea or choose another filter.';empty.querySelector('button').hidden=activeFilter==='trash';}
   const heading=el('#pin-view-title');if(heading)heading.textContent=activeFilter.startsWith('tag:')?activeFilter.slice(4):({all:'All Notes',today:'Today',important:'Important',archived:'Archived',image:'With image',untagged:'No category',trash:'Trash'}[activeFilter]||'All Notes');
-  const count=el('#pin-visible-count');if(count)count.textContent=visible.length+' '+(visible.length===1?'note':'notes');
+  const count=el('#pin-visible-count');if(count)announce(count,visible.length+' '+(visible.length===1?'note':'notes'));
   el('#older').hidden=true;
   updateDraftControls();
+  if(wasNote||wasFilter){if(usableFocus(previous)){if(document.activeElement!==previous)previous.focus({preventScroll:true});}else focusBoardHeading();}
 }
 function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   const id = item?.id || restoration?.id || crypto.randomUUID();
@@ -387,7 +394,7 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   pin.type = 'button';
   pin.className = 'pushpin';
   pin.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path class="pin-head" d="M8 3h8l-1 7 3 3v2H6v-2l3-3z"/><path d="M12 15v6"/></svg>';
-  card.querySelector('header').insertBefore(pin, remove);
+  card.querySelector('header').insertBefore(pin, title);
   pin.onclick = () => {
     if(paper.deleted)return;
     const next = !paper.pinned;
@@ -411,15 +418,17 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
   const imageControl=images.make(paper,input);
   paper.imageControl=imageControl;
   function refresh() {
+    const previous=document.activeElement, wasInCard=card.contains(previous);
+    card.setAttribute('aria-label','Sticky note: '+(title.value.trim()||'Untitled'));
     const clean = !!paper.baseline && input.value === paper.saved && title.value === paper.savedTitle && images.same(paper.image,images.validRef(paper.baseline.pinImage)) && !paper.imageBusy;
     pin.setAttribute('aria-pressed', String(paper.pinned));
     pin.title = paper.pinned ? 'Unpin note' : 'Pin note';
     pin.setAttribute('aria-label', pin.title);
-    status.textContent = paper.conflicted ? conflictMessage : clean ? (window.kypynNativeStorage?'✓ In working copy':'✓ Saved on this device') : 'Unsaved';
+    announce(status,paper.conflicted ? conflictMessage : clean ? (window.kypynNativeStorage?'✓ In working copy':'✓ Saved on this device') : recovery.auto&&!paper.recoveryHold&&saveable(paper)?'Autosave pending…':'Unsaved');
     title.readOnly=!!paper.deleted;input.readOnly=!!paper.deleted;pin.disabled=!!paper.deleted;tagSelect.disabled=!!paper.deleted;
     remove.setAttribute('aria-label',paper.deleted?'Delete note permanently':'Delete this note');remove.title=paper.deleted?'Delete permanently':'Move saved note to Trash';
     remove.textContent='×';
-    if(paper.deleted)status.textContent='In Trash · restore or delete permanently';
+    if(paper.deleted)announce(status,'In Trash · restore or delete permanently');
     commit.disabled = !!paper.deleted || clean || !hasContent(paper) || paper.imageBusy;
     convert.disabled = !clean;
     convert.hidden = !clean;
@@ -432,6 +441,7 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
     imageControl.render();
     checkpoint(paper);
     updateDraftControls();
+    if(wasInCard&&!usableFocus(previous)){if(usableFocus(title))title.focus({preventScroll:true});else focusBoardHeading();}
   }
   paper.refresh = refresh;
   refresh();
@@ -471,9 +481,11 @@ function addPaper(item, legacyOrder = 0, draft = null, restoration = null) {
       if(!confirm('Permanently delete this note? This cannot be undone. '+(paper.image?.kind==='cloud'?'The uploaded image remains in Private Files.':'')))return;
       if(!mutateRecord(paper,()=>null))return;
     }else if(hasContent(paper)&&!confirm('Discard this unsaved draft? It will not appear in Trash.'))return;
+    const hadFocus=card.contains(document.activeElement);
     clearTimeout(paper.autoTimer);recovery.clear(paper);imageControl.dispose();card.remove();
     papers.delete(id);
     if (!papers.size&&activeFilter!=='trash') newNote();
+    else if(hadFocus)focusBoardHeading();
     arrange();
   };
   convert.onclick = () => {

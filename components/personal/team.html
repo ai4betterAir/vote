@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
 <title>Team Pinboards | Kypyn</title><link rel="icon" type="image/svg+xml" href="../../assets/brand/kypy-favicon.svg?v=5">
-<link rel="stylesheet" href="team-pinboard.css?v=20261216-pinboard5"></head>
+<link rel="stylesheet" href="team-pinboard.css?v=20261216-pinboard6"></head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 <header class="top"><a class="brand" href="../../index.html"><img src="../../assets/brand/kypy-wordmark.svg?v=5" alt="Kypyn"></a><nav aria-label="Workspace navigation"><a href="./index.html">My Pinboard</a><a href="./cloud.html">Private cloud Pinboard</a><a href="../../dashboard.html">Dashboard</a></nav></header>
-<main>
+<main id="mainContent" tabindex="-1">
 <section class="intro"><h1>Team Pinboards</h1><p>Create a shared board, invite people, and edit notes together without exposing your personal Pinboard.</p></section>
-<p id="teamStatus" role="status" aria-live="polite">Verifying your account…</p>
+<p id="teamStatus" tabindex="-1" role="status" aria-live="polite">Verifying your account…</p>
+<p id="teamSignIn" hidden><a href="../../kypy-signin.html">Sign in to Kypyn</a></p>
 <div id="teamApp" hidden inert>
 <div class="layout">
 <aside class="side"><div class="section-head"><h2>Shared boards</h2><button id="refreshBoards" type="button">Refresh</button></div><div id="boardList" class="stack" aria-label="Available boards"></div><button id="newBoard" class="primary" type="button">＋ New board</button><h2>Invitations</h2><div id="inviteInbox" class="stack"></div></aside>
@@ -15,10 +17,10 @@
 <div class="actions"><button id="reviewCloud" type="button">Review my private cloud notes</button><button id="reviewDevice" type="button">Review device notes</button></div>
 <p class="hint">Optional: select saved notes to copy into the new board. Only title, text, category and colour are copied. Images, Trash and archived notes are excluded. Originals stay private. Device notes belong to this browser, not necessarily your signed-in account; select only notes you own or may share.</p>
 <div id="sourceList"></div><div class="actions"><button id="createBoard" class="primary" type="button">Create board</button><button id="cancelCreate" type="button">Cancel</button></div></section>
-<section id="boardPane" class="panel" hidden><div class="section-head"><h2 id="boardHeading">Board</h2><span id="boardRole" class="role"></span></div>
+<section id="boardPane" class="panel" hidden><div class="section-head"><h2 id="boardHeading" tabindex="-1">Board</h2><span id="boardRole" class="role"></span></div>
 <label>Board name<input id="boardTitle" maxlength="120"></label><p id="boardState" role="status" aria-live="polite"></p>
 <div class="actions"><button id="addSharedNote" type="button">＋ New note</button><button id="saveBoard" class="primary" type="button">Save changes</button><button id="refreshBoard" type="button">Refresh board</button><button id="exportDraft" type="button" hidden>Download draft</button></div>
-<div id="sharedNotes" class="notes" aria-label="Shared sticky notes"></div>
+<div id="sharedNotes" class="notes" role="group" aria-label="Shared sticky notes"></div>
 <section id="ownerPanel" class="management" hidden><h3>Manage access</h3>
 <form id="inviteForm" class="invite-form"><label>Invite email<input id="inviteEmail" type="email" maxlength="254" required placeholder="name@example.com"></label><label>Permission<select id="inviteRole"><option value="viewer">Can view</option><option value="editor">Can edit</option></select></label><button class="primary" type="submit">Invite</button></form>
 <p class="hint">Invitations appear in the recipient’s Kypyn Team Pinboards inbox after verified sign-in. No public sharing links or automatic email delivery.</p>
@@ -28,4 +30,4 @@
 <section id="welcomePane" class="panel"><h2>Choose a board</h2><p>Open an existing board, accept an invitation, or create one to share notes with your team.</p></section>
 </div></div></div>
 </main><footer><span>Kypyn · Work · Connect · Collaborate</span><a href="../../privacy.html">Privacy</a><a href="../../terms.html">Terms</a></footer>
-<script type="module" src="../../assets/kypyn-team-pinboard.js?v=20261216-pinboard5"></script></body></html>
+<script type="module" src="../../assets/kypyn-team-pinboard.js?v=20261216-pinboard6"></script></body></html>
