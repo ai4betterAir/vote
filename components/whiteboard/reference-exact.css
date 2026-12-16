@@ -10,3 +10,33 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inh
 .wb-canvas{overflow:auto;max-height:65vh;min-height:300px;background:white;scrollbar-width:thin}.wb-canvas canvas{display:block;width:100%;height:auto;touch-action:none;cursor:default}.wb-main:fullscreen{border-radius:0;display:flex;flex-direction:column}.wb-main:fullscreen .wb-canvas{max-height:none;flex:1}.kypy-storage-fallback,.kypy-share-floating,.kypy-storage-trigger,.kypy-share-trigger{display:none!important}.kypy-share-dialog button,.kypy-storage-dialog button{cursor:pointer}
 @media(min-width:1450px){.wb-toolbar{flex-wrap:nowrap}.wb-sidebar{min-height:630px}}@media(max-width:1050px){.wb-layout{grid-template-columns:175px minmax(0,1fr)}.wb-nav nav{gap:10px}.wb-logo{width:155px;padding-right:10px}.wb-logo img{width:140px}.wb-tools{padding:0 5px}.wb-toolbar{margin-bottom:18px}}@media(max-width:700px){body{padding:12px 10px 80px}.wb-nav{border-radius:20px;flex-wrap:wrap;gap:8px;padding:12px}.wb-nav nav{order:3;flex-basis:100%;justify-content:center;flex-wrap:wrap}.wb-logo{border:0}.wb-layout{grid-template-columns:1fr;gap:14px}.wb-sidebar{min-height:0;padding:16px}.wb-title{gap:12px;margin-bottom:15px}.wb-title-icon{width:48px;height:48px}.wb-title-icon svg{width:28px}.wb-tools{flex-wrap:wrap;border:0}.wb-tools button{min-width:44px;min-height:44px}.wb-toolbar{gap:9px}.wb-search{flex-basis:100%}.wb-canvas{min-height:200px}.demo-avatars span{width:22px;height:22px}.board-share{gap:5px}.board-name{max-width:48%}}
 .wb-list-row button{display:flex;align-items:center;gap:14px}.wb-list-row button svg{width:23px;height:23px;flex:none}.wb-list-row button span{min-width:0;overflow-wrap:anywhere}.demo-file{display:flex;align-items:center;gap:13px;color:#151d39!important}.demo-file svg{flex:none}.file-image svg{color:#159bc9}.file-pdf svg{color:#d33536}.file-document svg{color:#246cc7}.demo-file span{min-width:0;overflow-wrap:anywhere}#demoShareDialog{border:0;border-radius:18px;padding:24px;max-width:min(400px,90vw);color:#151d39;box-shadow:0 15px 50px #153c5440}#demoShareDialog::backdrop{background:#14283d66}
+/* 3.1: make recovery/history controls usable without changing the approved canvas. */
+.wb-edit-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 16px 10px;background:#fff;border-bottom:1px solid #e1eeeb}
+.wb-edit-actions button{font:650 13px system-ui,Arial,sans-serif;min-height:36px;padding:6px 11px;border:1px solid #bdd8d4;border-radius:8px;background:#fff;color:#175448;cursor:pointer}
+.wb-edit-actions button#save{background:#00715f;color:#fff;border-color:#00715f}
+.wb-edit-actions button:disabled{opacity:.5;cursor:default}
+.wb-edit-actions button[hidden]{display:none!important}
+.wb-edit-actions #status{flex:1 1 100%;margin:3px 0 0;color:#315c53;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.wb-edit-actions :focus-visible{outline:3px solid #087e83;outline-offset:3px}
+.wb-toolbar .mobile-board-quick{display:none!important}
+@media(max-width:700px),(pointer:coarse){.wb-edit-actions{padding:8px 10px}.wb-edit-actions button{min-height:44px;min-width:44px}.wb-edit-actions #status{font-size:13px}}
+
+/* 3.2: compact drawing options inside the existing board. */
+.wb-drawing-options{padding:9px 16px;border-bottom:1px solid #e1eeeb;background:#f7fbfa;display:grid;gap:8px}
+.wb-more-tools,.wb-style-controls,.wb-selection-actions,.wb-swatches{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wb-drawing-options button{font:600 13px system-ui,Arial,sans-serif;min-height:36px;border:1px solid #bdd8d4;border-radius:8px;padding:5px 10px;background:#fff;color:#175448;cursor:pointer}
+.wb-more-tools button[aria-pressed=true]{background:#087e73;color:white;border-color:#087e73}
+.wb-drawing-options button:disabled{opacity:.48;cursor:default}
+.wb-style-controls label{display:flex;align-items:center;gap:5px;font-size:12px;color:#244b47;font-weight:600;min-height:36px}
+.wb-style-controls input[type=color]{width:33px;height:32px;cursor:pointer;padding:2px;border:1px solid #b8d6d2;border-radius:6px;background:#fff}
+.wb-style-controls input[type=range]{width:90px;accent-color:#087e73}
+.wb-style-controls input[type=number]{width:55px;padding:5px;border:1px solid #bdd8d4;border-radius:6px;background:white;color:#15233b}
+.wb-style-controls output{font-size:12px;min-width:38px}
+.wb-swatches button{background:var(--swatch);width:30px;min-height:30px;padding:0;border:2px solid white;box-shadow:0 0 0 1px #b8d6d2}
+.wb-swatches button[aria-pressed=true]{box-shadow:0 0 0 2px #094f48}
+.wb-selection-actions #selectionInfo{font-size:12px;color:#315c53;font-weight:650;margin-right:6px}
+.wb-drawing-options :focus-visible,#wbTextDialog :focus-visible{outline:3px solid #087e83;outline-offset:2px}
+#wbTextDialog{border:1px solid #bdd8d4;border-radius:16px;padding:20px;width:min(440px,90vw);color:#15233b;box-shadow:0 12px 40px #153c5433}
+#wbTextDialog::backdrop{background:#132a4266}#wbTextDialog form{display:grid;gap:10px}#wbTextDialog h2{margin:0;font-size:20px}#wbTextValue{font:inherit;min-width:0;width:100%;box-sizing:border-box;border:1px solid #bdd8d4;border-radius:8px;padding:10px;resize:vertical}
+.wb-text-actions{display:flex;justify-content:flex-end;gap:8px}.wb-text-actions button{min-height:40px;padding:8px 14px;border:1px solid #bdd8d4;border-radius:8px;cursor:pointer}
+@media(max-width:700px),(pointer:coarse){.wb-drawing-options{padding:8px 10px}.wb-drawing-options button{min-height:44px;min-width:44px}.wb-style-controls input[type=color]{width:44px;height:44px}.wb-style-controls label{min-height:44px}.wb-style-controls input[type=range]{max-width:78px}}
