@@ -62,7 +62,7 @@ for(const engine of [chromium,webkit]){
   await gesture(p,'pen',290,110,370,145);await save(p);
   assert.equal(current(await saved(p)).title,'Newer external board');assert.equal(current(await saved(p)).strokes.length,1);
   const draft=JSON.parse(await jsonDownload(p,'#exportBoardJSON'));assert.equal(current(draft).strokes.length,2);
-  p.once('dialog',d=>d.accept());await p.locator('#reloadBoard').click();await p.waitForFunction(()=>document.querySelector('#boardTitle').value==='Newer external board');
+  p.once('dialog',d=>d.accept());await p.locator('#reloadBoard').click();await p.waitForFunction(()=>document.querySelector('#boardTitle')?.value==='Newer external board');
   // Storage write rejection leaves completed drawing in the exportable working copy.
   await p.evaluate(key=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key&&window.blockBoardWrites)throw new DOMException('Storage quota','QuotaExceededError');return original.call(this,k,v);};window.blockBoardWrites=true;},key);
   await gesture(p,'pen',420,110,500,145);await save(p);
@@ -101,7 +101,7 @@ for(const engine of [chromium,webkit]){
   console.log('PASS '+engine.name()+': mocked private cloud session recovery, retry, stale revision, account and device isolation');
   // Existing folder/JSON backup adapter now exports the canonical collection and accepts legacy drawings.
   const backup=await ctx.newPage();await backup.goto(base+'components/whiteboard/');
-  await backup.evaluate(()=>document.querySelector('.kypy-storage-trigger').click());
+  await backup.locator('.kypy-storage-trigger').waitFor({state:'attached'});await backup.evaluate(()=>document.querySelector('.kypy-storage-trigger').click());
   const exported=backup.waitForEvent('download');await backup.getByRole('button',{name:'Export JSON backup'}).click();
   assert.deepEqual(JSON.parse(await readFile(await (await exported).path(),'utf8')),good);
   backup.once('dialog',d=>d.accept());const oldBackup=backup.waitForEvent('download');
