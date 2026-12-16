@@ -12,7 +12,7 @@ insert into auth.users values
 ('33333333-3333-4333-8333-333333333333','editor@example.invalid',now()),
 ('44444444-4444-4444-8444-444444444444','other@example.invalid',now()),
 ('55555555-5555-4555-8555-555555555555','unverified@example.invalid',null);
-create function auth.uid() returns uuid language sql stable as $ select nullif(current_setting('pinboard.test_uid',true),'')::uuid $;
+create function auth.uid() returns uuid language sql stable as $uid$ select nullif(current_setting('pinboard.test_uid',true),'')::uuid $uid$;
 create function kypy_private.kypyn_cloud_session_user() returns uuid language sql stable security definer set search_path='' as $$
 select u.id from auth.users u where u.id=nullif(current_setting('pinboard.test_uid',true),'')::uuid and u.email_confirmed_at is not null
 $$;
