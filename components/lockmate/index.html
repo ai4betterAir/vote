@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-surface="lockmate">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LockMate | Kypyn</title>
+<meta name="description" content="Configure app access on your own Windows and Android devices with LockMate.">
+<link rel="canonical" href="https://kypyn.fyi/components/lockmate/">
+<link rel="icon" href="../../assets/brand/kypy-favicon.svg?v=5" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/kypy-homepage.css?v=20261213-contrast">
+<link rel="stylesheet" href="../../assets/kypy-mobile.css?v=11-lockmate">
+<link rel="stylesheet" href="../../assets/kypy-accessibility.css?v=20261212-1">
+<link rel="stylesheet" href="../../assets/kypyn-footer.css?v=1">
+<link rel="stylesheet" href="lockmate.css?v=1">
+<script defer src="../../assets/kypy-mobile.js?v=11-lockmate"></script>
+<script defer src="../../assets/kypy-accessibility.js?v=20261212-1"></script>
+<script defer src="lockmate.js?v=1"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<a class="brand" href="../../index.html"><img src="../../assets/brand/kypy-wordmark.svg?v=4" alt="Kypyn"></a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html">Home</a><details><summary>Workspace</summary><div class="menu"><a href="../../dashboard.html">My Dashboard</a><a href="../../components/personal/">Pinboard</a><a href="./" aria-current="page">LockMate</a></div></details><a href="../../calendar.html">Calendar</a></nav>
+<a class="lm-account" href="../../profile.html">My account</a>
+</header>
+<main id="main" class="lm-main">
+<section class="lm-hero" aria-labelledby="lm-title">
+<div><p class="lm-crumb"><a href="../../dashboard.html">Workspace</a> / LockMate</p><h1 id="lm-title">LockMate</h1><p>Manage access to apps on your own devices.</p></div>
+<div class="lm-status"><span class="lm-dot"></span> Local pilot · No connected devices</div>
+</section>
+<div class="lm-notice" role="status"><strong>Device-side protection required.</strong> This page prepares policies; it cannot lock installed applications or confirm enforcement. No app list or rule is sent to Kypyn.</div>
+<section class="lm-device-grid" aria-label="Available platforms">
+<article class="lm-card"><div class="lm-card-head"><span class="lm-platform windows">Windows</span><span class="lm-chip">Pilot source</span></div><h2>Windows App Locker</h2><p>Use Windows AppLocker to restrict selected desktop executable files for a separate standard local account.</p><a class="lm-button" href="#windows-config">Prepare Windows policy</a></article>
+<article class="lm-card"><div class="lm-card-head"><span class="lm-platform android">Android</span><span class="lm-chip">Managed-device pilot</span></div><h2>Android App Locker</h2><p>On a test device with device-owner provisioning, suspend and restore selected non-system applications.</p><a class="lm-button lm-secondary" href="#android-config">Android setup</a></article>
+</section>
+<div class="lm-workflow">
+<section class="lm-card lm-config" id="windows-config" aria-labelledby="windows-title">
+<div class="lm-card-head"><h2 id="windows-title">Windows policy builder</h2><span id="ruleCount" class="lm-chip">0 apps</span></div>
+<p class="lm-muted">Enter the full executable path. LockMate uses file hashes, so restrictions apply to that file version, including copies. Save only after reviewing the paths.</p>
+<form id="ruleForm">
+<label for="appName">Application name</label><input id="appName" maxlength="80" required placeholder="e.g. Game">
+<label for="appPath">Executable path on the Windows device</label><input id="appPath" maxlength="260" required spellcheck="false" autocomplete="off" placeholder="C:\Program Files\Example\Game.exe">
+<button class="lm-button" type="submit">Add application</button>
+</form>
+<div class="lm-table"><table><caption class="sr-only">Draft app restrictions</caption><thead><tr><th scope="col">Application / executable</th><th scope="col">Action</th></tr></thead><tbody id="rules"></tbody></table></div>
+<p id="empty" class="lm-empty">No applications added. Add an executable to begin.</p>
+<div class="lm-actions"><button id="export" type="button" class="lm-button" disabled>Export policy (.json)</button><label for="import" class="lm-button lm-secondary lm-file-label">Import policy</label><input type="file" id="import" accept=".json,application/json" class="sr-only"><button id="clear" type="button" class="lm-button lm-text" disabled>Clear draft</button></div>
+<p id="feedback" role="status" aria-live="polite" class="lm-feedback"></p>
+<p class="lm-muted">Draft rules are held in this tab only. Export them to keep a copy. They are not live device restrictions.</p>
+</section>
+<aside class="lm-card lm-setup">
+<h2>Windows setup</h2><ol><li>Use a personal test PC or VM, not a work or school computer. Create a separate standard local user and retain your administrator account.</li><li>Export your draft. Download the PowerShell pilot and review the source and recovery steps.</li><li>In elevated Windows PowerShell 5.1, run Preview, then Audit. Review the results before enforcing.</li><li>Restore the original local policy from your administrator account to unlock.</li></ol>
+<a class="lm-button lm-secondary" href="LockMate.ps1" download>Download Windows pilot (.ps1)</a>
+<a class="lm-link" href="windows-guide.txt">Read Windows setup &amp; recovery</a>
+<p class="lm-muted">Unsigned source; no installer or device test has been certified. Windows AppLocker does not provide per-launch PIN prompts.</p>
+</aside>
+</div>
+<section class="lm-card lm-android" id="android-config"><div class="lm-card-head"><h2>Android device pilot</h2><span class="lm-chip">Source only · build required</span></div><p>For an authorised spare Android device or emulator. The native client lists eligible third-party launcher apps and uses Android’s package suspension API. Essential system apps and LockMate are excluded.</p><div class="lm-actions"><a class="lm-button" href="https://github.com/ai4betterAir/vote/tree/main/native/lockmate/android">Android source on GitHub</a><a class="lm-button lm-secondary" href="android-guide.txt">Android build &amp; recovery</a></div><p class="lm-muted">Not a general consumer-phone locker yet. No APK or Play Store release is claimed.</p></section>
+<section class="lm-card lm-roadmap"><h2>Development roadmap</h2><div class="lm-steps"><div><strong>1 · Windows pilot</strong><span>Policy export, audit, enforcement and restore</span></div><div><strong>2 · Android pilot</strong><span>Local managed-device app controls</span></div><div><strong>3 · Device pairing</strong><span>Authenticated enrolment and local acknowledgement</span></div><div><strong>4 · Advanced controls</strong><span>Schedules, authorised remote changes and recovery</span></div><div><strong>5 · Release readiness</strong><span>Native build, device tests, signing and store review</span></div></div><a class="lm-link" href="https://github.com/ai4betterAir/vote/blob/main/docs/lockmate-development-plan.md">Complete development plan and acceptance gates</a></section>
+</main>
+<footer class="kypyn-site-footer"><a class="kypyn-footer-brand" href="../../index.html"><img src="../../assets/brand/kypy-wordmark.svg?v=5" alt="Kypyn"></a><nav class="kypyn-footer-links" aria-label="Footer navigation"><a href="../../dashboard.html">My Dashboard</a><a href="../../privacy.html">Privacy</a><a href="../../terms.html">Terms</a><a href="../../contact.html">Contact &amp; Support</a></nav></footer>
+</body></html>

@@ -14,6 +14,10 @@ args=parser.parse_args()
 pages={
 "index.html":"Kypyn",
 "dashboard.html":"Dashboard",
+"components/lockmate/index.html":"LockMate",
+"components/lockmate/windows-guide.txt":"LOCKMATE WINDOWS PILOT",
+"components/lockmate/android-guide.txt":"LOCKMATE ANDROID MANAGED-DEVICE PILOT",
+"components/lockmate/LockMate.ps1":"LockMate Windows pilot",
 "privacy.html":"Privacy Policy",
 "terms.html":"Terms of Service",
 "install.html":"Install Kypyn",
@@ -28,7 +32,7 @@ pages={
 "contact.html":"Contact &amp; Support",
 "demo.html":"Kypyn",
 }
-blocked=["tests/security-release-check.sql","docs/disaster-recovery.md","scripts/stage-public-site.py","supabase/functions/kypyn-billing-sandbox/stripe-sandbox.mjs"]
+blocked=["native/lockmate/android/app/src/main/AndroidManifest.xml","tests/security-release-check.sql","docs/disaster-recovery.md","scripts/stage-public-site.py","supabase/functions/kypyn-billing-sandbox/stripe-sandbox.mjs"]
 base=args.url.rstrip("/")+"/" if args.url else None
 if base and (urlsplit(base).scheme!="https" or urlsplit(base).hostname!="kypyn.fyi"):
     raise SystemExit("Only the canonical HTTPS production origin is permitted")

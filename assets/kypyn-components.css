@@ -13,3 +13,5 @@
 .kypyn-launch-mark>svg{width:22px;height:22px}
 .connect-brand>svg.kypyn-direct-mark{box-sizing:border-box;padding:7px;width:44px;height:44px;border-radius:12px;background:var(--kypyn-component-wash);color:var(--kypyn-component-ink);flex:none}
 @media(max-width:760px){.kypyn-component-mark>svg{width:22px;height:22px}.kypyn-launch-mark{margin-right:4px}}
+
+[data-kypyn-component="lockmate"]{--kypyn-component-accent:#176b49;--kypyn-component-wash:#e0f3eb;--kypyn-component-ink:#125b3b}

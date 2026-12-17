@@ -12,7 +12,7 @@ root = Path.cwd()
 out = root / "_public_site"
 if out.exists():
     raise SystemExit("Refusing to overwrite existing staging directory")
-excluded_dirs = {"supabase", "docs", "tests", "scripts", "node_modules", "audit-output", "_public_site", "backups", "secrets"}
+excluded_dirs = {"native", "supabase", "docs", "tests", "scripts", "node_modules", "audit-output", "_public_site", "backups", "secrets"}
 excluded_extensions = {".sql", ".pem", ".key", ".p12", ".pfx", ".bak", ".dump", ".log", ".md", ".py", ".sh", ".yaml", ".yml", ".toml"}
 text_ext = {".html", ".js", ".mjs", ".css", ".json", ".svg", ".txt", ".xml"}
 patterns = [

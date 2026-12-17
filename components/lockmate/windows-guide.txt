@@ -1,0 +1,57 @@
+LOCKMATE WINDOWS PILOT 0.1
+========================
+Status: unsigned PowerShell source; actual Windows runtime validation required.
+Use only on an authorised personal spare PC or VM with a snapshot/system backup.
+Never run on employer/school/MDM-managed or domain-joined equipment.
+
+1. Use a fully updated Windows 10 (2004+) or Windows 11 test workstation
+   with the AppLocker PowerShell module. Create a separate STANDARD local
+   account, e.g. LockMateTest; keep a working independent administrator account.
+2. Export LockMate-windows.json from the Kypyn LockMate page. Save LockMate.ps1
+   and the JSON in the same folder. Review the source. Use 64-bit Windows
+   PowerShell 5.1 as Administrator. Follow your Windows execution policy;
+   do not disable policy controls or bypass organisation restrictions.
+3. In that folder, preview:
+   .\LockMate.ps1 -Action Preview -PolicyFile .\LockMate-windows.json -TargetUser LockMateTest
+   Preview must show Denied for each EXE and makes no changes.
+4. In Task Manager > Services, verify Application Identity (AppIDSvc) is running.
+   Start it manually as administrator if appropriate. Do not alter its startup
+   type for this test. See Microsoft documentation below.
+5. Audit:
+   .\LockMate.ps1 -Action Audit -PolicyFile .\LockMate-windows.json -TargetUser LockMateTest
+   Type AUDIT only after reviewing. Sign into the test account; verify normal
+   Windows and Microsoft Store app access and review Event Viewer > Applications
+   and Services Logs > Microsoft > Windows > AppLocker > EXE and DLL.
+6. Only after a clean audit, from your independent administrator account:
+   .\LockMate.ps1 -Action Enforce
+   Type ENFORCE. Test new launches in the test account. Applications already
+   running may continue. Updated executable hashes require restoring and
+   generating new rules. Check AppIDSvc after every reboot.
+7. Status:
+   .\LockMate.ps1 -Action Status
+8. Unlock / restore:
+   .\LockMate.ps1 -Action Restore
+   Type RESTORE. Confirm apps launch again. The pilot refuses to overwrite
+   changed local policies. Backup is at:
+   %ProgramFiles%\Kypyn-LockMate-Pilot\original.xml
+   If tool recovery fails, an administrator must inspect the current policy
+   and the backup. ONLY if no other policy has changed and the backup belongs
+   to this exact device, manually restore in elevated Windows PowerShell:
+   Set-AppLockerPolicy -XmlPolicy "$env:ProgramFiles\Kypyn-LockMate-Pilot\original.xml"
+   Review policy and test account access. If unable to log in, use the VM
+   snapshot or Windows system recovery. Do not delete the backup before testing.
+
+LIMITATIONS
+Not a PIN gate, remote service, tamperproof product, packaged-app locker,
+or robust security boundary. Rules use file hashes, so another file version or
+alternate app can be outside the rule. AppLocker cmdlets cannot see MDM/CSP
+policies. Do not use on a managed PC. Pilot enables no startup service and does
+not claim automatic enforcement after reboot. Excludes Windows, WindowsApps,
+LockMate paths and reparse points. It refuses existing GP AppLocker rules or
+enforcement settings. Test packaged apps and independent admin recovery before
+any use outside an isolated VM.
+
+Official references:
+https://learn.microsoft.com/windows/security/application-security/application-control/windows-defender-application-control/applocker/applocker-overview
+https://learn.microsoft.com/powershell/module/applocker/set-applockerpolicy
+https://learn.microsoft.com/windows/security/application-security/application-control/windows-defender-application-control/applocker/configure-the-application-identity-service/
