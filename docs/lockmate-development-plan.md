@@ -11,11 +11,11 @@ No app inventory, access token, PIN or policy is uploaded in the pilot.
 
 | Phase | Work | Acceptance / release gate | Status |
 | --- | --- | --- | --- |
-| LM01 | Personal workspace tile, mobile workspace, dashboard and responsive LockMate page | Desktop/mobile navigation; keyboard labels; no fabricated device or lock status | Implemented, web tests required |
+| LM01 | Personal workspace tile, mobile workspace, dashboard and responsive LockMate page | Desktop/mobile navigation; keyboard labels; no fabricated device or lock status | Implemented; desktop and 320/390 px browser checks passed |
 | LM02 | Windows policy schema, validated local draft builder, JSON import/export | Reject malformed, duplicate, oversized, relative and wildcard paths; export round trip | Implemented |
-| LM03 | Windows native pilot via AppLocker hash-deny rules for a separate non-admin local user; preserve other access | Preview no writes; refuses existing or managed policies; audit first; admin unaffected; packaged apps unaffected; checked backup/restore | Source implemented, Windows test pending |
+| LM03 | Windows native pilot via AppLocker hash-deny rules for a separate non-admin local user; preserve other access | Preview no writes; refuses existing or managed policies; audit first; admin unaffected; packaged apps unaffected; checked backup/restore | PowerShell parser passed; Windows device test pending |
 | LM04 | Windows release engineering: signed desktop GUI (C#/.NET), install/uninstall, secured policy storage, transparent status and per-user unlock | Windows 10/11 VM matrix; reboot/restore; signing; install/uninstall | Planned |
-| LM05 | Android managed-device pilot (Java, Android framework, DPM suspend/restore) | Explicit authorised provisioning; eligible apps; protected packages excluded; existing suspensions not adopted; failure recovery | Source implemented, Android build/device test pending |
+| LM05 | Android managed-device pilot (Java, Android framework, DPM suspend/restore) | Explicit authorised provisioning; eligible apps; protected packages excluded; existing suspensions not adopted; failure recovery | Debug APK compiled and lint passed; Android device test pending |
 | LM06 | Android consumer/privacy mode feasibility and permissions | Evaluate platform and Play Store policies; use least privilege; no hidden accessibility/overlay access, no unsupported anti-uninstall | Planned |
 | LM07 | Authenticated cloud device enrolment; consent, revoke, native client identity | Expiring single-use enrolment; owner can revoke; native client authenticates independently | Planned |
 | LM08 | Versioned policy sync and acknowledgement | Idempotent operation IDs; authenticated policies, expiry, monotonic revisions, per-device ack/failure; stale device status | Planned |
@@ -60,7 +60,7 @@ No app inventory, access token, PIN or policy is uploaded in the pilot.
 The 0.1 sources are a development pilot, not a production security product.
 Windows runtime and Android build/device checks must be signed off in the test
 environments. Replicate recovery and document unsupported versions/devices.
-Build signed artifacts, add compile/lint/security checks, use a release branch,
+Build signed release artifacts, extend CI compile/lint/security checks, use a release branch,
 and explicit approval for production security-sensitive changes.
 
 ## Official references

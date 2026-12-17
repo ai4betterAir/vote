@@ -1,12 +1,12 @@
 LOCKMATE ANDROID MANAGED-DEVICE PILOT 0.1
 ========================================
-Source only. This is not a normal consumer app or a released APK.
+A CI-built test-only debug APK is available from a successful LockMate\npilot check run. This is not a normal consumer app or release APK.
 Use an authorised spare Android device or emulator only, with a snapshot or
 backup. Device-owner provisioning requires a suitable clean device with no
 existing management/account conflict. Do not reset a personal phone just
 for this pilot. A normal install does not grant device-owner access.
 
-Build prerequisites: JDK 17, Android SDK platform 35, Gradle 8.9,
+Download lockmate-android-test-only-debug from the Artifacts section of a\nsuccessful run at https://github.com/ai4betterAir/vote/actions/workflows/lockmate-check.yml\n(GitHub sign-in may be required; artifacts expire after 14 days). Unzip it.\nAlternatively, build the source yourself.\n\nBuild prerequisites: JDK 17, Android SDK platform 35, Gradle 8.9,
 Android Gradle Plugin 8.7.3. Open native/lockmate/android in Android Studio
 and use the matching Gradle installation (no wrapper bundled in this pilot).
 From that directory:
@@ -43,7 +43,7 @@ The client excludes preinstalled/system apps, default home candidates,
 phone/SMS defaults where visible, active admins and itself, and checks
 the OS result. Limits depend on OS version and visible packages. No PIN,
 scheduling, Google Play distribution, or remote pairing in this pilot.
-No release signing keys or an APK are included.
+No release signing keys or production APK are included.
 
 Developer reference:
 https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setPackagesSuspended(android.content.ComponentName,java.lang.String[],boolean)
