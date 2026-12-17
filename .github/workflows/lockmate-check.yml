@@ -6,13 +6,13 @@ on:
     paths:
       - 'components/lockmate/**'
       - 'native/lockmate/**'
-      - 'tests/lockmate-policy.test.cjs'
+      - 'tests/lockmate-*.test.cjs'
       - '.github/workflows/lockmate-check.yml'
   pull_request:
     paths:
       - 'components/lockmate/**'
       - 'native/lockmate/**'
-      - 'tests/lockmate-policy.test.cjs'
+      - 'tests/lockmate-*.test.cjs'
       - '.github/workflows/lockmate-check.yml'
 permissions:
   contents: read
@@ -25,6 +25,13 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/lockmate-policy.test.cjs
+      - name: Browser interaction and mobile checks
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8192 --bind 127.0.0.1 >/tmp/lockmate-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8192/components/lockmate/ >/dev/null && break; sleep 1; done
+          node tests/lockmate-browser.test.cjs
   windows-source:
     runs-on: windows-latest
     steps:
@@ -48,8 +55,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Use hosted runner Android SDK
+        run: |
+          test -d "$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -1)"
+          test -x "$SDKMANAGER"
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ]; then
+            (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
