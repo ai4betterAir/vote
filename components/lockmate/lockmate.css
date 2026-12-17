@@ -17,3 +17,8 @@ body{background:#eef6f4;color:#142f30}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}#import:focus-visible{outline:none}.lm-file-label:has(+ #import:focus-visible){outline:3px solid #207eb1;outline-offset:3px}
 @media(max-width:850px){.lm-workflow,.lm-device-grid{grid-template-columns:1fr}.lm-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-hero{align-items:start;flex-direction:column;padding:24px}.lm-status{white-space:normal}.lm-main{padding:0 4px 80px}.lm-card{padding:18px}}
 @media(max-width:420px){.lm-steps{grid-template-columns:1fr}.lm-actions>*{flex:1 1 100%}.lm-account{display:none}}
+
+/* Explicit zero-minimum tracks keep long paths and button labels inside narrow screens. */
+.lm-main{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.lm-main>*{min-width:0;max-width:100%}.lm-hero>div{min-width:0;max-width:100%}.lm-card{max-width:100%;overflow-wrap:anywhere}.lm-status{max-width:100%;white-space:normal}.lm-actions>*{min-width:0;max-width:100%}.lm-button{white-space:normal;text-align:center;max-width:100%;min-width:0}.sr-only{left:0;top:0}
+@media(max-width:850px){.lm-workflow,.lm-device-grid{grid-template-columns:minmax(0,1fr)}.lm-hero{width:100%}.lm-steps div{min-width:0;overflow-wrap:anywhere}.lm-main{margin-inline:0}.lm-table{max-width:100%}}
